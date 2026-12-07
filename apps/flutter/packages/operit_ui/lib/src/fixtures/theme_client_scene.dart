@@ -43,8 +43,8 @@ class ThemeClientScene extends StatelessWidget {
     this.inspectEnabled = false,
     this.mode = ThemeClientSceneMode.conversation,
     this.showTopBar = true,
-    this.userSample = '帮我把主题工作台调整得更简洁一些。',
-    this.aiSample = '可以。选择预览里的消息气泡，我会显示它可编辑的全部主题参数。',
+    this.userSample = 'Please make the theme workbench cleaner and simpler.',
+    this.aiSample = 'Sure. Select a message bubble in the preview, and I will show all of its editable theme parameters.',
     this.selectedTargetId,
     this.onInspectTargetSelected = _ignoreInspectSelection,
   });
@@ -100,7 +100,7 @@ class ThemeClientScene extends StatelessWidget {
                   children: <Widget>[
                     ThemeInspectTarget(
                       targetId: ThemeInspectableTargetId.sidebar,
-                      label: '导航侧栏',
+                      label: 'Navigation sidebar',
                       enabled: inspectEnabled,
                       selected:
                           selectedTargetId == ThemeInspectableTargetId.sidebar,
@@ -171,7 +171,7 @@ class _PreviewSidebar extends StatelessWidget {
               const SizedBox(width: 8),
               ThemeDrawerToolbarIconButton(
                 icon: Icons.search_rounded,
-                tooltip: '搜索对话',
+                tooltip: 'Search conversations',
                 appearance: appearance,
                 onClick: () {},
               ),
@@ -183,35 +183,35 @@ class _PreviewSidebar extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 14),
             children: <Widget>[
               _PreviewWorkspaceHeader(
-                label: '未绑定工作区',
+                label: 'No linked workspace',
                 count: 2,
                 appearance: appearance,
               ),
               _PreviewGroup(
-                label: '未分组',
+                label: 'Ungrouped',
                 items: const <String>['New Chat'],
                 selectedIndex: 0,
                 appearance: appearance,
               ),
               _PreviewGroup(
-                label: '主题设计',
-                items: const <String>['打招呼'],
+                label: 'Theme design',
+                items: const <String>['Say hello'],
                 selectedIndex: -1,
                 appearance: appearance,
               ),
               _PreviewWorkspaceHeader(
-                label: '主题工作台',
+                label: 'Theme workbench',
                 count: 6,
                 appearance: appearance,
               ),
               _PreviewGroup(
-                label: '开发任务',
-                items: const <String>['New Chat', '测试工具调用'],
+                label: 'Development task',
+                items: const <String>['New Chat', 'Test tool call'],
                 selectedIndex: -1,
                 appearance: appearance,
               ),
               _PreviewGroup(
-                label: '未分组',
+                label: 'Ungrouped',
                 items: const <String>[
                   'New Chat',
                   'Greeting',
@@ -231,7 +231,7 @@ class _PreviewSidebar extends StatelessWidget {
               Expanded(
                 child: ThemeBottomSidebarAction(
                   icon: Icons.inventory_2_outlined,
-                  label: '包管理',
+                  label: 'Package management',
                   appearance: appearance,
                   onClick: () {},
                 ),
@@ -240,7 +240,7 @@ class _PreviewSidebar extends StatelessWidget {
               Expanded(
                 child: ThemeBottomSidebarAction(
                   icon: Icons.settings_outlined,
-                  label: '设置',
+                  label: 'Settings',
                   appearance: appearance,
                   onClick: () {},
                 ),
@@ -407,7 +407,7 @@ class _PreviewChatSurface extends StatelessWidget {
         if (showTopBar)
           ThemeInspectTarget(
             targetId: ThemeInspectableTargetId.topBar,
-            label: '对话顶部栏',
+            label: 'Conversation top bar',
             enabled: inspectEnabled,
             selected: selectedTargetId == ThemeInspectableTargetId.topBar,
             onSelected: onInspectTargetSelected,
@@ -458,7 +458,7 @@ class _PreviewChatSurface extends StatelessWidget {
                         alignment: Alignment.centerRight,
                         child: ThemeInspectTarget(
                           targetId: ThemeInspectableTargetId.userMessage,
-                          label: '用户消息气泡',
+                          label: 'User message bubble',
                           enabled: inspectEnabled,
                           selected:
                               selectedTargetId ==
@@ -477,7 +477,7 @@ class _PreviewChatSurface extends StatelessWidget {
                         alignment: Alignment.centerLeft,
                         child: ThemeInspectTarget(
                           targetId: ThemeInspectableTargetId.aiMessage,
-                          label: 'AI 消息气泡',
+                          label: 'AI message bubble',
                           enabled: inspectEnabled,
                           selected:
                               selectedTargetId ==
@@ -500,7 +500,7 @@ class _PreviewChatSurface extends StatelessWidget {
         ),
         ThemeInspectTarget(
           targetId: ThemeInspectableTargetId.composer,
-          label: '消息输入框',
+          label: 'Message input box',
           enabled: inspectEnabled,
           selected: selectedTargetId == ThemeInspectableTargetId.composer,
           onSelected: onInspectTargetSelected,
@@ -752,13 +752,13 @@ class _PreviewComposerState extends State<_PreviewComposer> {
         editor: ThemeComposerTextEditor(
           controller: _controller,
           focusNode: _focusNode,
-          hintText: '向 Operit 提问',
+          hintText: 'Ask Operit',
           inputExpanded: false,
           readOnly: true,
           onSubmitted: (_) {},
           onToggleExpansion: () {},
-          expandTooltip: '展开输入',
-          collapseTooltip: '收起输入',
+          expandTooltip: 'Expand input',
+          collapseTooltip: 'Collapse input',
         ),
         modelSelector: ThemeComposerModelSelector(
           identity: ThemeComposerModelIdentity(
@@ -780,7 +780,7 @@ class _PreviewComposerState extends State<_PreviewComposer> {
           icon: Icons.tune_outlined,
           color: scheme.onSurfaceVariant,
           onTap: () {},
-          tooltip: '设置',
+          tooltip: 'Settings',
           imageAsset: snapshot.inputSettingsAsset,
           imageSize: snapshot.inputSettingsAssetSize,
           targetSize: 34,
@@ -789,7 +789,7 @@ class _PreviewComposerState extends State<_PreviewComposer> {
           icon: Icons.add,
           color: scheme.onSurfaceVariant.withValues(alpha: 0.9),
           onTap: () {},
-          tooltip: '添加附件',
+          tooltip: 'Add attachment',
           imageAsset: snapshot.inputAttachmentAsset,
           imageSize: snapshot.inputAttachmentAssetSize,
           size: 24,
@@ -807,10 +807,10 @@ class _PreviewComposerState extends State<_PreviewComposer> {
               ? Icons.arrow_upward
               : Icons.mic,
           tooltip: _previewActionState == 2
-              ? '停止（点击切换状态预览）'
+              ? 'Stop (tap to switch the state preview)'
               : _previewActionState == 1
-              ? '发送（点击切换状态预览）'
-              : '语音输入（点击切换状态预览）',
+              ? 'Send (tap to switch the state preview)'
+              : 'Voice input (tap to switch the state preview)',
           imageAsset: resolveThemeInputActionAsset(
             snapshot,
             isStop: _previewActionState == 2,
@@ -831,7 +831,7 @@ class _PreviewComposerState extends State<_PreviewComposer> {
         editor: ThemeClassicComposerTextEditor(
           controller: _controller,
           focusNode: _focusNode,
-          hintText: '向 Operit 提问',
+          hintText: 'Ask Operit',
           inputExpanded: false,
           readOnly: true,
           hasDraftText: false,
@@ -842,7 +842,7 @@ class _PreviewComposerState extends State<_PreviewComposer> {
             icon: Icons.tune_outlined,
             color: scheme.onSurfaceVariant,
             onTap: () {},
-            tooltip: '设置',
+            tooltip: 'Settings',
             imageAsset: snapshot.inputSettingsAsset,
             imageSize: snapshot.inputSettingsAssetSize,
             size: 18,
@@ -850,8 +850,8 @@ class _PreviewComposerState extends State<_PreviewComposer> {
           ),
           onSubmitted: (_) {},
           onToggleExpansion: () {},
-          expandTooltip: '展开输入',
-          collapseTooltip: '收起输入',
+          expandTooltip: 'Expand input',
+          collapseTooltip: 'Collapse input',
         ),
         attachment: Material(
           color: (snapshot.inputAttachmentAsset?.isNotEmpty ?? false)
@@ -865,7 +865,7 @@ class _PreviewComposerState extends State<_PreviewComposer> {
             icon: Icons.add,
             color: scheme.onSurfaceVariant.withValues(alpha: 0.9),
             onTap: () {},
-            tooltip: '添加附件',
+            tooltip: 'Add attachment',
             imageAsset: snapshot.inputAttachmentAsset,
             imageSize: snapshot.inputAttachmentAssetSize,
             targetSize: 34,
@@ -884,10 +884,10 @@ class _PreviewComposerState extends State<_PreviewComposer> {
               ? Icons.arrow_upward
               : Icons.mic,
           tooltip: _previewActionState == 2
-              ? '停止（点击切换状态预览）'
+              ? 'Stop (tap to switch the state preview)'
               : _previewActionState == 1
-              ? '发送（点击切换状态预览）'
-              : '语音输入（点击切换状态预览）',
+              ? 'Send (tap to switch the state preview)'
+              : 'Voice input (tap to switch the state preview)',
           imageAsset: resolveThemeInputActionAsset(
             snapshot,
             isStop: _previewActionState == 2,

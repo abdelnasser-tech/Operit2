@@ -26,17 +26,17 @@ class StoreKind {
 
   static const StoreKind toolpkg = StoreKind._(
     id: 'toolpkg',
-    label: '插件',
+    label: 'Plugins',
     icon: Icons.extension_rounded,
   );
   static const StoreKind script = StoreKind._(
     id: 'script',
-    label: '脚本包',
+    label: 'Script packages',
     icon: Icons.code_rounded,
   );
   static const StoreKind skill = StoreKind._(
     id: 'skill',
-    label: '技能',
+    label: 'Skills',
     icon: Icons.auto_awesome_rounded,
   );
   static const StoreKind mcp = StoreKind._(
@@ -119,9 +119,9 @@ BoxDecoration storeHeroDecoration(ThemeData theme) {
 }
 
 String storeScopeLabel(String scope) => switch (scope) {
-  'device' => '仅本机',
-  'space' => '设备空间',
-  'localOnly' => '本机运行',
+  'device' => 'This device only',
+  'space' => 'Device space',
+  'localOnly' => 'Runs on this device',
   _ => throw StateError('Unknown extension scope: $scope'),
 };
 
@@ -133,20 +133,20 @@ IconData storeScopeIcon(String scope) => switch (scope) {
 };
 
 String storeSourceLabel(String source) => switch (source) {
-  'builtin' => 'Operit 内置',
-  'bundled' => 'Operit 官方',
-  'market' => '来自市场',
-  'manual' => '手动导入',
+  'builtin' => 'Built into Operit',
+  'bundled' => 'Official Operit',
+  'market' => 'From the marketplace',
+  'manual' => 'Manually imported',
   _ => throw StateError('Unknown extension source: $source'),
 };
 
 /// Formats counters the way store listings show them.
 String storeCompactCount(int value) {
   if (value >= 100000000) {
-    return '${(value / 100000000).toStringAsFixed(1)}亿';
+    return '${(value / 100000000).toStringAsFixed(1)} hundred million';
   }
   if (value >= 10000) {
-    return '${(value / 10000).toStringAsFixed(1)}万';
+    return '${(value / 10000).toStringAsFixed(1)} ten thousand';
   }
   return '$value';
 }
@@ -290,7 +290,7 @@ class StoreGetButton extends StatelessWidget {
     this.icon,
     this.busy = false,
     this.done = false,
-    this.doneLabel = '已安装',
+    this.doneLabel = 'Installed',
     this.prominent = false,
     this.large = false,
   });
@@ -470,7 +470,7 @@ class StoreSectionHeader extends StatelessWidget {
   }
 }
 
-/// "查看全部" link used in section headers.
+/// "View all" link used in section headers.
 class StoreSeeAllButton extends StatelessWidget {
   const StoreSeeAllButton({super.key, required this.onPressed});
 
@@ -483,7 +483,7 @@ class StoreSeeAllButton extends StatelessWidget {
       style: SettingsControlStyles.sectionTextButton(),
       iconAlignment: IconAlignment.end,
       icon: const Icon(Icons.chevron_right_rounded, size: 18),
-      label: const Text('查看全部'),
+      label: const Text('View all'),
     );
   }
 }

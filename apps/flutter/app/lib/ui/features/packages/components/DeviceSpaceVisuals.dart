@@ -74,7 +74,7 @@ String _deviceTooltip(
       ? device.platform
       : device.deviceName;
   if (device.deviceId == currentDeviceId) {
-    return '$name · 本机';
+    return '$name · This device';
   }
-  return '$name · ${device.online ? '在线' : '离线'}';
+  return '$name · ${device.online ? 'Online' : 'Offline'}';
 }

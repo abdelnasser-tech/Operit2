@@ -504,7 +504,7 @@ class _ChatSidebarTabHostState extends State<ChatSidebarTabHost> {
         (tab) => tab.entry.surface == 'chat_sidebar_tabs',
       ))
         (id: tab.id, label: tab.entry.title),
-      (id: UserPreferencesManager.CHAT_SIDEBAR_WORKSPACE_TAB, label: '工作区'),
+      (id: UserPreferencesManager.CHAT_SIDEBAR_WORKSPACE_TAB, label: 'Workspace'),
     ];
     final selected = entries.indexWhere((entry) => entry.id == _selectedId);
     return SizedBox(

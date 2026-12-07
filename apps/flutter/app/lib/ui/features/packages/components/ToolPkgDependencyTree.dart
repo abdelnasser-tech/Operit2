@@ -79,7 +79,7 @@ class ToolPkgDependencyTree extends StatelessWidget {
             sourceNames: {
               for (final source in node.sources)
                 source.parentId: source.parentId == rootId
-                    ? '当前插件'
+                    ? 'Current plugin'
                     : name(source.parentId),
             },
           ),
@@ -126,7 +126,7 @@ class ToolPkgDependencyTree extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Text(
-            '${required ? '必需' : '可选'} $ready/${group.length}',
+            '${required ? 'Required' : 'Optional'} $ready/${group.length}',
             style: Theme.of(context).textTheme.labelMedium,
           ),
         ],
@@ -134,7 +134,7 @@ class ToolPkgDependencyTree extends StatelessWidget {
     }
 
     return StoreDetailSection(
-      title: '插件依赖',
+      title: 'Plugin dependencies',
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -150,7 +150,7 @@ class ToolPkgDependencyTree extends StatelessWidget {
           const SizedBox(width: 5),
           Text(
             '$satisfied/${nodes.length}',
-            semanticsLabel: '已满足 $satisfied，共 ${nodes.length} 个依赖',
+            semanticsLabel: 'Satisfied $satisfied, of ${nodes.length} dependencies',
           ),
         ],
       ),
@@ -234,7 +234,7 @@ class _DependencyTreeRow extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(node.state.label),
-              if (node.entry != null) Text('已安装 v${node.entry!.version}'),
+              if (node.entry != null) Text('Installed v${node.entry!.version}'),
               for (final source in node.sources)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -244,7 +244,7 @@ class _DependencyTreeRow extends StatelessWidget {
                         : Icons.account_tree_outlined,
                   ),
                   title: Text(
-                    '${sourceNames[source.parentId]}${source.optional ? '（可选）' : '需要'}',
+                    '${sourceNames[source.parentId]}${source.optional ? '(Optional)' : 'Required'}',
                   ),
                   subtitle: Text(
                     [
@@ -275,7 +275,7 @@ class _DependencyTreeRow extends StatelessWidget {
     final title = entry?.displayName ?? node.id;
     final depth = math.min(ancestors.length, maxDepth);
     return Semantics(
-      label: '$title，${node.state.label}${repeated ? '，共享依赖' : ''}',
+      label: '$title, ${node.state.label}${repeated ? ', shared dependency' : ''}',
       child: InkWell(
         onTap: entry == null
             ? () => _showInfo(context)
@@ -340,7 +340,7 @@ class _DependencyTreeRow extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 4),
                     child: Text(
-                      '可选',
+                      'Optional',
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -348,7 +348,7 @@ class _DependencyTreeRow extends StatelessWidget {
                   ),
                 if (repeated)
                   Tooltip(
-                    message: '共享依赖，已在树中展开',
+                    message: 'Shared dependency, already expanded in the tree',
                     child: Icon(
                       Icons.link_rounded,
                       size: 15,
@@ -356,7 +356,7 @@ class _DependencyTreeRow extends StatelessWidget {
                     ),
                   ),
                 IconButton(
-                  tooltip: '$title · ${node.state.label} · 查看版本要求',
+                  tooltip: '$title · ${node.state.label} · View version requirements',
                   onPressed: () => _showInfo(context),
                   visualDensity: VisualDensity.compact,
                   constraints: const BoxConstraints(

@@ -1678,13 +1678,13 @@ impl ChatServiceCore {
     #[allow(non_snake_case)]
     pub async fn insertSummary(&mut self, message: ChatMessage) -> bool {
         if message.sender != "user" && message.sender != "ai" {
-            return self.summaryInsertionFailed(None, "只能在用户或 AI 消息处插入总结".to_string());
+            return self.summaryInsertionFailed(None, "Summaries can only be inserted at a user or AI message".to_string());
         }
         let Some(currentChatId) = self.chatHistoryDelegate.currentChatIdFlow.value() else {
-            return self.summaryInsertionFailed(None, "当前没有打开的对话".to_string());
+            return self.summaryInsertionFailed(None, "No conversation is currently open".to_string());
         };
         let Some(mut enhancedAiService) = self.newEnhancedAiServiceForChat(&currentChatId) else {
-            return self.summaryInsertionFailed(Some(currentChatId), "AI 服务尚未就绪".to_string());
+            return self.summaryInsertionFailed(Some(currentChatId), "AI service is not ready yet".to_string());
         };
         self.messageProcessingDelegate
             .setInputProcessingStateForChat(
@@ -1710,7 +1710,7 @@ impl ChatServiceCore {
             .filter(|message| message.sender == "user" || message.sender == "ai")
             .collect::<Vec<_>>();
         if messagesToSummarize.is_empty() {
-            return self.summaryInsertionFailed(Some(currentChatId), "所选位置之前没有可总结的消息".to_string());
+            return self.summaryInsertionFailed(Some(currentChatId), "There are no messages to summarize before the selected position".to_string());
         }
         let configuration = match enhancedAiService.resolveChatConfigurationForOptions(
             &operit_providers::chat::EnhancedAIService::SendMessageOptions {
@@ -1726,7 +1726,7 @@ impl ChatServiceCore {
         // Generation must not persist a summary boundary before valid content exists.
         let chat = match self.chatHistoryDelegate.chatHistoryManager.loadChatHistory(currentChatId.clone()) {
             Ok(Some(chat)) => chat,
-            Ok(None) => return self.summaryInsertionFailed(Some(currentChatId), "对话不存在".into()),
+            Ok(None) => return self.summaryInsertionFailed(Some(currentChatId), "Conversation does not exist".into()),
             Err(error) => return self.summaryInsertionFailed(Some(currentChatId), error.to_string()),
         };
         let summaryOptions = operit_providers::chat::EnhancedAIService::SummaryConversationOptions {
@@ -1745,7 +1745,7 @@ impl ChatServiceCore {
             None,
             None,
             std::sync::Arc::new(move |error| {
-                summaryToast.set_value(Some(format!("上下文压缩：{error}")));
+                summaryToast.set_value(Some(format!("Context compression: {error}")));
             }),
         )
         .await
@@ -1765,7 +1765,7 @@ impl ChatServiceCore {
             afterTimestamp,
             Some(currentChatId.clone()),
         ).is_none() {
-            return self.summaryInsertionFailed(Some(currentChatId), "所选位置无法插入总结，请检查相邻位置是否已有总结".to_string());
+            return self.summaryInsertionFailed(Some(currentChatId), "Cannot insert a summary at the selected position. Check whether a summary already exists next to it".to_string());
         }
         if let Some(delegate) = self.messageCoordinationDelegate.as_mut() {
             delegate.chatHistoryDelegate = self.chatHistoryDelegate.clone_for_core();
@@ -1800,7 +1800,7 @@ impl ChatServiceCore {
                 .setInputProcessingStateForChat(chatId, InputProcessingState::Idle);
         }
         self.messageProcessingDelegate
-            .showToast(format!("插入总结失败：{reason}"));
+            .showToast(format!("Failed to insert summary: {reason}"));
         false
     }
 
@@ -2257,7 +2257,7 @@ impl ChatServiceCore {
         let filePath = _filePath.trim();
         if filePath.is_empty() {
             self.messageProcessingDelegate
-                .showToast("无法添加空附件路径".to_string());
+                .showToast("Cannot add an empty attachment path".to_string());
             return;
         }
 
@@ -2281,7 +2281,7 @@ impl ChatServiceCore {
             match self.attachWorkspaceMentionInternal(relativePath).await {
                 Ok(fileName) => {
                     self.messageProcessingDelegate
-                        .showToast(format!("已添加工作区引用: {fileName}"));
+                        .showToast(format!("Workspace reference added: {fileName}"));
                 }
                 Err(message) => {
                     self.messageProcessingDelegate.showToast(message);
@@ -2301,7 +2301,7 @@ impl ChatServiceCore {
                     let fileName = attachmentInfo.fileName.clone();
                     self.attachments.push(attachmentInfo);
                     self.messageProcessingDelegate
-                        .showToast(format!("已添加附件: {fileName}"));
+                        .showToast(format!("Attachment added: {fileName}"));
                 }
             }
             Err(message) => {
@@ -2328,7 +2328,7 @@ impl ChatServiceCore {
         };
         self.attachments.push(attachmentInfo);
         self.messageProcessingDelegate
-            .showToast("已添加粘贴文本附件".to_string());
+            .showToast("Pasted text attachment added".to_string());
     }
 
     /// Adds the supplied pasted image as a persisted chat-attachment file.
@@ -2338,39 +2338,39 @@ impl ChatServiceCore {
             Ok(value) => value,
             Err(error) => {
                 self.messageProcessingDelegate
-                    .showToast(format!("添加粘贴图片失败: {error}"));
+                    .showToast(format!("Failed to add pasted image: {error}"));
                 return;
             }
         };
         let fileName = payload.file_name.trim().replace('"', "'");
         if fileName.is_empty() {
             self.messageProcessingDelegate
-                .showToast("添加粘贴图片失败: 文件名为空".to_string());
+                .showToast("Failed to add pasted image: file name is empty".to_string());
             return;
         }
         let mimeType = payload.mime_type.trim().to_ascii_lowercase();
         if !mimeType.starts_with("image/") {
             self.messageProcessingDelegate
-                .showToast(format!("添加粘贴图片失败: 不支持的类型 {mimeType}"));
+                .showToast(format!("Failed to add pasted image: unsupported type {mimeType}"));
             return;
         }
         let decoded = match STANDARD.decode(payload.base64_content.trim().as_bytes()) {
             Ok(bytes) if !bytes.is_empty() => bytes,
             Ok(_) => {
                 self.messageProcessingDelegate
-                    .showToast("添加粘贴图片失败: 图片内容为空".to_string());
+                    .showToast("Failed to add pasted image: image content is empty".to_string());
                 return;
             }
             Err(error) => {
                 self.messageProcessingDelegate
-                    .showToast(format!("添加粘贴图片失败: {error}"));
+                    .showToast(format!("Failed to add pasted image: {error}"));
                 return;
             }
         };
         let fileSize = decoded.len() as i64;
         if payload.file_size > 0 && payload.file_size != fileSize {
             self.messageProcessingDelegate
-                .showToast("添加粘贴图片失败: 图片大小不一致".to_string());
+                .showToast("Failed to add pasted image: image sizes do not match".to_string());
             return;
         }
         let chatId = match self.attachmentChatId() {
@@ -2398,7 +2398,7 @@ impl ChatServiceCore {
         }
         self.attachments.push(attachmentInfo);
         self.messageProcessingDelegate
-            .showToast("已添加粘贴图片附件".to_string());
+            .showToast("Pasted image attachment added".to_string());
     }
 
     /// Captures and recognizes screen text through the configured system host.
@@ -2413,14 +2413,14 @@ impl ChatServiceCore {
             .await;
         if !result.success {
             self.messageProcessingDelegate
-                .showToast(format!("添加屏幕内容失败: {}", toolFailureMessage(&result)));
+                .showToast(format!("Failed to add screen content: {}", toolFailureMessage(&result)));
             return;
         }
 
         let screenshotPath = result.result.toString().trim().to_string();
         if screenshotPath.is_empty() {
             self.messageProcessingDelegate
-                .showToast("添加屏幕内容失败: 截图失败".to_string());
+                .showToast("Failed to add screen content: screenshot failed".to_string());
             return;
         }
 
@@ -2428,7 +2428,7 @@ impl ChatServiceCore {
             Ok(bytes) => bytes,
             Err(error) => {
                 self.messageProcessingDelegate
-                    .showToast(format!("添加屏幕内容失败: {}", error.to_string()));
+                    .showToast(format!("Failed to add screen content: {}", error.to_string()));
                 return;
             }
         };
@@ -2436,9 +2436,9 @@ impl ChatServiceCore {
             Ok(image) if image.width() > 0 && image.height() > 0 => {
                 let width = image.width();
                 let height = image.height();
-                format!("【位置】full_screen; image_px={}x{}", width, height)
+                format!("[Location] full_screen; image_px={}x{}", width, height)
             }
-            _ => "【位置】full_screen".to_string(),
+            _ => "[Location] full_screen".to_string(),
         };
 
         let ocrText =
@@ -2446,12 +2446,12 @@ impl ChatServiceCore {
         let ocrText = ocrText.trim().to_string();
         if ocrText.is_empty() {
             self.messageProcessingDelegate
-                .showToast("添加屏幕内容失败: 未识别到屏幕文字".to_string());
+                .showToast("Failed to add screen content: no screen text recognized".to_string());
             return;
         }
 
         let captureId = format!("screen_ocr_{}", currentTimeMillis());
-        let content = format!("屏幕内容{positionInfo}\n\n{ocrText}\n\n{OCR_INLINE_INSTRUCTION}");
+        let content = format!("Screen content{positionInfo}\n\n{ocrText}\n\n{OCR_INLINE_INSTRUCTION}");
         self.attachments.push(AttachmentInfo {
             vfsPath: None,
             nodeId: None,
@@ -2462,7 +2462,7 @@ impl ChatServiceCore {
             content,
         });
         self.messageProcessingDelegate
-            .showToast("已添加屏幕内容".to_string());
+            .showToast("Screen content added".to_string());
 
         if let Err(error) = self.filesystem.deleteFile(&screenshotPath, false) {
             AppLogger::w(
@@ -2492,7 +2492,7 @@ impl ChatServiceCore {
             .await;
         if !result.success {
             self.messageProcessingDelegate
-                .showToast(format!("添加当前通知失败: {}", toolFailureMessage(&result)));
+                .showToast(format!("Failed to add current notifications: {}", toolFailureMessage(&result)));
             return;
         }
 
@@ -2508,7 +2508,7 @@ impl ChatServiceCore {
         };
         self.attachments.push(attachmentInfo);
         self.messageProcessingDelegate
-            .showToast("已添加当前通知".to_string());
+            .showToast("Current notifications added".to_string());
     }
 
     /// Attaches current coordinates without requesting an implicit reverse-geocoding service.
@@ -2536,7 +2536,7 @@ impl ChatServiceCore {
             .await;
         if !result.success {
             self.messageProcessingDelegate
-                .showToast(format!("添加当前位置失败: {}", toolFailureMessage(&result)));
+                .showToast(format!("Failed to add current location: {}", toolFailureMessage(&result)));
             return;
         }
 
@@ -2552,21 +2552,21 @@ impl ChatServiceCore {
         };
         self.attachments.push(attachmentInfo);
         self.messageProcessingDelegate
-            .showToast("已添加当前位置".to_string());
+            .showToast("Current location added".to_string());
     }
 
     #[allow(non_snake_case)]
     async fn attachPackageInternal(&mut self, packageName: &str) {
         if packageName.is_empty() {
             self.messageProcessingDelegate
-                .showToast(format!("添加包失败: {packageName}"));
+                .showToast(format!("Failed to add package: {packageName}"));
             return;
         }
 
         let toolHandler = self.runtimeToolHandler();
         let packageManager = toolHandler.getOrCreatePackageManager();
         if RuntimePackageManager::prepareMcpPackage(&packageManager, packageName).await.is_err() {
-            self.messageProcessingDelegate.showToast(format!("添加包失败: {packageName}"));
+            self.messageProcessingDelegate.showToast(format!("Failed to add package: {packageName}"));
             return;
         }
         let isStandardPackage;
@@ -2591,7 +2591,7 @@ impl ChatServiceCore {
 
         if !isStandardPackage && !isSkillPackage && !isMcpPackage {
             self.messageProcessingDelegate
-                .showToast(format!("添加包失败: {packageName}"));
+                .showToast(format!("Failed to add package: {packageName}"));
             return;
         }
 
@@ -2607,7 +2607,7 @@ impl ChatServiceCore {
             let packageContent = packageManagerGuard.usePackage(packageName);
             if isPackageAttachmentError(packageName, &packageContent) {
                 self.messageProcessingDelegate
-                    .showToast(format!("添加包失败: {packageName}"));
+                    .showToast(format!("Failed to add package: {packageName}"));
                 return;
             }
 
@@ -2626,7 +2626,7 @@ impl ChatServiceCore {
         }
 
         self.messageProcessingDelegate
-            .showToast(format!("已添加包: {packageName}"));
+            .showToast(format!("Package added: {packageName}"));
     }
 
     /// Adds a workspace mention as an in-memory plain-text attachment.
@@ -2634,7 +2634,7 @@ impl ChatServiceCore {
     async fn attachWorkspaceMentionInternal(&mut self, relativePath: &str) -> Result<String, String> {
         let normalizedRelativePath = VfsPath::normalizeRelativePath(relativePath)?;
         if normalizedRelativePath.is_empty() {
-            return Err("无法添加工作区引用: 路径为空".to_string());
+            return Err("Cannot add workspace reference: path is empty".to_string());
         }
         let chatId = self.attachmentChatId()?;
         let handler = self.runtimeToolHandler();
@@ -2723,7 +2723,7 @@ impl ChatServiceCore {
             .iter()
             .any(|item| item.filePath == attachment.filePath)
         {
-            let message = format!("已添加附件: {}", attachment.fileName);
+            let message = format!("Attachment added: {}", attachment.fileName);
             self.attachments.push(attachment);
             self.messageProcessingDelegate.showToast(message);
         }
@@ -3068,7 +3068,7 @@ impl ChatServiceCore {
         let manager = self.pluginPageManager();
         let Some(plugin) = manager.getToolPkgContainerRuntimes().into_iter()
             .find(|p| p.packageName == packageName && p.packageName.len() <= 108 && manager.isPackageEnabled(&p.packageName)) else {
-            return ChatPluginDetails { error: "插件已关闭或不可用".into(), ..Default::default() };
+            return ChatPluginDetails { error: "Plugin is disabled or unavailable".into(), ..Default::default() };
         };
         let mut tools = Vec::new();
         for sub in &plugin.subpackages {
@@ -3105,16 +3105,16 @@ impl ChatServiceCore {
         let function = match testKind.as_deref().unwrap_or("connection") {
             "connection" => "test_connection",
             "tool" => "test_tool_call",
-            _ => return Err("不支持的插件测试类型".into()),
+            _ => return Err("Unsupported plugin test type".into()),
         };
         let manager = self.pluginPageManager();
         let plugin = manager.getToolPkgContainerRuntimes().into_iter()
             .find(|plugin| plugin.packageName == packageName)
-            .ok_or_else(|| "插件未在 Core 注册".to_string())?;
-        if !manager.isPackageEnabled(&packageName) { return Err("插件已关闭".into()); }
-        if !plugin.dependencyIssues.is_empty() { return Err("插件依赖不可用".into()); }
+            .ok_or_else(|| "Plugin is not registered in Core".to_string())?;
+        if !manager.isPackageEnabled(&packageName) { return Err("Plugin is disabled".into()); }
+        if !plugin.dependencyIssues.is_empty() { return Err("Plugin dependencies are unavailable".into()); }
         if manager.getRegisteredToolPkgMainScript(&packageName).is_none() {
-            return Err("插件主模块不可用".into());
+            return Err("Plugin main module is unavailable".into());
         }
         // Fixed export names and no user-supplied tool name/arguments. Existing
         // ToolPkg hook runtime and nested tool permission checks remain in force.
@@ -3124,14 +3124,14 @@ impl ChatServiceCore {
             Some("core_command"), None, None,
             serde_json::json!({"chatId":chatId,"diagnostic":true}),
             None, None, None,
-        ).await.map_err(|error| format!("插件测试函数执行失败：{error}"))?
-            .ok_or_else(|| "插件未提供测试结果".to_string())?;
+        ).await.map_err(|error| format!("Plugin test function failed: {error}"))?
+            .ok_or_else(|| "Plugin did not provide a test result".to_string())?;
         let value: serde_json::Value = serde_json::from_str(&raw)
-            .map_err(|_| "插件测试结果格式错误".to_string())?;
+            .map_err(|_| "Plugin test result has an invalid format".to_string())?;
         // Do not use the JS engine's reserved `success` result-envelope field
         // for a negative diagnostic: it promotes false to an execution exception.
         if value["passed"] != true {
-            return Err(value["message"].as_str().unwrap_or("插件测试未通过").chars().take(80).collect());
+            return Err(value["message"].as_str().unwrap_or("Plugin test failed").chars().take(80).collect());
         }
         Ok(())
     }
@@ -3751,8 +3751,8 @@ fn localAttachmentNodeId(storage: Arc<dyn operit_host_api::RuntimeStorageHost>) 
 #[allow(non_snake_case)]
 fn resolveAttachmentPath(filePath: &str) -> Result<PathBuf, String> {
     if filePath.starts_with("file://") {
-        let url = Url::parse(filePath).map_err(|_| format!("无法添加附件: {filePath}"))?;
-        return fileUrlToPathBuf(&url).map_err(|_| format!("无法添加附件: {filePath}"));
+        let url = Url::parse(filePath).map_err(|_| format!("Cannot add attachment: {filePath}"))?;
+        return fileUrlToPathBuf(&url).map_err(|_| format!("Cannot add attachment: {filePath}"));
     }
     Ok(PathBuf::from(filePath))
 }
@@ -3816,7 +3816,7 @@ fn packageAttachmentPath(packageName: &str) -> String {
 
 #[allow(non_snake_case)]
 fn packageAttachmentDisplayName(packageName: &str) -> String {
-    format!("包: {packageName}")
+    format!("Package: {packageName}")
 }
 
 /// Builds the stored attachment path for a workspace mention.

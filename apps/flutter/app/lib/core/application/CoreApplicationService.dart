@@ -353,7 +353,7 @@ class CoreApplicationService with WidgetsBindingObserver {
               userName: _runtimeManager.activeIdentity.name,
             );
       });
-      // 配置和监听生命周期归 runtime；Dart 只调用生成的类型化 Proxy。
+      // Configuration and listener lifecycle belong to the runtime; Dart only calls the generated typed Proxy.
       final peerService = _coreClients.server.runtimeRemoteLinkService;
       final config = await peerService.localHostConfig();
       if (config == null) {

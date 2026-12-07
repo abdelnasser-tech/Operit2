@@ -104,9 +104,9 @@ class _DesktopWidgetWindowAppState extends State<DesktopWidgetWindowApp> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       color: Colors.transparent,
-      locale: language.locale,
+      locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+      supportedLocales: const <Locale>[Locale('en')],
       theme: ThemeData(
         useMaterial3: true,
         scaffoldBackgroundColor: Colors.transparent,

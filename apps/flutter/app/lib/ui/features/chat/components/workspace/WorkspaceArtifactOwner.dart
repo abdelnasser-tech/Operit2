@@ -35,5 +35,5 @@ class WorkspaceArtifactOwner {
   }
 
   /// Describes the execution location in artifact chrome.
-  String get label => '$deviceName · $platform${isLocal ? ' · 本设备' : ''}';
+  String get label => '$deviceName · $platform${isLocal ? ' · This device' : ''}';
 }

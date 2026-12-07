@@ -38,7 +38,7 @@ Future<void> launchWorkspaceTerminal({
                         child: CircularProgressIndicator(strokeWidth: 2),
                       ),
                       SizedBox(width: 12),
-                      Flexible(child: Text('正在启动终端，首次使用可能需要下载组件…')),
+                      Flexible(child: Text('Starting terminal, components may need to be downloaded on first use...')),
                     ],
                   ),
                 ),
@@ -69,13 +69,13 @@ Future<void> launchWorkspaceTerminal({
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('终端启动失败'),
+        title: const Text('Terminal failed to start'),
         scrollable: true,
         content: SelectableText('$terminal / $terminalType\n\n$error'),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('关闭'),
+            child: const Text('Close'),
           ),
         ],
       ),

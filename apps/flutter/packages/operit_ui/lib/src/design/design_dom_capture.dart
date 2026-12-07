@@ -25,7 +25,7 @@ const operitDesignDomCaptureScript =
     selector:el.id ? '#'+CSS.escape(el.id) : el.tagName.toLowerCase()+(el.getAttribute('class')?'.'+Array.from(el.classList).map(CSS.escape).join('.'):''),
     designId:el.getAttribute('data-operit-design-id'),url:location.origin+location.pathname});
   function node(el, origin, depth) {
-    if (++next>8000 || depth>70) {warnings.add('网页超过 8000 图层或 70 层深度；请分区采集。');return null;}
+    if (++next>8000 || depth>70) {warnings.add('The page exceeds 8000 layers or 70 levels of depth; please capture it in sections.');return null;}
     if (['SCRIPT','STYLE','LINK','META','NOSCRIPT'].includes(el.tagName)) return null;
     const cs=getComputedStyle(el),r=el.getBoundingClientRect();
     if(cs.display==='none'||cs.visibility==='hidden'||number(cs.opacity)===0||!visible(r))return null;
@@ -34,16 +34,16 @@ const operitDesignDomCaptureScript =
       fill:color(cs.backgroundColor),opacity:number(cs.opacity),radius:number(cs.borderTopLeftRadius),
       source:metadata(el),clipsContent:['hidden','clip','scroll','auto'].includes(cs.overflow),children:[]};
     if(number(cs.borderTopWidth)>0){result.stroke=color(cs.borderTopColor);result.strokeWidth=number(cs.borderTopWidth);}
-    if(cs.backgroundImage!=='none')warnings.add('CSS 渐变或背景图片保留容器，需参照实际网页；没有请求远程资源。');
-    if(cs.transform!=='none')warnings.add('CSS 变换按可见包围框导出。');
+    if(cs.backgroundImage!=='none')warnings.add('CSS gradients or background images keep their container; refer to the actual page. No remote resources were requested.');
+    if(cs.transform!=='none')warnings.add('CSS transforms are exported by visible bounding box.');
     if(['IMG','CANVAS','VIDEO'].includes(el.tagName)){
       try{
         const canvas=document.createElement('canvas');canvas.width=Math.min(4096,Math.ceil(r.width));canvas.height=Math.min(4096,Math.ceil(r.height));
         canvas.getContext('2d').drawImage(el,0,0,canvas.width,canvas.height);
         const data=canvas.toDataURL('image/png').split(',')[1],path='assets/images/dom_'+next+'.png';
         assets.push({path,mediaType:'image/png',base64:data});result.type='image';result.asset=path;delete result.children;
-        if(el.tagName!=='IMG')warnings.add('Canvas／视频当前帧作为独立图片，可替换素材，内部绘制不提供文字图层。');
-      }catch{warnings.add('跨域或尚未加载的图片／媒体无法读取像素；保留对应位置和来源。');}
+        if(el.tagName!=='IMG')warnings.add('The current Canvas / video frame is kept as a standalone image with replaceable assets; its internal drawing provides no text layers.');
+      }catch{warnings.add('Cross-origin or not-yet-loaded images / media cannot have their pixels read; their position and source are kept.');}
       return result;
     }
     if(el.tagName.toLowerCase()==='svg'){
@@ -60,14 +60,14 @@ const operitDesignDomCaptureScript =
       try{
         const doc=el.contentDocument;
         if(!doc||!doc.body)throw new Error();
-        if(frameDepth>=5){warnings.add('iframe 嵌套超过 5 层，请分区采集。');return result;}
+        if(frameDepth>=5){warnings.add('iframe nesting exceeds 5 levels; please capture in sections.');return result;}
         const nested=JSON.parse(collectOperitDom(el.contentWindow,frameDepth+1)),prefix='iframe-'+next+'-';
         const paths=new Map();
         for(const asset of nested.assets){const path=asset.path.replace('assets/images/','assets/images/'+prefix);paths.set(asset.path,path);assets.push({...asset,path});}
         function remap(n){n.id=prefix+n.id;if(n.asset)n.asset=paths.get(n.asset)||n.asset;(n.children||[]).forEach(remap);}
         remap(nested.scene);nested.scene.x=number(cs.borderLeftWidth);nested.scene.y=number(cs.borderTopWidth);
         result.children.push(nested.scene);nested.warnings.forEach(w=>warnings.add(w));
-      }catch{warnings.add('跨域 iframe 无法读取；保留独立区域和来源。');}
+      }catch{warnings.add('A cross-origin iframe cannot be read; its standalone area and source are kept.');}
       return result;
     }
     const addText=(text,rect,suffix,textNode=null)=>{
@@ -78,15 +78,15 @@ const operitDesignDomCaptureScript =
         textAlign:cs.textAlign==='center'?'CENTER':cs.textAlign==='right'?'RIGHT':'LEFT',source:metadata(el,textNode)});
     };
     if(['INPUT','TEXTAREA'].includes(el.tagName)){
-      addText(el.type==='password'?'••••••':el.value||el.placeholder,r,'输入文字');return result;
+      addText(el.type==='password'?'••••••':el.value||el.placeholder,r,'Input text');return result;
     }
     const children=el.shadowRoot?el.shadowRoot.childNodes:el.childNodes;
     for(const child of children){
       if(child.nodeType===Node.TEXT_NODE&&child.textContent.trim()){
-        const range=document.createRange();range.selectNodeContents(child);addText(child.textContent,range.getBoundingClientRect(),'文字',child);
+        const range=document.createRange();range.selectNodeContents(child);addText(child.textContent,range.getBoundingClientRect(),'Text',child);
       }else if(child.nodeType===Node.ELEMENT_NODE){const exported=node(child,r,depth+1);if(exported)result.children.push(exported);}
     }
-    for(const pseudo of ['::before','::after'])if(!['none','normal','""'].includes(getComputedStyle(el,pseudo).content))warnings.add('CSS 伪元素未生成独立图层，请参照网页。');
+    for(const pseudo of ['::before','::after'])if(!['none','normal','""'].includes(getComputedStyle(el,pseudo).content))warnings.add('CSS pseudo-elements did not generate standalone layers; please refer to the page.');
     return result;
   }
   const scene={id:'dom-root',name:document.title||'Plugin WebView',type:'frame',x:0,y:0,width:innerWidth,height:innerHeight,clipsContent:true,children:[]};

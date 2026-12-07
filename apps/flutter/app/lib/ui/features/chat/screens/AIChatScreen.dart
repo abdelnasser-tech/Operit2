@@ -894,7 +894,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
 
     if (!option.acceptsArguments && rest.isNotEmpty) {
       _showLocalToast(
-        useEnglish ? 'Usage: ${option.usage}' : '用法: ${option.usage}',
+        useEnglish ? 'Usage: ${option.usage}' : 'Usage: ${option.usage}',
       );
       return true;
     }
@@ -954,7 +954,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
               _showLocalToast(
                 useEnglish
                     ? 'Already in a new chat'
-                    : '已处于新的空对话中',
+                    : 'Already in a new empty conversation',
               );
             }
             return;
@@ -978,7 +978,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
             _showLocalToast(
               useEnglish
                   ? 'Failed to create new chat: $error'
-                  : '新建对话失败: $error',
+                  : 'Failed to create conversation: $error',
             );
           }
         }
@@ -1041,7 +1041,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
       _showLocalToast(
         useEnglish
             ? 'Finish the active turn before running /undo.'
-            : '当前对话正在处理，请结束后再执行 /undo。',
+            : 'The current conversation is still processing. Finish it before running /undo.',
       );
       return;
     }
@@ -1049,7 +1049,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
       _showLocalToast(
         useEnglish
             ? 'Jump to the latest messages before running /undo.'
-            : '请先回到最新消息底部后再执行 /undo。',
+            : 'Go back to the bottom, at the latest message, before running /undo.',
       );
       return;
     }
@@ -1062,7 +1062,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
     }
     if (lastUserTimestamp == null) {
       _showLocalToast(
-        useEnglish ? 'No user message to undo.' : '当前没有可撤销的用户消息。',
+        useEnglish ? 'No user message to undo.' : 'No user message to undo.',
       );
       return;
     }
@@ -1074,7 +1074,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
       _showLocalToast(
         useEnglish
             ? 'Finish the active turn before running /compact.'
-            : '当前对话正在处理，请结束后再执行 /compact。',
+            : 'The current conversation is still processing. Finish it before running /compact.',
       );
       return;
     }
@@ -1085,10 +1085,10 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
       }
       _showLocalToast(
         compacted
-            ? (useEnglish ? 'Conversation compacted.' : '已完成上下文压缩。')
+            ? (useEnglish ? 'Conversation compacted.' : 'Context compaction complete.')
             : (useEnglish
                   ? 'Not enough conversation context to compact.'
-                  : '当前上下文暂无可压缩内容。'),
+                  : 'No compactable content in the current context.'),
       );
     } catch (error, stackTrace) {
       ClientLogger.e(
@@ -1099,7 +1099,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
       );
       if (mounted) {
         _showLocalToast(
-          useEnglish ? 'Compact failed: $error' : '压缩上下文失败: $error',
+          useEnglish ? 'Compact failed: $error' : 'Failed to compact context: $error',
         );
       }
     }
@@ -1110,13 +1110,13 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
       _showLocalToast(
         useEnglish
             ? 'Jump to the latest messages before running /fork.'
-            : '请先回到最新消息底部后再执行 /fork。',
+            : 'Go back to the bottom, at the latest message, before running /fork.',
       );
       return;
     }
     if (_messages.isEmpty) {
       _showLocalToast(
-        useEnglish ? 'No messages to fork from.' : '当前会话还没有可分支的消息。',
+        useEnglish ? 'No messages to fork from.' : 'No messages in the current session to fork from.',
       );
       return;
     }
@@ -1130,7 +1130,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
         stackTrace: stackTrace,
       );
       if (mounted) {
-        _showLocalToast(useEnglish ? 'Fork failed: $error' : '创建分支失败: $error');
+        _showLocalToast(useEnglish ? 'Fork failed: $error' : 'Failed to create fork: $error');
       }
     }
   }
@@ -1158,7 +1158,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
           _showLocalToast(
             useEnglish
                 ? 'Current chat has no exported records yet.'
-                : '当前会话暂无可导出的记录。',
+                : 'No records in the current session to export.',
           );
         }
         return;
@@ -1209,7 +1209,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
       );
       if (mounted) {
         _showLocalToast(
-          useEnglish ? 'Export failed: $error' : '导出对话失败: $error',
+          useEnglish ? 'Export failed: $error' : 'Failed to export conversation: $error',
         );
       }
     }
@@ -1262,7 +1262,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
       final output = stderr.isNotEmpty ? stderr : stdout;
       if (output.isEmpty) {
         _showLocalToast(
-          useEnglish ? 'Executed /${option.name}.' : '已执行 /${option.name}。',
+          useEnglish ? 'Executed /${option.name}.' : 'Executed /${option.name}.',
         );
         return;
       }
@@ -1285,7 +1285,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
         _showLocalToast(
           useEnglish
               ? 'Command /${option.name} failed: $error'
-              : '命令 /${option.name} 执行失败: $error',
+              : 'Command /${option.name} failed: $error',
         );
       }
     }
@@ -1317,9 +1317,9 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
           TextButton(
             onPressed: () {
               unawaited(Clipboard.setData(ClipboardData(text: content)));
-              _showLocalToast(useEnglish ? 'Copied to clipboard' : '已复制到剪贴板');
+              _showLocalToast(useEnglish ? 'Copied to clipboard' : 'Copied to clipboard');
             },
-            child: Text(useEnglish ? 'Copy' : '复制'),
+            child: Text(useEnglish ? 'Copy' : 'Copy'),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
@@ -2214,7 +2214,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
     if (!_isPluginAttachmentRequestCurrent(request)) return;
     final chinese = Localizations.localeOf(context).languageCode == 'zh';
     final label = chinese
-        ? '额外信息 · 文档选区'
+        ? 'Extra info · Document selection'
         : 'Additional information · Document selection';
     try {
       await _viewModel.attachPastedText('$label: $fileName\n\n$text');
@@ -2233,7 +2233,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
       );
       if (_isPluginAttachmentRequestCurrent(request)) {
         _showLocalToast(
-          chinese ? '无法附加文档选区' : 'Could not attach the selection',
+          chinese ? 'Could not attach document selection' : 'Could not attach the selection',
         );
       }
     }

@@ -415,7 +415,7 @@ class _StoreExpandableTextState extends State<StoreExpandableText> {
             TextButton(
               onPressed: () => setState(() => _expanded = !_expanded),
               style: SettingsControlStyles.sectionTextButton(),
-              child: Text(_expanded ? '收起' : '展开全文'),
+              child: Text(_expanded ? 'Collapse' : 'Expand full text'),
             ),
           ],
         );
@@ -670,7 +670,7 @@ class _StoreInlineConfirmState extends State<StoreInlineConfirm> {
                                     : () => setState(() => _open = false),
                                 style:
                                     SettingsControlStyles.sectionTextButton(),
-                                child: const Text('取消'),
+                                child: const Text('Cancel'),
                               ),
                               const SizedBox(width: 6),
                               FilledButton(
@@ -994,7 +994,7 @@ class _StoreCommentTileState extends State<StoreCommentTile> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: Text(
-                '原评论已删除或暂不可用',
+                'Original comment deleted or unavailable',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
@@ -1058,7 +1058,7 @@ class _StoreCommentTileState extends State<StoreCommentTile> {
                               ),
                               if (hasParent) ...[
                                 Text(
-                                  '回复',
+                                  'Reply',
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: colors.onSurfaceVariant,
                                   ),
@@ -1077,7 +1077,7 @@ class _StoreCommentTileState extends State<StoreCommentTile> {
                           SizedBox.square(
                             dimension: 24,
                             child: PopupMenuButton<String>(
-                              tooltip: '评论操作',
+                              tooltip: 'Comment actions',
                               padding: EdgeInsets.zero,
                               iconSize: 18,
                               icon: Icon(
@@ -1092,12 +1092,12 @@ class _StoreCommentTileState extends State<StoreCommentTile> {
                                 if (widget.onEdit != null)
                                   const PopupMenuItem(
                                     value: 'edit',
-                                    child: Text('编辑评论'),
+                                    child: Text('Edit comment'),
                                   ),
                                 if (widget.onDelete != null)
                                   const PopupMenuItem(
                                     value: 'delete',
-                                    child: Text('删除评论'),
+                                    child: Text('Delete comment'),
                                   ),
                               ],
                             ),
@@ -1125,7 +1125,7 @@ class _StoreCommentTileState extends State<StoreCommentTile> {
                             key: ValueKey('comment-reply-${comment.id}'),
                             onPressed: widget.onReply,
                             style: actionStyle,
-                            child: const Text('回复'),
+                            child: const Text('Reply'),
                           ),
                         if (hasParent && widget.loadConversation != null)
                           TextButton(
@@ -1138,10 +1138,10 @@ class _StoreCommentTileState extends State<StoreCommentTile> {
                             ),
                             child: Text(
                               _open
-                                  ? '收起对话'
+                                  ? 'Collapse conversation'
                                   : _failed
-                                  ? '重试'
-                                  : '查看对话',
+                                  ? 'Retry'
+                                  : 'View conversation',
                             ),
                           ),
                         if (_loading)

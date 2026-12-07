@@ -54,8 +54,8 @@ class ChatModelSelection {
   /// it, when the caller knows it, else the formatted id.
   String labelUsing(String Function(String modelId) nameOf) {
     final binding = singleBinding;
-    if (binding == null) return '多模型 · ${participants.length} 个角色';
+    if (binding == null) return 'Multi-model · ${participants.length} participants';
     final name = nameOf(binding.modelId);
-    return canSelectGlobal ? name : '固定 · $name';
+    return canSelectGlobal ? name : 'Fixed · $name';
   }
 }

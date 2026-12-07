@@ -139,8 +139,8 @@ class FloatingWindowFrameState extends State<FloatingWindowFrame> {
           IconButton(
             key: const ValueKey('window-toggle-fullscreen'),
             tooltip: _fullscreen
-                ? (zh ? '还原小窗' : 'Restore window')
-                : (zh ? '全屏' : 'Full screen'),
+                ? (zh ? 'Restore window' : 'Restore window')
+                : (zh ? 'Full screen' : 'Full screen'),
             onPressed: _busy ? null : () => unawaited(_toggleFullscreen()),
             icon: Icon(_fullscreen ? Icons.fullscreen_exit : Icons.fullscreen),
           ),
@@ -176,7 +176,7 @@ class FloatingWindowFrameState extends State<FloatingWindowFrame> {
                 behavior: HitTestBehavior.opaque,
                 onPanUpdate: (_) {},
                 child: Tooltip(
-                  message: zh ? '拖动调整大小' : 'Drag to resize',
+                  message: zh ? 'Drag to resize' : 'Drag to resize',
                   child: const SizedBox(
                     width: 36,
                     height: 36,

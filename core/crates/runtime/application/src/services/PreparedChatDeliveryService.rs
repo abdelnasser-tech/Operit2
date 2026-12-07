@@ -34,12 +34,12 @@ struct PreparedReplyCallbacks {
 impl SendMessageCallbacks for PreparedReplyCallbacks {
     /// Delivers the provider's original error to the existing chat notice surface.
     fn onNonFatalError(&self, error: String) {
-        self.errors.set_value(Some(format!("定时回复生成：{error}")));
+        self.errors.set_value(Some(format!("Scheduled reply generation: {error}")));
     }
 
     /// Reports an exhausted request window through the scheduled reply notice surface.
     fn onTokenLimitExceeded(&self) {
-        self.errors.set_value(Some("定时回复生成：上下文已达到压缩阈值".to_string()));
+        self.errors.set_value(Some("Scheduled reply generation: context has reached the compression threshold".to_string()));
     }
 }
 

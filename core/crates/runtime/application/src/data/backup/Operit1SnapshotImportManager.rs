@@ -171,8 +171,8 @@ impl Operit1SnapshotImportProgress {
     fn idle() -> Self {
         Self {
             stage: "idle".to_string(),
-            title: "等待导入".to_string(),
-            detail: "选择 Operit1 快照后开始迁移。".to_string(),
+            title: "Waiting to import".to_string(),
+            detail: "Migration starts after you select an Operit1 snapshot.".to_string(),
             progress: 0.0,
             active: false,
         }
@@ -191,9 +191,9 @@ impl Operit1SnapshotImportProgress {
     fn completed(result: &Operit1SnapshotImportResult) -> Self {
         Self {
             stage: "completed".to_string(),
-            title: "导入完成".to_string(),
+            title: "Import complete".to_string(),
             detail: format!(
-                "已迁移 {} 个聊天、{} 条消息、{} 条统计记录和 {} 个资源文件。角色卡和记忆已导入插件。",
+                "Migrated {} chats, {} messages, {} token usage records, and {} resource files. Character cards and memories were imported into plugins.",
                 result.importedChats,
                 result.importedMessages,
                 result.importedTokenUsageRecords,
@@ -413,45 +413,45 @@ impl Operit1SnapshotImportManager {
     ) -> Result<Operit1SnapshotImportResult, String> {
         publishOperit1SnapshotImportProgress(Operit1SnapshotImportProgress::stage(
             "parse",
-            "解析快照",
-            "正在读取清单、配置和数据索引。",
+            "Parsing snapshot",
+            "Reading the manifest, configuration, and data index.",
             0.08,
         ));
         let parsed = ParsedOperit1Snapshot::fromSource(source)?;
         publishOperit1SnapshotImportProgress(Operit1SnapshotImportProgress::stage(
             "model_config",
-            "迁移模型配置",
-            "正在写入全部供应商、密钥和功能模型绑定。",
+            "Migrating model configuration",
+            "Writing all providers, API keys, and function model bindings.",
             0.22,
         ));
         let modelConfig = self.importAllModelConfigsFromParsed(&parsed)?;
         let fileImportPlan = SnapshotFileImportPlan::new();
         publishOperit1SnapshotImportProgress(Operit1SnapshotImportProgress::stage(
             "structured_preferences",
-            "迁移语音配置",
-            "正在写入 TTS 配置；角色卡、提示词、角色组和记忆写入插件存储。",
+            "Migrating voice configuration",
+            "Writing TTS configuration; character cards, prompts, character groups, and memories are written to plugin storage.",
             0.36,
         ));
         self.importSpeechPreferences(&parsed)?;
         publishOperit1SnapshotImportProgress(Operit1SnapshotImportProgress::stage(
             "preferences",
-            "迁移偏好设置",
-            "正在写入主题、功能映射和数据存储偏好。",
+            "Migrating preferences",
+            "Writing theme, function mappings, and data store preferences.",
             0.50,
         ));
         let (importedDatastoreFiles, importedDatastoreKeys) =
             self.importDataStorePreferences(&parsed, &fileImportPlan)?;
         publishOperit1SnapshotImportProgress(Operit1SnapshotImportProgress::stage(
             "files",
-            "迁移资源文件",
-            "正在复制工作区、附件和外部资源。",
+            "Migrating resource files",
+            "Copying workspace, attachment, and external resources.",
             0.60,
         ));
         let fileImportResult = self.importSnapshotFiles(&parsed)?;
         publishOperit1SnapshotImportProgress(Operit1SnapshotImportProgress::stage(
             "chats",
-            "迁移聊天记录",
-            "正在导入历史会话和消息。",
+            "Migrating chat history",
+            "Importing past conversations and messages.",
             0.64,
         ));
         let (importedChats, importedMessages, importedMemories, importedMemoryLinks) =
@@ -529,12 +529,12 @@ impl Operit1SnapshotImportManager {
         let modelIds = splitModelIds(&config.modelName);
         if !modelIds.iter().any(|current| current == &modelId) {
             return Err(format!(
-                "模型配置「{}」不包含模型：{}",
+                "Model configuration \"{}\" does not contain a model: {}",
                 config.name, modelId
             ));
         }
         if config.apiEndpoint.trim().is_empty() {
-            return Err(format!("模型配置「{}」缺少服务地址", config.name));
+            return Err(format!("Model configuration \"{}\" is missing a service address", config.name));
         }
         let provider = buildOperit1ProviderProfile(
             &config,
@@ -656,9 +656,9 @@ impl Operit1SnapshotImportManager {
             keyCount += encodedPreferences.len() as i32;
             publishOperit1SnapshotCountedProgress(
                 "preferences",
-                "迁移偏好设置",
+                "Migrating preferences",
                 format!(
-                    "已写入 {fileCount}/{mappedFileCount} 个偏好文件，累计 {keyCount} 个配置项。"
+                    "Wrote {fileCount}/{mappedFileCount} preference files, {keyCount} settings in total."
                 ),
                 0.50,
                 0.64,
@@ -669,8 +669,8 @@ impl Operit1SnapshotImportManager {
         if mappedFileCount == 0 {
             publishOperit1SnapshotCountedProgress(
                 "preferences",
-                "迁移偏好设置",
-                "快照没有可迁移的数据存储偏好文件。".to_string(),
+                "Migrating preferences",
+                "The snapshot has no data store preference files to migrate.".to_string(),
                 0.50,
                 0.64,
                 0,
@@ -698,9 +698,9 @@ impl Operit1SnapshotImportManager {
                 {
                     publishOperit1SnapshotCountedProgress(
                         "chats",
-                        "迁移聊天记录",
+                        "Migrating chat history",
                         format!(
-                            "正在解析聊天：{parsedChatCount}/{totalChatCount} 个会话，{parsedMessageCount}/{totalMessageCount} 条消息。"
+                            "Parsing chats: {parsedChatCount}/{totalChatCount} conversations, {parsedMessageCount}/{totalMessageCount} messages."
                         ),
                         0.64,
                         0.71,
@@ -730,8 +730,8 @@ impl Operit1SnapshotImportManager {
                 .sum();
             publishOperit1SnapshotCountedProgress(
                 "chats",
-                "迁移聊天记录",
-                format!("解析完成，正在写入 {chatCount} 个会话和 {messageCount} 条消息。"),
+                "Migrating chat history",
+                format!("Parsing complete. Writing {chatCount} conversations and {messageCount} messages."),
                 0.64,
                 0.71,
                 1,
@@ -745,9 +745,9 @@ impl Operit1SnapshotImportManager {
                     if persistedChatProgressThrottle.shouldPublish(persistedChats, totalChats) {
                         publishOperit1SnapshotCountedProgress(
                             "chats",
-                            "迁移聊天记录",
+                            "Migrating chat history",
                             format!(
-                                "正在写入聊天：{persistedChats}/{totalChats} 个会话，{messageCount} 条消息已解析。"
+                                "Writing chats: {persistedChats}/{totalChats} conversations, {messageCount} messages parsed."
                             ),
                             0.71,
                             0.78,
@@ -765,8 +765,8 @@ impl Operit1SnapshotImportManager {
             if chatCount == 0 {
                 publishOperit1SnapshotCountedProgress(
                     "chats",
-                    "迁移聊天记录",
-                    "快照没有可导入的聊天记录。".to_string(),
+                    "Migrating chat history",
+                    "The snapshot has no chat history to import.".to_string(),
                     0.71,
                     0.78,
                     0,
@@ -894,9 +894,9 @@ impl Operit1SnapshotImportManager {
                 if fileProgressThrottle.shouldPublish(copiedFileCount, totalFileCount) {
                     publishOperit1SnapshotCountedProgress(
                         "files",
-                        "迁移资源文件",
+                        "Migrating resource files",
                         format!(
-                            "正在复制资源：{copiedFileCount}/{totalFileCount} 个文件（{entryName}）。"
+                            "Copying resources: {copiedFileCount}/{totalFileCount} files ({entryName})."
                         ),
                         0.90,
                         1.0,
@@ -909,8 +909,8 @@ impl Operit1SnapshotImportManager {
         if totalFileCount == 0 {
             publishOperit1SnapshotCountedProgress(
                 "files",
-                "迁移资源文件",
-                "快照没有可迁移的资源文件。".to_string(),
+                "Migrating resource files",
+                "The snapshot has no resource files to migrate.".to_string(),
                 0.90,
                 1.0,
                 0,

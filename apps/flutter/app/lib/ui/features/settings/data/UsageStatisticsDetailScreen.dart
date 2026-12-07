@@ -2449,7 +2449,7 @@ class _UsageHeatmapPainter extends CustomPainter {
 }
 
 String _monthShortLabel(Locale locale, int month) {
-  if (locale.languageCode == 'zh') return '$month月';
+  if (locale.languageCode == 'zh') return '$month';
   if (locale.languageCode == 'fr') {
     const frMonths = <String>[
       'janv.',

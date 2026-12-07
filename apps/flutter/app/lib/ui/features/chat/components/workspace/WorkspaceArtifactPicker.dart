@@ -58,7 +58,7 @@ class WorkspaceArtifactPicker extends StatelessWidget {
                   if (onRefresh != null)
                     IconButton(
                       onPressed: onRefresh,
-                      tooltip: '刷新',
+                      tooltip: 'Refresh',
                       style: headerAction,
                       icon: const Icon(Icons.refresh),
                     ),
@@ -149,7 +149,7 @@ class WorkspaceArtifactDeviceGroup extends StatelessWidget {
                     Flexible(
                       child: Text(
                         owner.isLocal
-                            ? '${owner.platform} · 本设备'
+                            ? '${owner.platform} · This device'
                             : owner.platform,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: colors.onSurfaceVariant,

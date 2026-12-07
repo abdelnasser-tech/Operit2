@@ -20,11 +20,11 @@ class ThemeSurfaceProbe extends StatelessWidget {
 
   static const fixtureVersion = 'surfaces-v1';
   static const glyphCorpus =
-      'Message / 输入消息 Operit2 · Theme surface probe '
+      'Message / Enter a message Operit2 · Theme surface probe '
       'Shared Material / glass / bubble / input surfaces '
-      'Settings / 设置 Hello Operit / 主题预览 '
+      'Settings / Settings Hello Operit / Theme preview '
       'One Dart renderer, no Core runtime. '
-      '同源渲染入口；这不是完整聊天场景或可导出的主题。';
+      'Same-source render entry; this is not a complete chat scene or an exportable theme.';
   final ThemePreferenceSnapshot snapshot;
   final String? userFontFamily;
   final String? aiFontFamily;
@@ -40,7 +40,7 @@ class ThemeSurfaceProbe extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: <Widget>[
-              const Expanded(child: Text('Message / 输入消息')),
+              const Expanded(child: Text('Message / Enter a message')),
               Icon(Icons.arrow_upward, color: scheme.primary),
             ],
           ),
@@ -68,7 +68,7 @@ class ThemeSurfaceProbe extends StatelessWidget {
                     const SizedBox(height: 12),
                     const TextField(
                       readOnly: true,
-                      decoration: InputDecoration(labelText: 'Settings / 设置'),
+                      decoration: InputDecoration(labelText: 'Settings / Settings'),
                     ),
                   ],
                 ),
@@ -114,7 +114,7 @@ class ThemeSurfaceProbe extends StatelessWidget {
                       12,
                     ),
                     child: Text(
-                      'Hello Operit / 主题预览',
+                      'Hello Operit / Theme preview',
                       style: TextStyle(
                         color: snapshot.bubbleUserTextColor == null
                             ? scheme.onPrimaryContainer
@@ -162,7 +162,7 @@ class ThemeSurfaceProbe extends StatelessWidget {
                 ),
                 child: Text(
                   'One Dart renderer, no Core runtime.\n'
-                  '同源渲染入口；这不是完整聊天场景或可导出的主题。',
+                  'Same-source render entry; this is not a complete chat scene or an exportable theme.',
                   style: TextStyle(
                     color: snapshot.bubbleAiTextColor == null
                         ? scheme.onSurface

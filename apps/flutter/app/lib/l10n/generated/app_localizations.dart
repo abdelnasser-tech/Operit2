@@ -10688,7 +10688,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAppearanceDeviceFontPreview.
   ///
   /// In en, this message translates to:
-  /// **'The quick brown fox · 0123456789\n字体预览：你好，世界'**
+  /// **'The quick brown fox jumps over the lazy dog\n0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ'**
   String get settingsAppearanceDeviceFontPreview;
 
   /// No description provided for @workspaceFileRename.

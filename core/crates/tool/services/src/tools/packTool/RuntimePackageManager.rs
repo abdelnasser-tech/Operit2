@@ -359,7 +359,7 @@ impl PackageScanActivation {
         (scope == "device" && self.selection.records.iter()
             .any(|record| record.id == id && record.scope == "space"))
             .then(|| newToolPkgLoadIssue(path.into(), Some(id.into()), id.into(),
-                "duplicate_scope", format!("重复安装：{id} 已使用 space 版本，local 版本已跳过，本地数据保留。"), "package"))
+                "duplicate_scope", format!("Duplicate install: {id} already uses the space version; the local version was skipped and local data was kept."), "package"))
     }
 
     /// Applies the same owner and built-in defaults as the effective enabled-package projection.
@@ -5737,7 +5737,7 @@ fn newToolPkgLoadIssue(
         sourcePath,
         packageName,
         displayName: if displayName.trim().is_empty() {
-            "插件加载失败".to_string()
+            "Plugin failed to load".to_string()
         } else {
             displayName
         },
@@ -6175,7 +6175,7 @@ fn notifyToolPkgHookTimeout(
     event: &str,
 ) -> String {
     let message =
-        format!("前置插件「{packageName}:{hookId}」响应超时（{event}），本次 Hook 已终止。");
+        format!("Before-hook plugin \"{packageName}:{hookId}\" timed out ({event}); this Hook was terminated.");
     AppLogger::e("ToolPkgHookTimeout", &message);
     let notification = context
         .toastHost
@@ -6184,7 +6184,7 @@ fn notifyToolPkgHookTimeout(
         .and_then(|host| host.toast(&message).map_err(|error| error.to_string()));
     match notification {
         Ok(()) => format!("TOOLPKG_BEFORE_HOOK_TIMEOUT: {message}"),
-        Err(error) => format!("TOOLPKG_BEFORE_HOOK_TIMEOUT: {message} 超时提示显示失败：{error}"),
+        Err(error) => format!("TOOLPKG_BEFORE_HOOK_TIMEOUT: {message} Failed to show the timeout notice: {error}"),
     }
 }
 
@@ -6204,7 +6204,7 @@ mod hook_timeout_notification_tests {
         let error =
             notifyToolPkgHookTimeout(&context, "bridge.wechat", "before-send", "submit_requested");
         let messages = messages.lock().unwrap();
-        assert_eq!(messages.as_slice(), ["前置插件「bridge.wechat:before-send」响应超时（submit_requested），本次 Hook 已终止。"]);
+        assert_eq!(messages.as_slice(), ["Before-hook plugin \"bridge.wechat:before-send\" timed out (submit_requested); this Hook was terminated."]);
         assert_eq!(
             error,
             format!("TOOLPKG_BEFORE_HOOK_TIMEOUT: {}", messages[0])
@@ -6220,7 +6220,7 @@ mod hook_timeout_notification_tests {
         let error =
             notifyToolPkgHookTimeout(&context, "bridge.wechat", "before-send", "submit_requested");
         assert!(error.starts_with("TOOLPKG_BEFORE_HOOK_TIMEOUT: "));
-        assert!(error.ends_with("超时提示显示失败：toast channel closed"));
+        assert!(error.ends_with("Failed to show the timeout notice: toast channel closed"));
     }
 }
 

@@ -29,7 +29,7 @@ class MarketCommentPager {
       return MarketCommentSlice(page: 1, total: 0, items: const []);
     }
     if (metadata.pageSize <= 0) {
-      throw StateError('评论分页大小无效');
+      throw StateError('Invalid comment page size');
     }
     final newest = total - 1 - (current - 1) * pageSize;
     final oldest = math.max(0, newest - pageSize + 1);
@@ -38,7 +38,7 @@ class MarketCommentPager {
       final serverPage = await _fetch(index ~/ metadata.pageSize + 1);
       final offset = index % metadata.pageSize;
       if (offset >= serverPage.items.length) {
-        throw StateError('评论列表已更新，请重试');
+        throw StateError('The comment list has been updated. Please try again.');
       }
       items.add(serverPage.items[offset]);
     }

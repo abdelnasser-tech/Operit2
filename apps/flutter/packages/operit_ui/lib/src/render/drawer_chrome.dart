@@ -57,7 +57,7 @@ class ThemeBottomThemeToggleButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final shape = BorderRadius.circular(8);
     return Tooltip(
-      message: darkThemeActive ? '切换白天模式' : '切换黑夜模式',
+      message: darkThemeActive ? 'Switch to light mode' : 'Switch to dark mode',
       child: SizedBox(
         width: 34,
         height: 34,
@@ -271,8 +271,8 @@ class ThemeUnifiedCreateBar extends StatelessWidget {
     required this.onCreateConversation,
     required this.onCreateGroup,
     this.surfaceStyle = ThemeSurfaceStyle.normal,
-    this.conversationLabel = '新建对话',
-    this.groupTooltip = '新建分组',
+    this.conversationLabel = 'New chat',
+    this.groupTooltip = 'New group',
   });
 
   final VoidCallback onCreateConversation;

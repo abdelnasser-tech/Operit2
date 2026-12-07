@@ -419,7 +419,7 @@ pub(super) fn snapshot(tools: &AIToolHandler) -> Result<ExtensionCatalogSnapshot
                 package_id: Some(record.id.clone()),
                 display_name: record.id.clone(),
                 code: "duplicate_scope".into(),
-                message: format!("重复安装：{} 已使用 space 版本，local 版本已跳过，本地数据保留。", record.id),
+                message: format!("Duplicate install: {} already uses the space version; the local version was skipped and local data was kept.", record.id),
                 package_kind: kind.into(),
                 can_delete: false,
             });

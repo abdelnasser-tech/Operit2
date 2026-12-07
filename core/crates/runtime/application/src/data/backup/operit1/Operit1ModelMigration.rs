@@ -28,7 +28,7 @@ impl Operit1SnapshotImportManager {
             let modelIds = splitModelIds(&config.modelName);
             let modelId = modelIds.get(modelIndex)
                 .cloned().ok_or_else(|| {
-                    format!("Operit1 功能绑定的配置没有模型：{function:?}/{}", config.id)
+                    format!("The configuration bound to the Operit1 function has no model: {function:?}/{}", config.id)
                 })?;
             bindings.insert(
                 function,
@@ -119,7 +119,7 @@ impl ParsedOperit1Snapshot {
             .iter()
             .map(|config| {
                 serde_json::from_value(config.value.clone())
-                    .map_err(|error| format!("模型配置「{}」格式不正确：{error}", config.id))
+                    .map_err(|error| format!("Model configuration \"{}\" format is invalid: {error}", config.id))
             })
             .collect::<Result<Vec<_>, _>>()?;
         let chatMapping = decodeFunctionMapping(archive.chatMappingJson.clone())?;
@@ -260,7 +260,7 @@ impl ParsedOperit1Snapshot {
             .configs
             .into_iter()
             .find(|config| config.selectedModelId.is_some())
-            .ok_or_else(|| format!("快照里没有聊天模型配置：{}", self.chatMapping.configId))
+            .ok_or_else(|| format!("The snapshot has no chat model configuration: {}", self.chatMapping.configId))
     }
 
     /// Preserves valid bindings and replaces missing or empty bindings with the first configured model.
@@ -273,7 +273,7 @@ impl ParsedOperit1Snapshot {
         }
         let config = self.configs.iter()
             .find(|config| !splitModelIds(&config.modelName).is_empty())
-            .ok_or("Operit1 快照中没有配置任何模型，无法迁移模型绑定")?;
+            .ok_or("The Operit1 snapshot has no models configured, so model bindings cannot be migrated")?;
         AppLogger::i("Operit1SnapshotImport", &format!(
             "Replacing unresolved model binding {configId} with the first configured model from {}", config.id,
         ));
@@ -286,7 +286,7 @@ impl ParsedOperit1Snapshot {
             .iter()
             .find(|config| config.id == configId)
             .cloned()
-            .ok_or_else(|| format!("快照里没有模型配置：{configId}"))
+            .ok_or_else(|| format!("The snapshot has no model configuration: {configId}"))
     }
 
     #[allow(non_snake_case)]
@@ -508,14 +508,14 @@ impl Operit1ModelConfig {
         if !providerType.is_empty() {
             return self
                 .knownProviderType(providerType)
-                .ok_or_else(|| format!("无法识别 Operit1 供应商类型：{}", providerType));
+                .ok_or_else(|| format!("Unrecognized Operit1 provider type: {}", providerType));
         }
 
         if providerTypeId.is_empty() {
             return Ok(ApiProviderType::DEEPSEEK);
         }
 
-        Err(format!("无法识别 Operit1 供应商类型：{}", providerTypeId))
+        Err(format!("Unrecognized Operit1 provider type: {}", providerTypeId))
     }
 
     #[allow(non_snake_case)]
@@ -638,7 +638,7 @@ fn buildModelParameters(config: &Operit1ModelConfig) -> Result<Vec<ModelParamete
     if config.hasCustomParameters && config.customParameters.trim() != "[]" {
         let customParameters: Vec<Operit1CustomParameterData> =
             serde_json::from_str(&config.customParameters)
-                .map_err(|error| format!("Operit1 自定义模型参数格式不正确：{error}"))?;
+                .map_err(|error| format!("Operit1 custom model parameter format is invalid: {error}"))?;
         for parameter in customParameters {
             let valueType = parseParameterValueType(&parameter.valueType)?;
             parameters.push(ModelParameter {
@@ -676,7 +676,7 @@ fn pushStandardParameter(
     let definition = StandardModelParameters::DEFINITIONS()
         .into_iter()
         .find(|definition| definition.id == id)
-        .ok_or_else(|| format!("标准模型参数不存在：{id}"))?;
+        .ok_or_else(|| format!("Standard model parameter does not exist: {id}"))?;
     parameters.push(ModelParameter {
         id: definition.id.to_string(),
         name: definition.name.to_string(),
@@ -703,7 +703,7 @@ fn decodeFunctionMapping(value: Value) -> Result<Operit1FunctionConfigMapping, S
             modelIndex: 0,
         });
     }
-    serde_json::from_value(value).map_err(|error| format!("功能模型映射格式不正确：{error}"))
+    serde_json::from_value(value).map_err(|error| format!("Function model mapping format is invalid: {error}"))
 }
 
 /// Splits the source model list exactly like Kotlin's getModelList, preserving its index order.

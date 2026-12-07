@@ -103,7 +103,7 @@ impl ChatConfigurationApi {
         let plugin = match plugin {
             Ok(plugin) => plugin,
             Err(error) => {
-                reportConfigurationFallback(&toolHandler.getContext(), "插件目录", &error);
+                reportConfigurationFallback(&toolHandler.getContext(), "Plugin directory", &error);
                 None
             }
         };
@@ -371,7 +371,7 @@ const CONFIGURATION_TIMEOUT_MILLIS: u64 = 10_000;
 
 /// Reports plugin failure independently of the send result; a broken notification host cannot abort fallback.
 fn reportConfigurationFallback(context: &operit_host_api::HostManager::HostManager, owner: &str, error: &str) {
-    let message = format!("插件「{owner}」的聊天配置解析失败，已切换为默认聊天配置。错误：{error}");
+    let message = format!("Plugin \"{owner}\" chat configuration failed to parse. Switched to the default chat configuration. Error: {error}");
     operit_util::AppLogger::AppLogger::e("ChatConfigurationFallback", &message);
     if let Some(host) = &context.toastHost {
         if let Err(error) = host.toast(&message) {
@@ -1021,7 +1021,7 @@ mod chat_configuration_contract_tests {
         reportConfigurationFallback(&host, "org.example.broken", "missing provider");
         let notices = notices.lock().unwrap();
         assert_eq!(notices.len(), 1);
-        for expected in ["org.example.broken", "missing provider", "已切换为默认聊天配置"] {
+        for expected in ["org.example.broken", "missing provider", "Switched to the default chat configuration"] {
             assert!(notices[0].contains(expected));
         }
     }

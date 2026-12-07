@@ -117,7 +117,7 @@ class _AgentModelSelectorPopupState extends State<AgentModelSelectorPopup> {
     if (_isDisallowedChatModel(model.id)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('禁止使用autoglm作为对话主模型。对话模型和ui控制模型是分离的，请选择任意一个别的聪明的大模型。'),
+          content: Text('autoglm cannot be used as the main chat model. The chat model and the UI control model are separate. Please choose another capable model.'),
         ),
       );
       return;
@@ -213,7 +213,7 @@ class _AgentModelSelectorPopupState extends State<AgentModelSelectorPopup> {
                 body = const Padding(
                   key: ValueKey<String>('error'),
                   padding: EdgeInsets.all(12),
-                  child: Text('模型配置不可用，请检查当前会话的模型绑定。'),
+                  child: Text('Model configuration is unavailable. Please check the model binding for the current conversation.'),
                 );
               } else if (snapshot.data == null) {
                 body = const _DelayedLoadingSpinner(
@@ -370,7 +370,7 @@ class _AgentModelMenuSectionState extends State<AgentModelMenuSection> {
     if (_isDisallowedChatModel(model.id)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('禁止使用autoglm作为对话主模型。对话模型和ui控制模型是分离的，请选择任意一个别的聪明的大模型。'),
+          content: Text('autoglm cannot be used as the main chat model. The chat model and the UI control model are separate. Please choose another capable model.'),
         ),
       );
       return;
@@ -449,15 +449,15 @@ class _AgentModelMenuSectionState extends State<AgentModelMenuSection> {
         if (snapshot.hasError && snapshot.data == null) {
           return const Padding(
             padding: EdgeInsets.all(12),
-            child: Text('模型配置不可用，请检查当前会话的模型绑定。'),
+            child: Text('Model configuration is unavailable. Please check the model binding for the current conversation.'),
           );
         }
         final data = snapshot.data;
         if (data == null) {
           return _SettingsHeaderRow(
             icon: Icons.data_object_outlined,
-            title: '模型',
-            value: '加载中...',
+            title: 'Model',
+            value: 'Loading...',
             expanded: _modelSectionExpanded,
             onTap: () {
               setState(() {
@@ -491,7 +491,7 @@ class _AgentModelMenuSectionState extends State<AgentModelMenuSection> {
           children: <Widget>[
             _SettingsHeaderRow(
               icon: Icons.data_object_outlined,
-              title: '模型',
+              title: 'Model',
               value: modelDisplayName(
                 data.currentBinding.modelId,
                 listedName: listedNameInSummaries(
@@ -528,7 +528,7 @@ class _AgentModelMenuSectionState extends State<AgentModelMenuSection> {
                           clients: _clients,
                           popupContainerColor: embeddedPanelColor,
                           headerIcon: Icons.tune_outlined,
-                          headerTitle: '选择模型',
+                          headerTitle: 'Select model',
                           providers: data.providers,
                           summaries: data.summaries,
                           currentBinding: data.currentBinding,
@@ -1015,11 +1015,11 @@ class _BoundModelSelection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('当前会话模型', style: TextStyle(fontWeight: FontWeight.w600)),
+          const Text('Current conversation model', style: TextStyle(fontWeight: FontWeight.w600)),
           for (final participant in selection.participants) ...[
             const SizedBox(height: 8),
             Text(
-              '${participant.name} · ${participant.followsGlobal ? '跟随全局' : '固定模型'}',
+              '${participant.name} · ${participant.followsGlobal ? 'Follow global' : 'Pinned model'}',
             ),
             Text(
               modelDisplayName(
@@ -1043,7 +1043,7 @@ class _BoundModelSelection extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 8),
-          const Text('当前会话包含固定模型。请在角色卡设置中修改绑定，或改为“跟随全局模型”。'),
+          const Text('This conversation has a pinned model. Change the binding in the character card settings, or switch to "Follow global model".'),
         ],
       ),
     );
@@ -1177,7 +1177,7 @@ Future<core_proxy.ModelThinkingSettings?> _setChatThinkingLevel(
     if (binding == null ||
         binding.providerId != data.currentBinding.providerId ||
         binding.modelId != data.currentBinding.modelId) {
-      throw StateError('当前会话模型已更改，请重新选择思考等级。');
+      throw StateError('The current conversation model has changed. Please select a thinking level again.');
     }
     return await clients.preferencesModelConfigManager.setThinkingLevelForModel(
       providerId: data.currentBinding.providerId,
@@ -1195,7 +1195,7 @@ class _ModelSelectorItem extends StatelessWidget {
     required this.clients,
     required this.popupContainerColor,
     this.headerIcon = Icons.data_object_outlined,
-    this.headerTitle = '模型:',
+    this.headerTitle = 'Model:',
     required this.providers,
     required this.summaries,
     required this.currentBinding,
@@ -1293,7 +1293,7 @@ class _ModelSelectorItem extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: Text(
-                      '没有可用的模型',
+                      'No models available',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -1348,7 +1348,7 @@ class _ModelSelectorItem extends StatelessWidget {
                             vertical: 4,
                           ),
                           child: Text(
-                            '管理配置',
+                            'Manage configurations',
                             style: textTheme.bodySmall?.copyWith(
                               color: colorScheme.primary,
                               fontWeight: FontWeight.w600,
@@ -1753,7 +1753,7 @@ List<(String, List<core_proxy.ModelProfile>)> _modelFamilies(
 ) {
   final families = <String, List<core_proxy.ModelProfile>>{};
   for (final model in models) {
-    final family = _modelFamilyOf(model.id) ?? '其他';
+    final family = _modelFamilyOf(model.id) ?? 'Other';
     families.putIfAbsent(family, () => <core_proxy.ModelProfile>[]).add(model);
   }
   return families.entries.map((entry) => (entry.key, entry.value)).toList();
@@ -1783,7 +1783,7 @@ class _CurrentModelLine extends StatelessWidget {
         child: Row(
           children: <Widget>[
             Text(
-              '模型',
+              'Model',
               style: textTheme.labelSmall!.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -1848,7 +1848,7 @@ class _CurrentModelLine extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    '配置管理',
+                    'Configuration management',
                     style: textTheme.labelSmall!.copyWith(
                       color: colorScheme.primary,
                       fontWeight: FontWeight.w600,
@@ -1975,7 +1975,7 @@ List<Widget> _modelMetaChips(
   final contextLabel = _formatContextChip(summary?.context.maxContextTokens);
   final chips = <Widget>[
     if (summary?.capabilities.directImage == true)
-      const _ModelMetaChip(label: '视觉', outlined: true),
+      const _ModelMetaChip(label: 'Vision', outlined: true),
     if (summary?.thinking.supported == true)
       _ModelMetaChip(
         label: AppLocalizations.of(context)!.thinkingChip,
@@ -2100,7 +2100,7 @@ class _ManageIconButton extends StatelessWidget {
         onPressed: onPressed,
         padding: EdgeInsets.zero,
         iconSize: 14,
-        tooltip: '管理配置',
+        tooltip: 'Manage configurations',
         visualDensity: VisualDensity.compact,
         icon: Icon(
           Icons.settings_outlined,

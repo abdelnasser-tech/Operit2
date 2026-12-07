@@ -374,7 +374,7 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
       }
     } catch (error) {
       if (messenger.mounted) {
-        messenger.showSnackBar(SnackBar(content: Text('附件操作失败：$error')));
+        messenger.showSnackBar(SnackBar(content: Text('Attachment action failed: $error')));
       }
     } finally {
       if (mounted) setState(() => _opening = false);
@@ -413,21 +413,21 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
         _LiveContextOption(
           icon: Icons.screenshot_monitor,
           title: l10n.attachmentScreenContent,
-          subtitle: zh ? '截取当前画面并识别文本' : 'Capture visible screen text',
+          subtitle: zh ? 'Capture the current screen and recognize text' : 'Capture visible screen text',
           onTap: widget.onAttachScreenContent!,
         ),
       if (widget.onAttachNotifications != null)
         _LiveContextOption(
           icon: Icons.notifications_none_rounded,
           title: l10n.attachmentNotifications,
-          subtitle: zh ? '读取当前设备最近通知' : 'Attach recent device notifications',
+          subtitle: zh ? 'Read recent notifications from this device' : 'Attach recent device notifications',
           onTap: widget.onAttachNotifications!,
         ),
       if (widget.onAttachLocation != null)
         _LiveContextOption(
           icon: Icons.location_on_outlined,
           title: l10n.attachmentLocation,
-          subtitle: zh ? '获取当前所在位置坐标' : 'Attach current device location',
+          subtitle: zh ? 'Get the current location coordinates' : 'Attach current device location',
           onTap: widget.onAttachLocation!,
         ),
     ];
@@ -482,7 +482,7 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           if (quickInputs.isNotEmpty) ...<Widget>[
-            _sectionLabel(context, zh ? '输入' : 'Input'),
+            _sectionLabel(context, zh ? 'Input' : 'Input'),
             const SizedBox(height: 5),
             _QuickInputTileStrip(
               options: quickInputs,
@@ -490,21 +490,21 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
             ),
             const SizedBox(height: 8),
           ],
-          _sectionLabel(context, zh ? '上下文与能力' : 'Context & Capabilities'),
+          _sectionLabel(context, zh ? 'Context & Capabilities' : 'Context & Capabilities'),
           const SizedBox(height: 3),
           if (showWorkspace)
             _menuRow(
               index: 1,
               icon: Icons.folder_open_outlined,
-              title: zh ? '工作区文件' : 'Workspace Files',
-              subtitle: zh ? '引用当前项目代码或文档' : 'Reference bound workspace files',
+              title: zh ? 'Workspace Files' : 'Workspace Files',
+              subtitle: zh ? 'Reference files from the bound workspace' : 'Reference bound workspace files',
               trailingChevron: true,
               action: () => _openSubpage(_AttachmentMenuPage.workspace),
             ),
           _menuRow(
             index: 2,
             icon: Icons.auto_awesome_outlined,
-            title: zh ? '技能与工具包' : 'Packages & Skills',
+            title: zh ? 'Packages & Skills' : 'Packages & Skills',
             subtitle: 'Package · Skill · MCP',
             accent: true,
             trailingChevron: supportsInlinePackages,
@@ -516,7 +516,7 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
             _menuRow(
               index: 3,
               icon: Icons.sensors_outlined,
-              title: zh ? '设备实时感知' : 'Live Device Context',
+              title: zh ? 'Live Device Context' : 'Live Device Context',
               subtitle: liveContexts.map((item) => item.title).join(' · '),
               badgeText: '${liveContexts.length}',
               trailingChevron: true,
@@ -532,10 +532,10 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Text('插件附件入口加载失败：${snapshot.error}'),
+                      Text('The plugin attachment entry failed to load: ${snapshot.error}'),
                       TextButton(
                         onPressed: _reloadEntries,
-                        child: const Text('重试'),
+                        child: const Text('Retry'),
                       ),
                     ],
                   ),
@@ -565,7 +565,7 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
                       ).colorScheme.outlineVariant.withValues(alpha: 0.45),
                     ),
                   ),
-                  _sectionLabel(context, zh ? '扩展' : 'Extensions'),
+                  _sectionLabel(context, zh ? 'Extensions' : 'Extensions'),
                   const SizedBox(height: 2),
                   for (var i = 0; i < entries.length; i++)
                     _menuRow(
@@ -600,7 +600,7 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           _SubpageHeader(
-            title: zh ? '技能与工具包' : l10n.attachmentPackageSelectTitle,
+            title: zh ? 'Packages & Skills' : l10n.attachmentPackageSelectTitle,
             onBack: _returnToRoot,
           ),
           const SizedBox(height: 6),
@@ -615,7 +615,7 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
             builder: (context, snapshot) {
               if (snapshot.hasError && snapshot.data == null) {
                 return _SubpageMessage(
-                  message: zh ? '加载工具列表失败' : 'Failed to load capabilities',
+                  message: zh ? 'Failed to load capabilities' : 'Failed to load capabilities',
                   color: colorScheme.error,
                 );
               }
@@ -674,13 +674,13 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           _SubpageHeader(
-            title: zh ? '工作区文件' : 'Workspace Files',
+            title: zh ? 'Workspace Files' : 'Workspace Files',
             onBack: _returnToRoot,
           ),
           const SizedBox(height: 6),
           _InlineSearchField(
             controller: _workspaceSearchController,
-            hintText: zh ? '搜索项目文件名或路径…' : 'Filter workspace files…',
+            hintText: zh ? 'Search project file names or paths…' : 'Filter workspace files…',
           ),
           const SizedBox(height: 6),
           FutureBuilder<List<core_proxy.WorkspaceFileEntry>>(
@@ -691,7 +691,7 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
             builder: (context, snapshot) {
               if (snapshot.hasError && snapshot.data == null) {
                 return _SubpageMessage(
-                  message: zh ? '无法读取工作区目录' : 'Unable to list workspace files',
+                  message: zh ? 'Unable to list workspace files' : 'Unable to list workspace files',
                   color: colorScheme.error,
                 );
               }
@@ -701,7 +701,7 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
               }
               if (entries.isEmpty) {
                 return _SubpageMessage(
-                  message: zh ? '没有匹配的工作区文件' : 'No matching workspace files',
+                  message: zh ? 'No matching workspace files' : 'No matching workspace files',
                   color: colorScheme.onSurfaceVariant,
                 );
               }
@@ -739,7 +739,7 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           _SubpageHeader(
-            title: zh ? '设备实时感知' : 'Live Device Context',
+            title: zh ? 'Live Device Context' : 'Live Device Context',
             onBack: _returnToRoot,
             badgeText: '${items.length}',
           ),
@@ -1430,7 +1430,7 @@ class _SubpageHeader extends StatelessWidget {
                     AppLocalizations.of(
                       context,
                     )!.localeName.toLowerCase().startsWith('zh')
-                        ? '返回'
+                        ? 'Back'
                         : 'Back',
                     style: theme.textTheme.labelMedium?.copyWith(
                       fontSize: 12,

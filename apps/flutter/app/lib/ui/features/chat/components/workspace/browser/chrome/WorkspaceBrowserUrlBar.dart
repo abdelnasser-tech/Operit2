@@ -229,7 +229,7 @@ class _WorkspaceBrowserUrlBarState extends State<WorkspaceBrowserUrlBar> {
                   if (!_isEditing) ...<Widget>[
                     if (widget.onNewTab != null)
                       _ToolbarIconButton(
-                        tooltip: '新建标签页',
+                        tooltip: 'New tab',
                         icon: Icons.add_rounded,
                         onPressed: widget.onNewTab,
                       ),

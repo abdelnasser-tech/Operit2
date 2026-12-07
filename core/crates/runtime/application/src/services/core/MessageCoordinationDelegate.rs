@@ -991,7 +991,7 @@ impl MessageCoordinationDelegate {
             "MessageCoordinationDelegate",
             &format!("Conversation summary failed: {error}"),
         );
-        processing.showToast(format!("上下文压缩失败：{error}"));
+        processing.showToast(format!("Context compression failed: {error}"));
     }
 
     /// Schedules one cancellable summary through the host and shares its actual completion.
@@ -1067,7 +1067,7 @@ impl MessageCoordinationDelegate {
                         let ownsTask = delegate.summaryTaskForChat(&errorChatId)
                             .is_some_and(|task| Arc::ptr_eq(&task.taskId, &errorTaskId));
                         if ownsTask {
-                            delegate.toastEventFlow.set_value(Some(format!("上下文压缩：{error}")));
+                            delegate.toastEventFlow.set_value(Some(format!("Context compression: {error}")));
                         }
                     });
                     let outcome = Abortable::new(
@@ -1498,7 +1498,7 @@ mod automatic_summary_tests {
                 // The completed-reply boundary returns unit; mandatory continuation errors remain Results.
                 coordinator.checkSummaryAfterReply(&mut service, "chat".into(), "model:chat".into()).await;
                 assert_eq!(coordinator.messageProcessingDelegate.toastEventFlow.value().as_deref(),
-                    Some("上下文压缩失败：summary provider unavailable"));
+                    Some("Context compression failed: summary provider unavailable"));
                 let states = coordinator.messageProcessingDelegate.executionStateByChatIdFlow().value();
                 let state = &states["chat"];
                 assert!(!state.isProcessing());

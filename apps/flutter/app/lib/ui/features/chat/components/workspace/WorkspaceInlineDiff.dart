@@ -412,7 +412,7 @@ class _WorkspaceInlineDiffState extends State<WorkspaceInlineDiff> {
   Widget build(BuildContext context) {
     if (_document.hunks.isEmpty) {
       return WorkspaceDiffEmptyState(
-        message: '没有可显示的行级变更',
+        message: 'No line-level changes to show',
         compact: widget.embedded,
       );
     }
@@ -533,7 +533,7 @@ class _WorkspaceSplitDiffState extends State<WorkspaceSplitDiff> {
   @override
   Widget build(BuildContext context) {
     if (_document.hunks.isEmpty) {
-      return const WorkspaceDiffEmptyState(message: '没有可显示的行级变更');
+      return const WorkspaceDiffEmptyState(message: 'No line-level changes to show');
     }
     final palette = CodeSyntaxPalette(Theme.of(context).brightness);
     final items = _splitItems(
@@ -891,7 +891,7 @@ class _UnchangedGapBar extends StatelessWidget {
                 ),
                 const SizedBox(width: 5),
                 Text(
-                  '$count 行未更改',
+                  '$count unchanged lines',
                   style: TextStyle(
                     color: _tappable ? scheme.primary : scheme.outline,
                     fontSize: 10.5,
@@ -913,7 +913,7 @@ class _UnchangedGapBar extends StatelessWidget {
     return InkWell(
       onTap: onExpand,
       child: Tooltip(
-        message: '展开这 $count 行未更改内容',
+        message: 'Expand these $count unchanged lines',
         child: content,
       ),
     );
@@ -1457,7 +1457,7 @@ class WorkspaceDiffEmptyState extends StatelessWidget {
   const WorkspaceDiffEmptyState({
     super.key,
     required this.message,
-    this.title = '尚无文件变更',
+    this.title = 'No file changes yet',
     this.subtitle,
     this.compact = false,
   });

@@ -100,7 +100,7 @@ class SoftwareDesignCatalog {
         add(
           route,
           '',
-          '设置 / 分区入口',
+          'Settings / Section entry',
           {},
           'ui/features/settings/screens/SettingsScreen.dart',
           widget: 'SettingsScreen',
@@ -109,7 +109,7 @@ class SoftwareDesignCatalog {
           add(
             route,
             '/${category.name}',
-            '设置 / ${category.name}',
+            'Settings / ${category.name}',
             {'category': category.name},
             'ui/features/settings/screens/SettingsScreen.dart',
             widget: 'SettingsScreen',
@@ -121,7 +121,7 @@ class SoftwareDesignCatalog {
           add(
             route,
             '/${tab.name}',
-            '包管理 / ${tab.name}',
+            'Package management / ${tab.name}',
             {'initialTab': tab.name},
             'ui/features/packages/screens/PackageManagerScreen.dart',
             widget: 'PackageManagerScreen',
@@ -132,7 +132,7 @@ class SoftwareDesignCatalog {
         add(
           route,
           '',
-          '市场',
+          'Market',
           {},
           'ui/features/packages/screens/MarketPane.dart',
           widget: 'MarketPane',
@@ -142,7 +142,7 @@ class SoftwareDesignCatalog {
         add(
           route,
           '',
-          '市场 / 创作者中心',
+          'Market / Creator Center',
           {},
           'ui/features/packages/screens/MarketCreatorScreen.dart',
           widget: 'MarketCreatorScreen',

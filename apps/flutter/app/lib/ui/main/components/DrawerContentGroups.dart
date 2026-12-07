@@ -15,7 +15,7 @@ class _NativeWorkspaceGroup {
   final String? name;
   final List<core_proxy.ChatHistoryListItem> histories;
 
-  String get label => name ?? '未分组';
+  String get label => name ?? 'Ungrouped';
   SidebarDirectory get directory =>
       SidebarDirectory.group(workspaceId: workspaceId, groupName: name);
 }
@@ -99,7 +99,7 @@ extension _NativeWorkspaceGroups on _DrawerContentState {
   Future<String?> _groupNameDialog(
     String title,
     String name, {
-    String labelText = '分组名称',
+    String labelText = 'Group name',
   }) async {
     var value = name;
     return showDialog<String>(
@@ -118,13 +118,13 @@ extension _NativeWorkspaceGroups on _DrawerContentState {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('取消'),
+            child: const Text('Cancel'),
           ),
           FilledButton(
             onPressed: () {
               if (value.trim().isNotEmpty) Navigator.pop(context, value.trim());
             },
-            child: const Text('确认'),
+            child: const Text('Confirm'),
           ),
         ],
       ),
@@ -143,16 +143,16 @@ extension _NativeWorkspaceGroups on _DrawerContentState {
           name != replacing,
     );
     if (duplicate) {
-      throw StateError('当前项目已存在分组“$name”');
+      throw StateError('A group named "$name" already exists in the current project');
     }
   }
 
   Future<void> _createWorkspaceGroup(_WorkspaceSection section) async {
     if (!section.canCreate) {
-      _showGroupError(StateError('项目记录缺失，无法新建分组'));
+      _showGroupError(StateError('Project record is missing, so a new group cannot be created'));
       return;
     }
-    final name = await _groupNameDialog('新建分组', '');
+    final name = await _groupNameDialog('New group', '');
     if (name == null || !mounted) return;
     try {
       _checkGroupNameAvailable(section, name);
@@ -168,7 +168,7 @@ extension _NativeWorkspaceGroups on _DrawerContentState {
     String? name,
   ) async {
     if (!section.canCreate) {
-      throw StateError('项目记录缺失，无法新建对话');
+      throw StateError('Project record is missing, so a new conversation cannot be created');
     }
     final id = await _chatCoreProxy.createNewChat(
       setAsCurrentChat: false,
@@ -188,7 +188,7 @@ extension _NativeWorkspaceGroups on _DrawerContentState {
   ) async {
     final name = group.name;
     if (name == null) return;
-    final renamed = await _groupNameDialog('重命名分组', name);
+    final renamed = await _groupNameDialog('Rename group', name);
     if (renamed == null || renamed == name || !mounted) return;
     try {
       _checkGroupNameAvailable(section, renamed, replacing: name);
@@ -385,7 +385,7 @@ class _GroupSectionHeaderState extends State<_GroupSectionHeader> {
                             ignoring: !showActions,
                             child: SidebarMoreMenuButton<_GroupQuickAction>(
                               compact: true,
-                              tooltip: '分组操作',
+                              tooltip: 'Group actions',
                               color: appearance.itemColor.withValues(
                                 alpha: 0.78,
                               ),
@@ -397,33 +397,33 @@ class _GroupSectionHeaderState extends State<_GroupSectionHeader> {
                                 SidebarMenuAction(
                                   value: _GroupQuickAction.createChat,
                                   icon: Icons.add_comment_outlined,
-                                  label: '新建对话',
+                                  label: 'New chat',
                                   enabled: widget.canCreate,
                                 ),
                                 SidebarMenuAction(
                                   value: _GroupQuickAction.createGroup,
                                   icon: Icons.create_new_folder_outlined,
-                                  label: '新建分组',
+                                  label: 'New group',
                                   enabled: widget.canCreate,
                                 ),
                                 if (widget.group.name != null)
                                   const SidebarMenuAction(
                                     value: _GroupQuickAction.rename,
                                     icon: Icons.edit_outlined,
-                                    label: '重命名',
+                                    label: 'Rename',
                                   ),
                                 SidebarMenuAction(
                                   value: _GroupQuickAction.togglePinned,
                                   icon: widget.pinned
                                       ? Icons.push_pin_outlined
                                       : Icons.push_pin_rounded,
-                                  label: widget.pinned ? '取消置顶' : '置顶',
+                                  label: widget.pinned ? 'Unpin' : 'Pin',
                                 ),
                                 if (widget.group.name != null)
                                   const SidebarMenuAction(
                                     value: _GroupQuickAction.dissolve,
                                     icon: Icons.folder_off_outlined,
-                                    label: '解散分组',
+                                    label: 'Dissolve group',
                                     dividerBefore: true,
                                   ),
                               ],

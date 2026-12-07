@@ -191,13 +191,13 @@ class TopBarCapsuleResolver {
               targetDevice,
               isLocal: targetDevice.deviceId == snapshot.topology?.currentDeviceId,
             )
-          : '节点';
+          : 'Node';
       return TopBarCapsulePresentation(
         iconKey: 'routing',
         iconKind: TopBarCapsuleIconKind.routingFiber,
         tone: TopBarCapsuleTone.active,
-        label: '交接 → $targetShort',
-        tooltip: '正在将任务路由交接至 $targetShort',
+        label: 'Handover → $targetShort',
+        tooltip: 'Handing over task routing to $targetShort',
         progressFraction: 0.65,
         contextPercentage: pct,
       );
@@ -209,8 +209,8 @@ class TopBarCapsuleResolver {
         iconKey: 'completed',
         iconKind: TopBarCapsuleIconKind.completedBurst,
         tone: TopBarCapsuleTone.success,
-        label: '已切换 · $switchedName',
-        tooltip: '任务已交接至 $switchedName',
+        label: 'Switched · $switchedName',
+        tooltip: 'Task handed over to $switchedName',
         contextPercentage: pct,
       );
     }
@@ -238,8 +238,8 @@ class TopBarCapsuleResolver {
     if (snapshot.recentCompactCompleted) {
       final saved = snapshot.recentCompactedSavedTokens;
       final label = saved != null && saved > 0
-          ? '压缩完毕 · 省 ${formatCompactTokenCount(saved)}'
-          : '压缩完毕';
+          ? 'Compaction done · Saved ${formatCompactTokenCount(saved)}'
+          : 'Compaction done';
       return TopBarCapsulePresentation(
         iconKey: 'completed',
         iconKind: TopBarCapsuleIconKind.completedBurst,
@@ -252,13 +252,13 @@ class TopBarCapsuleResolver {
 
     // 5. Route error or unreachable owner node
     if (snapshot.routeFailed || snapshot.routeStatus?.ownerReachable == false) {
-      final nodeLabel = ownerShort ?? '执行节点';
+      final nodeLabel = ownerShort ?? 'Execution node';
       return TopBarCapsulePresentation(
         iconKey: 'link-alert',
         iconKind: TopBarCapsuleIconKind.linkAlert,
         tone: TopBarCapsuleTone.error,
-        label: '$nodeLabel · 离线',
-        tooltip: '无法连接到执行节点 $nodeLabel',
+        label: '$nodeLabel · Offline',
+        tooltip: 'Could not connect to execution node $nodeLabel',
         contextPercentage: pct,
       );
     }
@@ -275,8 +275,8 @@ class TopBarCapsuleResolver {
         label: '$prefix$activity',
         tooltip: '$prefix$activity',
         compactLabel: switch (processing.tag) {
-          'ExecutingTool' || 'ToolProgress' => '调用工具',
-          'ProcessingToolResult' => '处理结果',
+          'ExecutingTool' || 'ToolProgress' => 'Calling tool',
+          'ProcessingToolResult' => 'Processing result',
           _ => activity,
         },
         contextPercentage: pct,
@@ -285,15 +285,15 @@ class TopBarCapsuleResolver {
 
     // 7. Error state from chat processing
     if (processing.tag == 'Error') {
-      final nodeLabel = ownerShort ?? '会话';
+      final nodeLabel = ownerShort ?? 'Session';
       return TopBarCapsulePresentation(
         iconKey: 'link-alert',
         iconKind: TopBarCapsuleIconKind.linkAlert,
         tone: TopBarCapsuleTone.error,
-        label: '$nodeLabel · 异常',
+        label: '$nodeLabel · Error',
         tooltip: processing.message.trim().isNotEmpty
             ? processing.message.trim()
-            : '执行发生异常',
+            : 'Execution error',
         contextPercentage: pct,
       );
     }
@@ -315,11 +315,11 @@ class TopBarCapsuleResolver {
         ? '--'
         : '${pct.toStringAsFixed(0)}%';
     final limitHint = budget.hasCompressionSupplement
-        ? '（压缩阈值 ${formatCompactTokenCount(budget.effectiveLimit)} / 最大 ${formatCompactTokenCount(budget.rawMaxTokens)}）'
+        ? '(Compaction threshold ${formatCompactTokenCount(budget.effectiveLimit)} / Max ${formatCompactTokenCount(budget.rawMaxTokens)})'
         : '';
     final cacheRate = snapshot.summary?.cacheHitRate;
     final cacheHint = cacheRate != null
-        ? ' · 缓存命中 ${formatCacheHitPercentage(cacheRate)}'
+        ? ' · Cache hits ${formatCacheHitPercentage(cacheRate)}'
         : '';
     final tone = pct != null && pct >= 90
         ? TopBarCapsuleTone.error
@@ -333,7 +333,7 @@ class TopBarCapsuleResolver {
       label: idleLabel,
       tooltip: snapshot.summaryFailed
           ? l10n.contextStatsSummaryLoadFailed
-          : '上下文占用 $pctTooltip$limitHint$cacheHint${ownerShort != null ? ' · $ownerShort' : ''}',
+          : 'Context usage $pctTooltip$limitHint$cacheHint${ownerShort != null ? ' · $ownerShort' : ''}',
       contextPercentage: pct,
     );
   }
@@ -368,7 +368,7 @@ class TopBarCapsuleResolver {
       );
     }
     if (snapshot.routeStatus?.ownerIsLocal == true) {
-      return '本机';
+      return 'This device';
     }
     return null;
   }
@@ -388,9 +388,9 @@ class TopBarCapsuleResolver {
     core_proxy.InputProcessingState state,
     AppLocalizations l10n,
   ) {
-    if (state.tag != 'Summarizing') return '正在压缩中…';
+    if (state.tag != 'Summarizing') return 'Compressing...';
     final msg = inputProcessingStatusText(l10n, state);
-    if (msg.isEmpty) return '正在压缩中…';
+    if (msg.isEmpty) return 'Compressing...';
     return msg;
   }
 
@@ -410,14 +410,14 @@ class TopBarCapsuleResolver {
   static String _executionActivityLabel(core_proxy.InputProcessingState state) {
     return switch (state.tag) {
       'ExecutingTool' || 'ToolProgress' =>
-        state.toolName.trim().isNotEmpty ? state.toolName.trim() : '执行工具',
+        state.toolName.trim().isNotEmpty ? state.toolName.trim() : 'Executing tool',
       'ProcessingToolResult' =>
-        state.toolName.trim().isNotEmpty ? '整理 ${state.toolName.trim()}' : '处理结果',
-      'Connecting' => '连接模型',
-      'Receiving' => '生成中',
-      'ExecutingPlan' => '执行计划',
-      'Processing' => '处理中',
-      _ => '运行中',
+        state.toolName.trim().isNotEmpty ? 'Organizing ${state.toolName.trim()}' : 'Processing result',
+      'Connecting' => 'Connecting to model',
+      'Receiving' => 'Generating',
+      'ExecutingPlan' => 'Executing plan',
+      'Processing' => 'Processing',
+      _ => 'Running',
     };
   }
 }
@@ -427,10 +427,10 @@ String shortDeviceLabel(
   core_proxy.RuntimeDeviceSpaceDevice device, {
   required bool isLocal,
 }) {
-  if (isLocal) return '本机';
+  if (isLocal) return 'This device';
   final trimmed = device.deviceName.trim();
   if (trimmed.isEmpty) return device.platform;
   final firstWord = trimmed.split(RegExp(r'\s+')).first;
   if (trimmed.length <= 12) return trimmed;
-  return firstWord.length <= 12 ? firstWord : '${firstWord.substring(0, 11)}…';
+  return firstWord.length <= 12 ? firstWord : '${firstWord.substring(0, 11)}...';
 }

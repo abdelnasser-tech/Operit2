@@ -61,7 +61,7 @@ class _MCPMetadataEditDialogState extends State<MCPMetadataEditDialog> {
     final theme = Theme.of(context);
     return AlertDialog(
       icon: const Icon(Icons.edit_note_outlined),
-      title: Text('编辑 ${widget.serverId}'),
+      title: Text('Edit ${widget.serverId}'),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 520),
         child: SingleChildScrollView(
@@ -71,7 +71,7 @@ class _MCPMetadataEditDialogState extends State<MCPMetadataEditDialog> {
               TextField(
                 controller: _nameController,
                 decoration: const InputDecoration(
-                  labelText: '名称',
+                  labelText: 'Name',
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -81,7 +81,7 @@ class _MCPMetadataEditDialogState extends State<MCPMetadataEditDialog> {
                 minLines: 3,
                 maxLines: 6,
                 decoration: const InputDecoration(
-                  labelText: '简介',
+                  labelText: 'Description',
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -92,7 +92,7 @@ class _MCPMetadataEditDialogState extends State<MCPMetadataEditDialog> {
                     child: TextField(
                       controller: _authorController,
                       decoration: const InputDecoration(
-                        labelText: '作者',
+                        labelText: 'Author',
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -103,7 +103,7 @@ class _MCPMetadataEditDialogState extends State<MCPMetadataEditDialog> {
                     child: TextField(
                       controller: _versionController,
                       decoration: const InputDecoration(
-                        labelText: '版本',
+                        labelText: 'Version',
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -129,7 +129,7 @@ class _MCPMetadataEditDialogState extends State<MCPMetadataEditDialog> {
       actions: <Widget>[
         TextButton(
           onPressed: _saving ? null : () => Navigator.of(context).pop(),
-          child: const Text('取消'),
+          child: const Text('Cancel'),
         ),
         FilledButton.icon(
           onPressed: _saving ? null : _save,
@@ -140,7 +140,7 @@ class _MCPMetadataEditDialogState extends State<MCPMetadataEditDialog> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.save_outlined),
-          label: Text(_saving ? '保存中' : '保存'),
+          label: Text(_saving ? 'Saving' : 'Save'),
         ),
       ],
     );
@@ -255,7 +255,7 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
     final theme = Theme.of(context);
     return AlertDialog(
       icon: const Icon(Icons.tune_outlined),
-      title: Text('编辑 ${widget.serverId}'),
+      title: Text('Edit ${widget.serverId}'),
       content: SizedBox(
         width: 560,
         child: ConstrainedBox(
@@ -271,12 +271,12 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
                     segments: const <ButtonSegment<bool>>[
                       ButtonSegment<bool>(
                         value: false,
-                        label: Text('本地'),
+                        label: Text('Local'),
                         icon: Icon(Icons.terminal_outlined),
                       ),
                       ButtonSegment<bool>(
                         value: true,
-                        label: Text('远程'),
+                        label: Text('Remote'),
                         icon: Icon(Icons.public_outlined),
                       ),
                     ],
@@ -303,7 +303,7 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
                     initialValue: _type,
                     style: OperitFormStyles.dropdownTextStyle(context),
                     decoration: const InputDecoration(
-                      labelText: '传输',
+                      labelText: 'Transport',
                       border: OutlineInputBorder(),
                     ),
                     items: const <DropdownMenuItem<String>>[
@@ -341,7 +341,7 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
                     maxLines: 6,
                     decoration: const InputDecoration(
                       labelText: 'Headers',
-                      helperText: '每行一个，格式：Name: Value',
+                      helperText: 'One per line, format: Name: Value',
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -349,7 +349,7 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
                   TextField(
                     controller: _commandController,
                     decoration: const InputDecoration(
-                      labelText: '命令',
+                      labelText: 'Command',
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -359,8 +359,8 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
                     minLines: 3,
                     maxLines: 6,
                     decoration: const InputDecoration(
-                      labelText: '参数',
-                      helperText: '每行一个参数',
+                      labelText: 'Arguments',
+                      helperText: 'One argument per line',
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -370,8 +370,8 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
                     minLines: 3,
                     maxLines: 6,
                     decoration: const InputDecoration(
-                      labelText: '环境变量',
-                      helperText: '每行一个，格式：Name: Value',
+                      labelText: 'Environment variables',
+                      helperText: 'One per line, format: Name: Value',
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -382,8 +382,8 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
                   minLines: 2,
                   maxLines: 5,
                   decoration: const InputDecoration(
-                    labelText: '自动批准工具',
-                    helperText: '每行一个工具名',
+                    labelText: 'Auto-approve tools',
+                    helperText: 'One tool name per line',
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -404,7 +404,7 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
       actions: <Widget>[
         TextButton(
           onPressed: _saving ? null : () => Navigator.of(context).pop(),
-          child: const Text('取消'),
+          child: const Text('Cancel'),
         ),
         FilledButton.icon(
           onPressed: _saving ? null : _save,
@@ -415,7 +415,7 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.save_outlined),
-          label: Text(_saving ? '保存中' : '保存'),
+          label: Text(_saving ? 'Saving' : 'Save'),
         ),
       ],
     );
@@ -428,7 +428,7 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
     });
     try {
       final headers = _parseMapLines(_headersController.text, 'Headers');
-      final env = _parseMapLines(_envController.text, '环境变量');
+      final env = _parseMapLines(_envController.text, 'Environment variables');
       final bearerToken = _bearerTokenController.text.trim();
       final server = core_proxy.ServerConfig(
         command: _remote ? '' : _commandController.text.trim(),
@@ -454,7 +454,7 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
       if (!saved) {
         setState(() {
           _saving = false;
-          _error = '配置未保存，请检查必填字段。';
+          _error = 'Configuration not saved. Check the required fields.';
         });
         return;
       }
@@ -499,12 +499,12 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
       }
       final separatorIndex = line.indexOf(':');
       if (separatorIndex <= 0) {
-        throw '$label 格式错误：$line';
+        throw '$label format error:$line';
       }
       final key = line.substring(0, separatorIndex).trim();
       final value = line.substring(separatorIndex + 1).trim();
       if (key.isEmpty) {
-        throw '$label 名称不能为空：$line';
+        throw '$label name cannot be empty:$line';
       }
       map[key] = value;
     }

@@ -90,9 +90,9 @@ class _OfficialExtensionsScreenState extends State<OfficialExtensionsScreen>
                   padding: padding.copyWith(bottom: 0),
                   sliver: SliverToBoxAdapter(
                     child: StoreSectionHeader(
-                      title: '官方扩展',
+                      title: 'Official Extensions',
                       count: _candidates.length,
-                      subtitle: '随 Operit2 一起提供，不联网也能安装',
+                      subtitle: 'Included with Operit2; installable without internet',
                     ),
                   ),
                 ),
@@ -111,11 +111,11 @@ class _OfficialExtensionsScreenState extends State<OfficialExtensionsScreen>
                       child: StoreNoticeCard(
                         icon: Icons.error_outline_rounded,
                         tone: StoreNoticeTone.error,
-                        title: '官方扩展暂时无法加载',
+                        title: 'Official extensions are temporarily unavailable',
                         message: _controller.error,
                         action: TextButton(
                           onPressed: _controller.refresh,
-                          child: const Text('重试'),
+                          child: const Text('Retry'),
                         ),
                       ),
                     ),
@@ -123,7 +123,7 @@ class _OfficialExtensionsScreenState extends State<OfficialExtensionsScreen>
                 else if (_candidates.isEmpty)
                   const SliverFillRemaining(
                     hasScrollBody: false,
-                    child: Center(child: Text('暂无可安装的官方扩展')),
+                    child: Center(child: Text('No official extensions available to install')),
                   )
                 else
                   SliverPadding(

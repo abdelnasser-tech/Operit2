@@ -7,7 +7,7 @@ import 'dart:typed_data';
 /// the source snapshot is referenced, rather than copied into another buffer.
 class ThinkingPreviewBuffer {
   static const int capacity = 1000;
-  static final _codePlaceholder = ' [代码] '.codeUnits;
+  static final _codePlaceholder = ' [code] '.codeUnits;
 
   String _source = '';
   String _preview = '';

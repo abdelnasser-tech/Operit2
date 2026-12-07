@@ -443,7 +443,7 @@ class DeviceSurfaceController extends ChangeNotifier {
         try {
           await renderer.close();
         } catch (failure) {
-          if (!_disposed) error = '释放视频解码器失败：$failure';
+          if (!_disposed) error = 'Failed to release video decoder: $failure';
         } finally {
           renderer.dispose();
         }
@@ -548,12 +548,12 @@ class DeviceSurfaceController extends ChangeNotifier {
       return true;
     }
     final reason = !_interactive
-        ? '远控页面当前未激活，请返回画面后操作。'
+        ? 'The remote control page is not active. Return to the screen to operate.'
         : connectingControl
-        ? '正在连接控制，请稍候。'
+        ? 'Connecting to control, please wait.'
         : releasingControl
-        ? '正在释放上一次控制，请稍候重新接管。'
-        : controlError ?? '当前仅查看，请在远控菜单中接管控制。';
+        ? 'Releasing the previous control session. Please wait and take over again.'
+        : controlError ?? 'View only. Take over control from the remote control menu.';
     if (_rejectedInputReason != reason) {
       _rejectedInputReason = reason;
       ClientLogger.w(
@@ -580,7 +580,7 @@ class DeviceSurfaceController extends ChangeNotifier {
       _ordered.add(event);
     }
     if (_ordered.length > 120) {
-      controlError = '输入通道阻塞，已释放控制。';
+      controlError = 'Input channel blocked. Control has been released.';
       unawaited(stopControl());
       return;
     }

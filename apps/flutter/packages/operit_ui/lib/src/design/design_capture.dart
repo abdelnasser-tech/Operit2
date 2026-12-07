@@ -260,16 +260,16 @@ class _DesignCapture {
     if (runtime != null) {
       warnings
         ..clear()
-        ..add('界面持续跟随真实应用；当前仅支持运行端声明的控件属性。')
-        ..add('未挂载或视口外的内容将在实际导航、展开或滚动后进入界面。');
+        ..add('The interface keeps following the real app; only control properties declared by the runtime are currently supported.')
+        ..add('Content that is not mounted or is outside the viewport will enter the interface after real navigation, expansion, or scrolling.');
     }
   }
   final RenderRepaintBoundary root;
   final OperitDesignRuntime? runtime;
   final List<Map<String, Object?>> assets = [];
   final Set<String> warnings = {
-    '仅采集当前可见状态。请分别展开工具结果、切换插件页面并滚动采集；未挂载的懒加载内容不会凭空生成。',
-    'Figma 布局与文字修改保留为带来源的设计交接；应用行为仍由 Flutter / 插件代码实现。',
+    'Only the currently visible state is captured. Expand tool results, switch plugin pages, and scroll to capture separately; unmounted lazy-loaded content will not be generated out of thin air.',
+    'Figma layout and text changes are kept as a sourced design handoff; app behavior is still implemented by Flutter / plugin code.',
   };
   ui.Image? reference;
   int _nextId = 0;
@@ -368,7 +368,7 @@ class _DesignCapture {
     if (includeReference) {
       scenes.add({
         'id': 'reference',
-        'name': '原始渲染参考（锁定）',
+        'name': 'Original render reference (locked)',
         'type': 'image',
         'x': root.size.width + 80,
         'y': 0,
@@ -451,7 +451,7 @@ class _DesignCapture {
     int depth,
   ) async {
     if (!object.attached || depth > 512 || _nextId >= 10000) {
-      warnings.add('渲染树超过采集深度或 10000 图层限制；请缩小采集范围。');
+      warnings.add('The render tree exceeds the capture depth or 10000-layer limit; please narrow the capture range.');
       return null;
     }
     if (object is RenderOffstage && object.offstage) return null;
@@ -489,7 +489,7 @@ class _DesignCapture {
     if (object is RenderAnimatedOpacity) node['opacity'] = object.opacity.value;
     final matrix = object.getTransformTo(root);
     if (matrix.storage[1].abs() > 0.001 || matrix.storage[4].abs() > 0.001) {
-      warnings.add('旋转／斜切内容按包围框导出，参考图保留原始效果。');
+      warnings.add('Rotated / skewed content is exported by bounding box, and the reference image keeps the original effect.');
     }
     // Match the exact platform subtree, so progress/error overlays remain
     // editable Flutter siblings. This also works without debugCreator.
@@ -588,7 +588,7 @@ class _DesignCapture {
           }
           return dom;
         } catch (error) {
-          warnings.add('WebView DOM 采集失败：$error；保留区域参考图。');
+          warnings.add('WebView DOM capture failed: $error; keeping the regional reference image.');
           return await rasterNode(node, rect, 'webview-unavailable');
         }
       }
@@ -660,7 +660,7 @@ class _DesignCapture {
         'imageFit': object.fit == BoxFit.contain ? 'FIT' : 'FILL',
       });
       if (object.centerSlice != null || object.color != null) {
-        warnings.add('九宫格图片与图片滤色保留原素材；实际合成效果见参考图。');
+        warnings.add('Nine-slice images and image color filters keep the original assets; see the reference image for the actual composite effect.');
       }
       return node;
     }
@@ -775,7 +775,7 @@ class _DesignCapture {
       // Preserve foreground paint order as a final independent layer.
       result.add({
         'id': 'render-${_nextId++}',
-        'name': '前景装饰',
+        'name': 'Foreground decoration',
         'type': 'rectangle',
         'x': 0,
         'y': 0,
@@ -812,10 +812,10 @@ class _DesignCapture {
     );
     picture.dispose();
     try {
-      warnings.add('装饰／自定义画布作为独立图片保留，内部子组件仍为可编辑图层。');
+      warnings.add('Decorative / custom canvases are kept as standalone images, while their inner child components remain editable layers.');
       return {
         'id': 'render-${_nextId++}',
-        'name': '装饰绘制 / ${object.runtimeType}',
+        'name': 'Decorative drawing / ${object.runtimeType}',
         'type': 'image',
         'x': 0,
         'y': 0,
@@ -845,7 +845,7 @@ class _DesignCapture {
     node['x'] = (node['x'] as num) + clipped.left - rect.left;
     node['y'] = (node['y'] as num) + clipped.top - rect.top;
     (node['source'] as Map<String, Object?>)['rasterReason'] = reason;
-    warnings.add('部分图层以独立图片保留（$reason），可移动、缩放和替换；内部路径／shader 不会伪装成可编辑文字。');
+    warnings.add('Some layers are kept as standalone images ($reason) and can be moved, scaled, and replaced; internal paths / shaders will not be disguised as editable text.');
     return node;
   }
 }

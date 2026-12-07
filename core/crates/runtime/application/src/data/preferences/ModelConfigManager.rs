@@ -1467,17 +1467,17 @@ impl ModelConfigManager {
         jsonContent: &str,
     ) -> Result<ModelConfigImportResult, String> {
         if jsonContent.trim().is_empty() {
-            return Err("模型配置备份内容不能为空".to_string());
+            return Err("Model configuration backup content cannot be empty".to_string());
         }
         let records = serde_json::from_str::<Vec<serde_json::Value>>(jsonContent)
-            .map_err(|error| format!("模型配置备份 JSON 格式错误：{error}"))?;
+            .map_err(|error| format!("Model configuration backup JSON format is invalid: {error}"))?;
         let mut providers = records.into_iter().enumerate().map(|(index, mut record)| {
             Self::normalizeRemovedProviderTypes(&mut record);
             serde_json::from_value::<ProviderProfile>(record)
-                .map_err(|error| format!("模型配置备份第 {} 项无法解析：{error}", index + 1))
+                .map_err(|error| format!("Model configuration backup item {} could not be parsed: {error}", index + 1))
         }).collect::<Result<Vec<_>, _>>()?;
         if providers.is_empty() {
-            return Err("模型配置备份不包含任何配置".to_string());
+            return Err("Model configuration backup contains no configurations".to_string());
         }
 
         let mut importedProviderIds = HashSet::new();
@@ -1485,22 +1485,22 @@ impl ModelConfigManager {
         for provider in &mut providers {
             let providerId = provider.id.trim();
             if providerId.is_empty() {
-                return Err("模型配置备份包含缺少 ID 的配置".to_string());
+                return Err("Model configuration backup contains a configuration without an ID".to_string());
             }
             if !importedProviderIds.insert(providerId.to_string()) {
-                return Err(format!("模型配置备份包含重复 ID：{providerId}"));
+                return Err(format!("Model configuration backup contains a duplicate ID: {providerId}"));
             }
 
             let providerName = provider.name.trim();
             if providerName.is_empty() {
-                return Err(format!("模型配置备份中的配置「{providerId}」缺少名称"));
+                return Err(format!("Configuration \"{providerId}\" in the model configuration backup is missing a name"));
             }
             importedProviderNames.insert(providerName.to_string());
 
             if ApiProviderType::isToolPkgProviderTypeId(&provider.providerTypeId) {
                 if provider.providerType != ApiProviderType::OTHER {
                     return Err(format!(
-                        "模型配置备份中的配置「{providerName}」动态类型必须使用 OTHER 兼容编码"
+                        "Configuration \"{providerName}\" in the model configuration backup must use the OTHER compatible encoding for dynamic types"
                     ));
                 }
                 // A backup can restore a dormant profile. Canonicalize registrations that
@@ -1510,7 +1510,7 @@ impl ModelConfigManager {
                 }
             } else if provider.providerTypeId != provider.providerType.name() {
                 return Err(format!(
-                    "模型配置备份中的配置「{providerName}」类型不一致：{} 与 {}",
+                    "Configuration \"{providerName}\" in the model configuration backup has inconsistent types: {} and {}",
                     provider.providerTypeId,
                     provider.providerType.name(),
                 ));
@@ -1521,12 +1521,12 @@ impl ModelConfigManager {
                 let modelId = model.id.trim();
                 if modelId.is_empty() {
                     return Err(format!(
-                        "模型配置备份中的配置「{providerName}」包含缺少 ID 的模型"
+                        "Configuration \"{providerName}\" in the model configuration backup contains a model without an ID"
                     ));
                 }
                 if !modelIds.insert(modelId) {
                     return Err(format!(
-                        "模型配置备份中的配置「{providerName}」包含重复模型 ID：{modelId}"
+                        "Configuration \"{providerName}\" in the model configuration backup contains a duplicate model ID: {modelId}"
                     ));
                 }
             }
@@ -1581,9 +1581,9 @@ impl ModelConfigManager {
             }, staleAuthProviderIds))
         }).map_err(|error| match error {
             ModelConfigError::ToolPkgProviderAuth(error) => {
-                format!("模型配置备份恢复成功，但本地授权凭据清理失败：{error}")
+                format!("Model configuration backup restored successfully, but local authorization credentials could not be cleared: {error}")
             }
-            error => format!("模型配置备份恢复失败：{error}"),
+            error => format!("Failed to restore model configuration backup: {error}"),
         })
     }
 
@@ -2966,7 +2966,7 @@ mod tests {
         assert_eq!(manager.importAllProvidersFromBackupContent(&backup.to_string()).unwrap().new, 1);
         assert_eq!(manager.getProviderProfile("restored-iflow").unwrap().providerType, ApiProviderType::OTHER);
         backup[0]["providerType"] = serde_json::json!("UNKNOWN_PROVIDER");
-        assert!(manager.importAllProvidersFromBackupContent(&backup.to_string()).unwrap_err().contains("第 1 项"));
+        assert!(manager.importAllProvidersFromBackupContent(&backup.to_string()).unwrap_err().contains("item 1"));
         let _ = fs::remove_dir_all(root);
     }
 
@@ -3075,7 +3075,7 @@ mod tests {
         let provider = manager.getProviderProfile(ModelConfigManager::DEFAULT_PROVIDER_ID).unwrap();
         let beforeImport = manager.exportAllProviders().unwrap();
         let backup = serde_json::to_string(&vec![provider.clone(), provider]).unwrap();
-        assert!(manager.importAllProvidersFromBackupContent(&backup).unwrap_err().starts_with("模型配置备份包含重复 ID："));
+        assert!(manager.importAllProvidersFromBackupContent(&backup).unwrap_err().starts_with("Model configuration backup contains a duplicate ID:"));
         assert_eq!(manager.exportAllProviders().unwrap(), beforeImport);
     }
 

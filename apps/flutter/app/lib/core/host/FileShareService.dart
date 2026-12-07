@@ -27,7 +27,7 @@ class FileShareService {
             'title': name,
           });
       if (response?['success'] != true) {
-        throw StateError(response?['error']?.toString() ?? '无法打开系统分享');
+        throw StateError(response?['error']?.toString() ?? 'Unable to open system share');
       }
       return;
     }

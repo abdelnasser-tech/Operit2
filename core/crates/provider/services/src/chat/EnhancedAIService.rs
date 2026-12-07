@@ -2958,7 +2958,7 @@ impl EnhancedAIService {
                 consecutiveEmptyResponses += 1;
                 if consecutiveEmptyResponses >= 3 {
                     return Err(AiServiceError::RequestFailed(
-                        "模型连续 3 次返回空内容，请检查你的 API 上游服务。".to_string(),
+                        "The model returned empty content 3 times in a row. Check your API upstream service.".to_string(),
                     ));
                 }
             } else {

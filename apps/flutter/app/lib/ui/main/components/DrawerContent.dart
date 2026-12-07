@@ -230,13 +230,13 @@ class _DrawerContentState extends State<DrawerContent> {
     if (chatId.trim().isEmpty) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('对话 ID 无效')));
+      ).showSnackBar(const SnackBar(content: Text('Conversation ID is invalid')));
       return;
     }
     final choice = await showDialog<_WorkspaceBindingChoice>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('绑定对话到项目'),
+        title: const Text('Bind conversation to project'),
         children: <Widget>[
           if (_workspaces.any(
             (workspace) =>
@@ -248,8 +248,8 @@ class _DrawerContentState extends State<DrawerContent> {
               child: const ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(Icons.folder_special_outlined),
-                title: Text('选择已有项目'),
-                subtitle: Text('把当前对话移动到已有项目'),
+                title: Text('Choose an existing project'),
+                subtitle: Text('Move the current conversation to an existing project'),
               ),
             ),
           SimpleDialogOption(
@@ -258,8 +258,8 @@ class _DrawerContentState extends State<DrawerContent> {
             child: const ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Icon(Icons.folder_open_outlined),
-              title: Text('绑定本地文件夹'),
-              subtitle: Text('无项目时创建项目，有项目时追加文件夹'),
+              title: Text('Bind a local folder'),
+              subtitle: Text('Create a project when there is none, and add a folder when one exists'),
             ),
           ),
           SimpleDialogOption(
@@ -268,8 +268,8 @@ class _DrawerContentState extends State<DrawerContent> {
             child: const ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Icon(Icons.create_new_folder_outlined),
-              title: Text('新建空白项目'),
-              subtitle: Text('创建内部项目并移动当前对话'),
+              title: Text('Create a blank project'),
+              subtitle: Text('Create an internal project and move the current conversation'),
             ),
           ),
         ],
@@ -290,7 +290,7 @@ class _DrawerContentState extends State<DrawerContent> {
           ),
         );
       case _WorkspaceBindingChoice.create:
-        final name = await _groupNameDialog('新建项目', '', labelText: '项目名称');
+        final name = await _groupNameDialog('New project', '', labelText: 'Project name');
         if (!mounted || name == null) return;
         await _runGroupMutation(() async {
           await _chatCoreProxy.createAndBindWorkspace(
@@ -692,11 +692,11 @@ class _DrawerContentState extends State<DrawerContent> {
   String _workspaceLabel(core_proxy.ChatHistoryListItem history) {
     final id = history.workspaceId?.trim();
     if (id == null || id.isEmpty) {
-      return '未关联项目';
+      return 'No linked project';
     }
     final name = history.workspaceName?.trim();
     if (name == null || name.isEmpty) {
-      return '项目记录缺失';
+      return 'Project record is missing';
     }
     return name;
   }
@@ -704,7 +704,7 @@ class _DrawerContentState extends State<DrawerContent> {
   bool _matchesHistory(core_proxy.ChatHistoryListItem history, String query) =>
       query.isEmpty ||
       history.title.toLowerCase().contains(query) ||
-      (history.group ?? '未分组').toLowerCase().contains(query) ||
+      (history.group ?? 'Ungrouped').toLowerCase().contains(query) ||
       _workspaceLabel(history).toLowerCase().contains(query);
 
   /// Projects persisted workspaces first, then places canonical chats inside them.
@@ -737,7 +737,7 @@ class _DrawerContentState extends State<DrawerContent> {
     if (unbound.any((history) => matchingIds.contains(history.id))) {
       final section = _WorkspaceSection(
         key: 'workspace:unbound',
-        label: '未关联项目',
+        label: 'No linked project',
         canCreate: true,
       );
       section.histories.addAll(
@@ -922,7 +922,7 @@ class _DrawerContentState extends State<DrawerContent> {
     childToggle: childCount == 0
         ? null
         : Tooltip(
-            message: childrenExpanded ? '收起子会话' : '展开子会话（$childCount）',
+            message: childrenExpanded ? 'Collapse child conversations' : 'Expand child conversations ($childCount)',
             child: SizedBox(
               width: 20,
               height: 20,
@@ -998,7 +998,7 @@ class _DrawerContentState extends State<DrawerContent> {
               color: Colors.transparent,
               borderRadius: BorderRadius.circular(8),
               child: IconButton(
-                tooltip: widget.conversationsOnly ? '收起会话列表' : '收起侧边栏',
+                tooltip: widget.conversationsOnly ? 'Collapse conversation list' : 'Collapse sidebar',
                 onPressed: onCollapse,
                 icon: Icon(
                   Icons.chevron_left,
@@ -1093,7 +1093,7 @@ class _DrawerContentState extends State<DrawerContent> {
                         icon: _searchExpanded
                             ? Icons.search_off_rounded
                             : Icons.search_rounded,
-                        tooltip: _searchExpanded ? '收起搜索' : '搜索对话',
+                        tooltip: _searchExpanded ? 'Collapse search' : 'Search conversations',
                         appearance: widget.appearance,
                         active: _searchExpanded || searching,
                         onClick: _toggleSearchExpanded,
@@ -1133,7 +1133,7 @@ class _DrawerContentState extends State<DrawerContent> {
             if (sections.isEmpty && !widget.loading)
               SliverToBoxAdapter(
                 child: SidebarStatusText(
-                  text: searching ? '没有匹配的会话' : '暂无会话',
+                  text: searching ? 'No matching conversations' : 'No conversations yet',
                   appearance: widget.appearance,
                 ),
               ),
@@ -1194,7 +1194,7 @@ class _DrawerContentState extends State<DrawerContent> {
                 Expanded(
                   child: BottomSidebarAction(
                     icon: Icons.inventory_2_outlined,
-                    label: '包管理',
+                    label: 'Package management',
                     appearance: widget.appearance,
                     selected:
                         widget.selectedRouteId ==
@@ -1208,7 +1208,7 @@ class _DrawerContentState extends State<DrawerContent> {
                 Expanded(
                   child: BottomSidebarAction(
                     icon: Icons.settings_outlined,
-                    label: '设置',
+                    label: 'Settings',
                     appearance: widget.appearance,
                     selected:
                         widget.selectedRouteId ==
@@ -1277,7 +1277,7 @@ class _WorkspaceCreateBar extends StatelessWidget {
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
-                          '新建对话',
+                          'New chat',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -1586,32 +1586,32 @@ class _WorkspaceActionsMenu extends StatelessWidget {
   Widget build(BuildContext context) =>
       SidebarMoreMenuButton<_WorkspaceQuickAction>(
         compact: true,
-        tooltip: '项目操作',
+        tooltip: 'Project actions',
         color: appearance.itemColor.withValues(alpha: 0.78),
         onSelected: onSelected,
         actions: <SidebarMenuAction<_WorkspaceQuickAction>>[
           SidebarMenuAction(
             value: _WorkspaceQuickAction.createChat,
             icon: Icons.add_comment_outlined,
-            label: '新建对话',
+            label: 'New chat',
             enabled: canCreate,
           ),
           SidebarMenuAction(
             value: _WorkspaceQuickAction.createGroup,
             icon: Icons.create_new_folder_outlined,
-            label: '新建分组',
+            label: 'New group',
             enabled: canCreate,
           ),
           SidebarMenuAction(
             value: _WorkspaceQuickAction.togglePinned,
             icon: pinned ? Icons.push_pin_outlined : Icons.push_pin_rounded,
-            label: pinned ? '取消置顶' : '置顶',
+            label: pinned ? 'Unpin' : 'Pin',
           ),
           if (canDelete)
             const SidebarMenuAction(
               value: _WorkspaceQuickAction.delete,
               icon: Icons.delete_outline_rounded,
-              label: '删除工作区',
+              label: 'Delete workspace',
               dividerBefore: true,
               danger: true,
             ),

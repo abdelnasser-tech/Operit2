@@ -224,7 +224,7 @@ class WorkspaceTabContent extends StatelessWidget {
           return _WorkspaceSimplePane(
             icon: Icons.terminal,
             title: l10n.terminal,
-            subtitle: '终端会话未指定。',
+            subtitle: 'No terminal session specified.',
           );
         }
         return WorkspaceTerminalContent(
@@ -269,7 +269,7 @@ class WorkspaceTabContent extends StatelessWidget {
           return _WorkspaceSimplePane(
             icon: Icons.travel_explore,
             title: 'visit_web',
-            subtitle: 'visit_web 请求未指定。',
+            subtitle: 'No visit_web request specified.',
           );
         }
         return WorkspaceWebVisitContent(request: request);

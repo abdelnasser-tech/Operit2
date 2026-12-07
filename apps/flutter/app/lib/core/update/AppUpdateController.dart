@@ -368,9 +368,9 @@ class AppUpdateController extends ChangeNotifier {
       }
     } on AppUpdateBaseMismatch {
       error =
-          '所选安装包不符合要求。请选择版本 ${plan!.baseVersion} 对应当前平台、架构和安装方式的原始安装包，文件内容须与当时安装的包一致。';
+          'The selected installer does not meet the requirements. Select the original installer for version ${plan!.baseVersion} matching the current platform, architecture, and install method. Its contents must match the package that was originally installed.';
     } catch (exception, stack) {
-      error = '无法完成安装包校验，请确认文件可读取后重新选择。';
+      error = 'Unable to verify the installer. Confirm the file is readable and select it again.';
       ClientLogger.w(
         'Update base verification failed',
         tag: 'AppUpdate',
@@ -533,7 +533,7 @@ class AppUpdateController extends ChangeNotifier {
     try {
       await _backend.cancelDownload();
     } catch (exception, stack) {
-      error = '取消下载失败：$exception';
+      error = 'Failed to cancel download: $exception';
       ClientLogger.w(
         'Application update cancellation failed',
         tag: 'AppUpdate',

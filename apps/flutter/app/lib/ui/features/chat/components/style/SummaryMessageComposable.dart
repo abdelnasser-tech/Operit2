@@ -416,7 +416,7 @@ class _SummaryMessageComposableState extends State<SummaryMessageComposable>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // Header Toolbar: "上下文检查点" on left, 4 standard tools on right
+        // Header Toolbar: "Context Checkpoint" on left, 4 standard tools on right
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
           decoration: BoxDecoration(

@@ -499,7 +499,7 @@ class _MentionSuggestionPanelState extends State<MentionSuggestionPanel> {
       if (showCommandSection) {
         children.add(
           _MentionSuggestionSectionHeader(
-            title: _mentionText(l10n, zh: '命令', en: 'Commands'),
+            title: _mentionText(l10n, zh: 'Commands', en: 'Commands'),
           ),
         );
         if (_commandsError != null) {
@@ -513,7 +513,7 @@ class _MentionSuggestionPanelState extends State<MentionSuggestionPanel> {
             _MentionSuggestionEmptyRow(
               text: _mentionText(
                 l10n,
-                zh: '暂无可用命令',
+                zh: 'No commands available',
                 en: 'No available commands',
               ),
             ),
@@ -556,7 +556,7 @@ class _MentionSuggestionPanelState extends State<MentionSuggestionPanel> {
       }
       children.add(
         _MentionSuggestionSectionHeader(
-          title: _mentionText(l10n, zh: '工具包', en: 'Packages'),
+          title: _mentionText(l10n, zh: 'Packages', en: 'Packages'),
         ),
       );
       if (_packagesError != null) {
@@ -602,7 +602,7 @@ class _MentionSuggestionPanelState extends State<MentionSuggestionPanel> {
         _MentionSuggestionEmptyRow(
           text: _mentionText(
             l10n,
-            zh: '没有匹配的命令或工具包',
+            zh: 'No matching commands or packages',
             en: 'No matching commands or packages',
           ),
         ),
@@ -626,7 +626,7 @@ class _MentionSuggestionPanelState extends State<MentionSuggestionPanel> {
           _MentionSuggestionEmptyRow(
             text: _mentionText(
               l10n,
-              zh: '请先选择对话',
+              zh: 'Select a conversation first',
               en: 'Select a conversation first',
             ),
           ),
@@ -641,12 +641,12 @@ class _MentionSuggestionPanelState extends State<MentionSuggestionPanel> {
             text: !hasQuery
                 ? _mentionText(
                     l10n,
-                    zh: '输入名称或路径搜索文件',
+                    zh: 'Type a name or path to search files',
                     en: 'Enter a name or path to search files',
                   )
                 : _mentionText(
                     l10n,
-                    zh: '没有匹配的文件或文件夹',
+                    zh: 'No matching files or folders',
                     en: 'No matching files or folders',
                   ),
           ),

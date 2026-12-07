@@ -31,7 +31,7 @@ class SidebarMoreMenuButton<T> extends StatelessWidget {
     required this.actions,
     required this.onSelected,
     required this.color,
-    this.tooltip = '更多操作',
+    this.tooltip = 'More actions',
     this.onMenuOpenChanged,
     this.compact = false,
   });

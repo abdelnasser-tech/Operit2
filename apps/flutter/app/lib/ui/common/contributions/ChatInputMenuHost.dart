@@ -198,7 +198,7 @@ class _ChatInputMenuHostState extends State<ChatInputMenuHost> {
       if (mounted && generation == _generation) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('插件操作失败：$error')));
+        ).showSnackBar(SnackBar(content: Text('Plugin action failed: $error')));
       }
     }
   }
@@ -222,7 +222,7 @@ class _ChatInputMenuHostState extends State<ChatInputMenuHost> {
       if (snapshot.hasError) {
         return Padding(
           padding: const EdgeInsets.all(12),
-          child: Text('会话插件加载失败：${snapshot.error}'),
+          child: Text('Failed to load chat plugins: ${snapshot.error}'),
         );
       }
       final generation = _generation;

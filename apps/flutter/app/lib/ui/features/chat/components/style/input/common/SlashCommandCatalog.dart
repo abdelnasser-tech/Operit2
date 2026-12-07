@@ -58,10 +58,10 @@ List<SlashCommandOption> builtinSlashCommandOptions({
   return <SlashCommandOption>[
     SlashCommandOption(
       name: 'new',
-      title: useEnglish ? 'New chat' : '新建对话',
+      title: useEnglish ? 'New chat' : 'New chat',
       description: useEnglish
           ? 'Start a new conversation'
-          : '创建一个新的对话',
+          : 'Create a new conversation',
       usage: '/new',
       argumentHint: null,
       acceptsArguments: false,
@@ -70,10 +70,10 @@ List<SlashCommandOption> builtinSlashCommandOptions({
     ),
     SlashCommandOption(
       name: 'undo',
-      title: useEnglish ? 'Undo' : '撤销',
+      title: useEnglish ? 'Undo' : 'Undo',
       description: useEnglish
           ? 'Undo the last user message'
-          : '撤销上一条消息',
+          : 'Undo the last message',
       usage: '/undo',
       argumentHint: null,
       acceptsArguments: false,
@@ -82,10 +82,10 @@ List<SlashCommandOption> builtinSlashCommandOptions({
     ),
     SlashCommandOption(
       name: 'compact',
-      title: useEnglish ? 'Compact' : '压缩上下文',
+      title: useEnglish ? 'Compact' : 'Compact',
       description: useEnglish
           ? 'Summarize conversation to reduce context size'
-          : '总结会话以减少上下文大小',
+          : 'Summarize the conversation to reduce context size',
       usage: '/compact',
       argumentHint: null,
       acceptsArguments: false,
@@ -94,10 +94,10 @@ List<SlashCommandOption> builtinSlashCommandOptions({
     ),
     SlashCommandOption(
       name: 'fork',
-      title: useEnglish ? 'Fork' : '创建分支',
+      title: useEnglish ? 'Fork' : 'Fork',
       description: useEnglish
           ? 'Create a new branch from the current conversation'
-          : '从当前会话创建分支新会话',
+          : 'Create a branched conversation from the current one',
       usage: '/fork',
       argumentHint: null,
       acceptsArguments: false,
@@ -106,10 +106,10 @@ List<SlashCommandOption> builtinSlashCommandOptions({
     ),
     SlashCommandOption(
       name: 'export',
-      title: useEnglish ? 'Export' : '导出会话',
+      title: useEnglish ? 'Export' : 'Export',
       description: useEnglish
           ? 'Export the current conversation history to JSON'
-          : '将当前会话记录导出为 JSON',
+          : 'Export the current conversation history as JSON',
       usage: '/export',
       argumentHint: null,
       acceptsArguments: false,
@@ -118,10 +118,10 @@ List<SlashCommandOption> builtinSlashCommandOptions({
     ),
     SlashCommandOption(
       name: 'terminal',
-      title: useEnglish ? 'Terminal' : '终端',
+      title: useEnglish ? 'Terminal' : 'Terminal',
       description: useEnglish
           ? 'Open a workspace terminal session'
-          : '打开工作区终端',
+          : 'Open the workspace terminal',
       usage: '/terminal',
       argumentHint: null,
       acceptsArguments: false,
@@ -130,10 +130,10 @@ List<SlashCommandOption> builtinSlashCommandOptions({
     ),
     SlashCommandOption(
       name: 'mcp',
-      title: useEnglish ? 'MCP' : 'MCP 服务',
+      title: useEnglish ? 'MCP' : 'MCP',
       description: useEnglish
           ? 'View or disable currently enabled MCP servers'
-          : '查看或管理当前已开启的 MCP 服务器',
+          : 'View or manage the MCP servers currently enabled',
       usage: '/mcp',
       argumentHint: null,
       acceptsArguments: false,
@@ -142,10 +142,10 @@ List<SlashCommandOption> builtinSlashCommandOptions({
     ),
     SlashCommandOption(
       name: 'model',
-      title: useEnglish ? 'Model' : '切换模型',
+      title: useEnglish ? 'Model' : 'Model',
       description: useEnglish
           ? 'Select a different chat model'
-          : '选择不同的模型',
+          : 'Select a different model',
       usage: '/model',
       argumentHint: null,
       acceptsArguments: false,

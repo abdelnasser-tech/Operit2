@@ -102,7 +102,7 @@ class _OperitThemeState extends State<OperitTheme> {
   int _runtimeGeneration = 0;
   String? _activeIdentityId;
   Timer? _runtimeStartupStatusTimer;
-  String _runtimeStartupMessage = '正在准备本地运行时';
+  String _runtimeStartupMessage = 'Preparing the local runtime';
 
   static const MethodChannel _runtimeChannel = MethodChannel('operit/runtime');
 
@@ -178,7 +178,7 @@ class _OperitThemeState extends State<OperitTheme> {
         _runtimeStartupError = null;
         _runtimeStartFuture = null;
         _preserveUnconfiguredChild = widget.unconfiguredChildEnabled;
-        _runtimeStartupMessage = '正在准备本地运行时';
+        _runtimeStartupMessage = 'Preparing the local runtime';
       });
       return;
     }
@@ -414,8 +414,8 @@ class _OperitThemeState extends State<OperitTheme> {
                 fontFamilyFallback: _defaultFontFamilyFallback,
                 themeMode: themeMode,
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
-                locale: UserPreferencesManager.appLanguage.value.locale,
-                supportedLocales: AppLocalizations.supportedLocales,
+                locale: const Locale('en'),
+                supportedLocales: const <Locale>[Locale('en')],
                 builder: (context, child) =>
                     AnnotatedRegion<SystemUiOverlayStyle>(
                       value: operitSystemUiOverlayStyle(
@@ -431,9 +431,9 @@ class _OperitThemeState extends State<OperitTheme> {
                       )
                     : RuntimeBootstrapScreen(
                         message: runtimeReady
-                            ? '正在读取外观设置'
+                            ? 'Reading appearance settings'
                             : !runtimeConfigured
-                            ? '请先在主窗口配置运行时目录和工作区目录'
+                            ? 'Please configure the runtime directory and workspace directory in the main window first'
                             : _runtimeStartupMessage,
                         errorText: _runtimeStartupError?.toString(),
                       ),
@@ -485,8 +485,8 @@ class _OperitMaterialApp extends StatelessWidget {
       fontFamily: _fontFamily(themePreferenceSnapshot),
       fontFamilyFallback: _fontFamilyFallback(themePreferenceSnapshot),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      locale: UserPreferencesManager.appLanguage.value.locale,
-      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('en'),
+      supportedLocales: const <Locale>[Locale('en')],
       themeMode: themeMode,
       themeAnimationDuration: OperitTheme.of(context).suppressThemeAnimation
           ? Duration.zero

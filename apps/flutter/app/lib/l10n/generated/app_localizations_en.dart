@@ -6117,7 +6117,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAppearanceDeviceFontPreview =>
-      'The quick brown fox · 0123456789\n字体预览：你好，世界';
+      'The quick brown fox jumps over the lazy dog\n0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
   @override
   String get workspaceFileRename => 'Rename';

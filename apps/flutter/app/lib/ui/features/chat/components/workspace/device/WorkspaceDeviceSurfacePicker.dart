@@ -21,7 +21,7 @@ class WorkspaceDeviceSurfaceSelection {
   const WorkspaceDeviceSurfaceSelection.desktop(this.owner)
     : surface = const RuntimeDeviceSurface(
         windowId: null,
-        title: '主屏幕',
+        title: 'Home screen',
         packageName: '',
         active: false,
       );
@@ -97,8 +97,8 @@ class _DeviceSurfacePickerState extends State<_DeviceSurfacePicker> {
   /// Keeps each device visible while its own targets are loading.
   @override
   Widget build(BuildContext context) => WorkspaceArtifactPicker(
-    title: '选择设备界面',
-    closeLabel: '关闭',
+    title: 'Select device screen',
+    closeLabel: 'Close',
     onRefresh: () => setState(_reload),
     child: FutureBuilder<RuntimeDeviceSpaceTopology>(
       key: ObjectKey(_topology),
@@ -106,13 +106,13 @@ class _DeviceSurfacePickerState extends State<_DeviceSurfacePicker> {
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return WorkspaceArtifactPickerStatus(
-            '无法读取设备列表',
+            'Could not read device list',
             error: snapshot.error,
           );
         }
         final topology = snapshot.data;
         if (topology == null) {
-          return const WorkspaceArtifactPickerStatus('正在查找在线设备…');
+          return const WorkspaceArtifactPickerStatus('Looking for online devices...');
         }
 
         final currentId = topology.currentDeviceId;
@@ -131,7 +131,7 @@ class _DeviceSurfacePickerState extends State<_DeviceSurfacePicker> {
                     : localOrder;
               });
         if (devices.isEmpty) {
-          return const WorkspaceArtifactPickerStatus('设备空间暂无在线设备');
+          return const WorkspaceArtifactPickerStatus('No online devices in the device space yet');
         }
 
         return Column(
@@ -184,7 +184,7 @@ class _DeviceGroup extends StatelessWidget {
           shape: const Border(),
           collapsedShape: const Border(),
           leading: const Icon(Icons.monitor_outlined),
-          title: const Text('选择屏幕'),
+          title: const Text('Select screen'),
           childrenPadding: const EdgeInsetsDirectional.only(
             start: 12,
             bottom: 4,
@@ -202,7 +202,7 @@ class _DeviceGroup extends StatelessWidget {
           collapsedShape: const Border(),
           controlAffinity: ListTileControlAffinity.trailing,
           leading: const Icon(Icons.layers_outlined),
-          title: const Text('选择窗口'),
+          title: const Text('Select window'),
           childrenPadding: const EdgeInsetsDirectional.only(
             start: 12,
             bottom: 4,
@@ -244,8 +244,8 @@ class _DeviceWindowPickerState extends State<_DeviceWindowPicker> {
   /// Offers exact native window targets for locking.
   @override
   Widget build(BuildContext context) => WorkspaceArtifactPicker(
-    title: widget.screens ? '切换屏幕' : '锁定窗口',
-    closeLabel: '关闭',
+    title: widget.screens ? 'Switch screen' : 'Lock window',
+    closeLabel: 'Close',
     onRefresh: () => setState(() => _refreshRevision++),
     child: _WindowList(
       key: ValueKey(_refreshRevision),
@@ -290,14 +290,14 @@ class _WindowListState extends State<_WindowList> {
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return WorkspaceArtifactPickerStatus(
-              widget.screens ? '无法读取屏幕列表' : '无法读取窗口列表',
+              widget.screens ? 'Could not read screen list' : 'Could not read window list',
               error: snapshot.error,
             );
           }
           final targets = snapshot.data;
           if (targets == null) {
             return WorkspaceArtifactPickerStatus(
-              widget.screens ? '正在读取屏幕…' : '正在读取窗口…',
+              widget.screens ? 'Reading screens...' : 'Reading windows...',
             );
           }
           final windows = targets.where(
@@ -305,7 +305,7 @@ class _WindowListState extends State<_WindowList> {
           );
           if (windows.isEmpty) {
             return WorkspaceArtifactPickerStatus(
-              widget.screens ? '这台设备没有可用的屏幕' : '这台设备没有可用的窗口',
+              widget.screens ? 'This device has no available screens' : 'This device has no available windows',
             );
           }
           return Column(
@@ -343,10 +343,10 @@ class _SurfaceTile extends StatelessWidget {
         ? title
         : app.isNotEmpty
         ? app
-        : '未命名窗口';
+        : 'Unnamed window';
     final subtitle = [
       if (title.isNotEmpty && app.isNotEmpty && app != title) app,
-      if (surface.active && !selected) '当前窗口',
+      if (surface.active && !selected) 'Current window',
     ].join(' · ');
     return ListTile(
       leading: Icon(

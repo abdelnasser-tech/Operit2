@@ -233,7 +233,7 @@ class _DecentralizedFiberTopologyPanelState
                   Flexible(
                     flex: 3,
                     child: Text(
-                      '节点与路由',
+                      'Nodes and routes',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelLarge?.copyWith(
@@ -263,7 +263,7 @@ class _DecentralizedFiberTopologyPanelState
             Flexible(
               flex: 0,
               child: Tooltip(
-                message: '切换节点显示（名称 / 任务状态）',
+                message: 'Switch node display (name / task status)',
                 child: InkWell(
                   onTap: widget.onDisplayModeCycle,
                   borderRadius: BorderRadius.circular(999),
@@ -278,9 +278,9 @@ class _DecentralizedFiberTopologyPanelState
                     ),
                     child: Text(
                       switch (widget.displayMode) {
-                        NodeLabelDisplayMode.auto => '名/态',
-                        NodeLabelDisplayMode.nameOnly => '设备名',
-                        NodeLabelDisplayMode.taskOnly => '任务态',
+                        NodeLabelDisplayMode.auto => 'Name/Status',
+                        NodeLabelDisplayMode.nameOnly => 'Device name',
+                        NodeLabelDisplayMode.taskOnly => 'Task status',
                       },
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -294,7 +294,7 @@ class _DecentralizedFiberTopologyPanelState
               ),
             ),
             IconButton(
-              tooltip: '添加设备',
+              tooltip: 'Add device',
               onPressed: widget.onAddDevice,
               icon: const Icon(Icons.add_rounded, size: 16),
               color: colors.onSurfaceVariant,
@@ -319,7 +319,7 @@ class _DecentralizedFiberTopologyPanelState
         if (widget.ownerDeviceId != null && ownerInList == false) ...<Widget>[
           const SizedBox(height: 6),
           Text(
-            '执行设备不在当前空间中',
+            'Execution device is not in the current space',
             style: theme.textTheme.bodySmall?.copyWith(color: colors.error),
           ),
         ],
@@ -338,7 +338,7 @@ class _DecentralizedFiberTopologyPanelState
         if (widget.routeFailed) ...<Widget>[
           const SizedBox(height: 6),
           Text(
-            '无法读取执行设备状态',
+            'Could not read execution device status',
             style: theme.textTheme.bodySmall?.copyWith(color: colors.error),
           ),
         ],
@@ -465,7 +465,7 @@ class _DecentralizedFiberTopologyPanelState
             ),
             Expanded(
               child: Text(
-                '其它设备均离线',
+                'All other devices are offline',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -644,7 +644,7 @@ class _DecentralizedFiberTopologyPanelState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         TopologyDisclosureRow(
-          label: '离线设备 (${offlineDevices.length})',
+          label: 'Offline devices (${offlineDevices.length})',
           expanded: _offlineExpanded,
           onTap: () => setState(() => _offlineExpanded = !_offlineExpanded),
         ),
@@ -738,23 +738,23 @@ class _DecentralizedFiberTopologyPanelState
     final canSelect = widget.canSelectDevice(local);
     final connection = _connectionLabel(local, online);
     final status = <String>[
-      '本机',
-      if (isExecuting) '当前执行设备',
-      if (isSwitching) '正在切换',
+      'This device',
+      if (isExecuting) 'Current execution device',
+      if (isSwitching) 'Switching',
       connection,
-    ].join('，');
+    ].join(', ');
     final onlineColor = _onlineColor(colors);
 
     return Semantics(
       container: true,
-      label: '${local.deviceName}，$status',
+      label: '${local.deviceName}, $status',
       excludeSemantics: true,
       button: true,
       selected: isExecuting,
       enabled: canSelect,
       onTap: canSelect ? () => widget.onSelectDevice(local) : null,
       child: Tooltip(
-        message: '本机 · ${local.deviceName}',
+        message: 'This device · ${local.deviceName}',
         child: MouseRegion(
           onEnter: (_) => _setHovered(local.deviceId),
           onExit: (_) => _clearHovered(local.deviceId),
@@ -842,11 +842,11 @@ class _DecentralizedFiberTopologyPanelState
     final canSelect = widget.canSelectDevice(device);
     final connection = _connectionLabel(device, online);
     final status = <String>[
-      if (isLocal) '本机',
-      if (isExecuting) '当前执行设备',
-      if (isSwitching) '正在切换',
+      if (isLocal) 'This device',
+      if (isExecuting) 'Current execution device',
+      if (isSwitching) 'Switching',
       connection,
-    ].join('，');
+    ].join(', ');
 
     final onlineColor = _onlineColor(colors);
     final isHovered = _hoveredDeviceId == device.deviceId && canSelect;
@@ -866,10 +866,10 @@ class _DecentralizedFiberTopologyPanelState
           : colors.onSurfaceVariant.withValues(alpha: 0.72);
       useMiddleEllipsis = true;
     } else if (isSwitching) {
-      dynamicLabel = '交接 → ${device.deviceName}';
+      dynamicLabel = 'Handover → ${device.deviceName}';
       labelColor = colors.primary;
     } else if (isHovered) {
-      dynamicLabel = '切换 → ${device.deviceName}';
+      dynamicLabel = 'Switch → ${device.deviceName}';
       labelColor = colors.primary;
     } else if (isExecuting &&
         (widget.displayMode == NodeLabelDisplayMode.taskOnly ||
@@ -897,7 +897,7 @@ class _DecentralizedFiberTopologyPanelState
 
     return Semantics(
       container: true,
-      label: '${device.deviceName}，$status',
+      label: '${device.deviceName}, $status',
       excludeSemantics: true,
       button: true,
       selected: isExecuting,
@@ -1019,7 +1019,7 @@ class _DecentralizedFiberTopologyPanelState
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
-                        '离线',
+                        'Offline',
                         style: theme.textTheme.labelSmall?.copyWith(
                           fontSize: 10,
                           color: colors.error,
@@ -1039,7 +1039,7 @@ class _DecentralizedFiberTopologyPanelState
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
-                        activeCall ? '调用' : '运行',
+                        activeCall ? 'Calling' : 'Running',
                         style: theme.textTheme.labelSmall?.copyWith(
                           fontSize: 10.5,
                           color: colors.onPrimary,
@@ -1050,7 +1050,7 @@ class _DecentralizedFiberTopologyPanelState
                   ] else if (isHovered) ...<Widget>[
                     const SizedBox(width: 5),
                     Text(
-                      '切换',
+                      'Switch',
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontSize: 10.5,
                         color: colors.primary,
@@ -1069,7 +1069,7 @@ class _DecentralizedFiberTopologyPanelState
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
-                        '${device.relayHops}跳',
+                        '${device.relayHops} hops',
                         style: theme.textTheme.labelSmall?.copyWith(
                           fontSize: 9.5,
                           color: colors.onSurfaceVariant,
@@ -1106,29 +1106,29 @@ class _DecentralizedFiberTopologyPanelState
     core_proxy.RuntimeDeviceSpaceDevice device,
     bool online,
   ) {
-    if (!online) return '离线';
+    if (!online) return 'Offline';
     if (device.relayHops != null && device.relayHops! > 0) {
-      return '在线 · ${device.relayHops} 跳中继';
+      return 'Online · ${device.relayHops} relay hops';
     }
-    return '在线';
+    return 'Online';
   }
 
   String _activeTaskText(core_proxy.InputProcessingState state) {
     return switch (state.tag) {
       'ExecutingTool' || 'ToolProgress' =>
         state.toolName.trim().isNotEmpty
-            ? '执行 · ${state.toolName.trim()}'
-            : '执行工具中',
+            ? 'Executing · ${state.toolName.trim()}'
+            : 'Executing tool',
       'ProcessingToolResult' =>
         state.toolName.trim().isNotEmpty
-            ? '处理 · ${state.toolName.trim()}'
-            : '整理工具结果',
-      'Summarizing' => '压缩上下文中',
-      'Receiving' => '模型流式输出中',
-      'Connecting' => '连接模型中',
-      'ExecutingPlan' => '执行任务计划中',
-      'Processing' => '处理请求中',
-      _ => '当前执行核心',
+            ? 'Processing · ${state.toolName.trim()}'
+            : 'Organizing tool results',
+      'Summarizing' => 'Compacting context',
+      'Receiving' => 'Streaming model output',
+      'Connecting' => 'Connecting to model',
+      'ExecutingPlan' => 'Executing task plan',
+      'Processing' => 'Processing request',
+      _ => 'Current execution core',
     };
   }
 }
@@ -1542,7 +1542,7 @@ class _OnlineSummaryPill extends StatelessWidget {
     final colors = theme.colorScheme;
     final hasOnline = onlineCount > 0;
     return Tooltip(
-      message: '当前 $onlineCount / $totalCount 台设备在线',
+      message: '$onlineCount / $totalCount devices online',
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
         decoration: BoxDecoration(
@@ -1758,7 +1758,7 @@ class _RenderMiddleEllipsisText extends RenderBox {
     if (runes.length <= 4) {
       _painter
         ..text = TextSpan(text: _text, style: _style)
-        ..ellipsis = '…'
+        ..ellipsis = '...'
         ..layout(maxWidth: maxWidth);
       size = constraints.constrain(Size(_painter.width, _painter.height));
       return;
@@ -1776,7 +1776,7 @@ class _RenderMiddleEllipsisText extends RenderBox {
         suffixCount = 1;
       }
       final candidate =
-          '${String.fromCharCodes(runes.sublist(0, prefixCount))}…'
+          '${String.fromCharCodes(runes.sublist(0, prefixCount))}...'
           '${String.fromCharCodes(runes.sublist(runes.length - suffixCount))}';
       _painter
         ..text = TextSpan(text: candidate, style: _style)
@@ -1798,7 +1798,7 @@ class _RenderMiddleEllipsisText extends RenderBox {
     } else {
       _painter
         ..text = TextSpan(text: _text, style: _style)
-        ..ellipsis = '…'
+        ..ellipsis = '...'
         ..layout(maxWidth: maxWidth);
     }
     size = constraints.constrain(Size(_painter.width, _painter.height));

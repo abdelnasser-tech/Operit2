@@ -116,7 +116,7 @@ class _MediaStageState extends State<MediaStage> {
         ? null
         : _cameraTexture ??= camera!.platform.buildPreview(preview.cameraId);
     final cameraIsMain = preview != null && !_avatarIsMain;
-    final swapLabel = zh ? '交换大小窗' : 'Swap main view and inset';
+    final swapLabel = zh ? 'Swap main view and inset' : 'Swap main view and inset';
     return ClipRRect(
       borderRadius: BorderRadius.circular(widget.fullscreen ? 0 : 28),
       child: ColoredBox(
@@ -446,16 +446,16 @@ class _MediaStageState extends State<MediaStage> {
 
   Widget _buildCameraControl(RuntimeWindowCamera camera, bool zh) {
     final label = camera.enabled
-        ? (zh ? '关闭摄像头' : 'Turn camera off')
-        : (zh ? '开启摄像头' : 'Turn camera on');
+        ? (zh ? 'Turn camera off' : 'Turn camera off')
+        : (zh ? 'Turn camera on' : 'Turn camera on');
     final message = camera.error != null
         ? (zh
-              ? '摄像头不可用，请检查设备和权限'
+              ? 'Camera unavailable. Check the device and permissions.'
               : 'Camera unavailable. Check the device and permissions.')
         : camera.preview != null
         ? widget.cameraReadyText
         : camera.enabled
-        ? (zh ? '正在打开摄像头…' : 'Opening camera…')
+        ? (zh ? 'Opening camera…' : 'Opening camera…')
         : null;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,

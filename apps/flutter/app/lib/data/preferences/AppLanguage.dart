@@ -5,9 +5,10 @@ import 'package:flutter/widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 /// Defines persisted application language choices independently of saved themes.
+/// English-only patched build: Chinese was removed, and the system fallback
+/// resolves to English instead of following the device locale.
 enum AppLanguage {
   system(null, null),
-  chinese('zh', '中文'),
   english('en', 'English'),
   french('fr', 'Français');
 
@@ -18,22 +19,26 @@ enum AppLanguage {
   final String? nativeName;
 
   /// Leaves locale selection to Flutter when following the system.
-  Locale? get locale => code == null ? null : Locale(code!);
+  /// English-only patch: the system choice now means English.
+  Locale? get locale => code == null ? const Locale('en') : Locale(code!);
 
-  /// Resolves system preferences through Flutter's supported locale matching.
+  /// Resolves system preferences to English in this patched build.
   Locale resolveLocale(List<Locale> systemLocales) => basicLocaleListResolution(
-    locale == null ? systemLocales : <Locale>[locale!],
+    locale == null ? <Locale>[const Locale('en')] : <Locale>[locale!],
     AppLocalizations.supportedLocales,
   );
 
-  /// Decodes a stored choice, accepting regional tags such as `zh-CN`, and
-  /// uses the system default for unknown values. Flutter and Core clients
+  /// Decodes a stored choice. A stored Chinese value, or any unknown value,
+  /// falls back to English in this patched build. Flutter and Core clients
   /// share this device-local preference and may write regional language tags.
   static AppLanguage fromPreference(Object? value) {
     if (value is! String || value.isEmpty || value == 'system') {
       return system;
     }
     final tag = value.toLowerCase().replaceAll('_', '-');
+    if (tag == 'zh' || tag.startsWith('zh-')) {
+      return english;
+    }
     for (final language in AppLanguage.values) {
       final code = language.code;
       if (code != null && (tag == code || tag.startsWith('$code-'))) {

@@ -83,7 +83,7 @@ class ThemeConversationStatusHandle extends StatelessWidget {
         : appearance.itemColor.withValues(alpha: hovered ? 0.65 : 0.30);
     final activeColor = appearance.statusAvailableColor;
     return Tooltip(
-      message: isRunning ? '正在运行' : '拖动对话',
+      message: isRunning ? 'Running' : 'Drag conversation',
       child: RepaintBoundary(
         child: SizedBox(
           key: isRunning

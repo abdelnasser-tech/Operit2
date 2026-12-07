@@ -220,7 +220,7 @@ class ThemePreferenceSnapshot {
   final double bubbleAiContentPaddingLeft;
   final double bubbleAiContentPaddingRight;
 
-  /// 聊天正文两侧留白；0 让正文贴边，气泡内留白不受影响。
+  /// Horizontal padding on both sides of the chat body; 0 makes the body flush with the edges, and bubble padding is unaffected.
   final double chatContentHorizontalPadding;
   final String? customUserAvatarUri;
   final String avatarShape;

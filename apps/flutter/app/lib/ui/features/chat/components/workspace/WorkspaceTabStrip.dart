@@ -599,12 +599,12 @@ String _tabTitle(AppLocalizations l10n, WorkspaceTab tab) {
     case WorkspaceTabKind.browser:
       return l10n.browser;
     case WorkspaceTabKind.deviceSurface:
-      return '设备界面';
+      return 'Device interface';
     case WorkspaceTabKind.webVisit:
       return 'visit_web';
     case WorkspaceTabKind.filePreview:
       return l10n.filePreview;
     case WorkspaceTabKind.plugin:
-      return '插件';
+      return 'Plugins';
   }
 }

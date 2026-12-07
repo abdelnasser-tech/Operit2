@@ -90,7 +90,7 @@ class _WorkspaceHomeContentState extends State<WorkspaceHomeContent> {
         (boundWorkspaceName != null && boundWorkspaceName.isNotEmpty);
     final title = boundWorkspaceName != null && boundWorkspaceName.isNotEmpty
         ? boundWorkspaceName
-        : '工作区总览';
+        : 'Workspace overview';
     final outputDirectory = widget.fileDirectory?.trim();
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -123,13 +123,13 @@ class _WorkspaceHomeContentState extends State<WorkspaceHomeContent> {
           _WorkspaceFolderTile(
             key: const ValueKey('chat-output-directory'),
             folder: WorkspaceMountedFolder(
-              name: '对话产出',
+              name: 'Conversation output',
               path: outputDirectory,
               relativePath: '',
             ),
             onTap: () => widget.onOpenFolder(
               WorkspaceMountedFolder(
-                name: '对话产出',
+                name: 'Conversation output',
                 path: outputDirectory,
                 relativePath: '',
               ),
@@ -192,7 +192,7 @@ class _WorkspaceUnboundContent extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            '工作区（可选）',
+            'Workspace (optional)',
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w500,
             ),
@@ -220,7 +220,7 @@ class _WorkspaceUnboundContent extends StatelessWidget {
                   ),
                 ),
                 icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('创建工作区'),
+                label: const Text('Create workspace'),
               ),
               TextButton.icon(
                 onPressed: onChooseExistingWorkspace,
@@ -233,7 +233,7 @@ class _WorkspaceUnboundContent extends StatelessWidget {
                   ),
                 ),
                 icon: const Icon(Icons.folder_open_outlined, size: 18),
-                label: const Text('选择工作区'),
+                label: const Text('Select workspace'),
               ),
             ],
           ),
@@ -375,7 +375,7 @@ class _DeviceSurfaceWorkstationCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    '设备界面工件',
+                    'Device interface artifacts',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(
@@ -386,14 +386,14 @@ class _DeviceSurfaceWorkstationCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 IconButton(
                   onPressed: onOpen,
-                  tooltip: '打开本设备',
+                  tooltip: 'Open this device',
                   visualDensity: VisualDensity.compact,
                   color: colors.onSurfaceVariant,
                   icon: const Icon(Icons.add_rounded, size: 18),
                 ),
                 IconButton(
                   onPressed: onChoose,
-                  tooltip: '设备空间界面',
+                  tooltip: 'Device space interface',
                   visualDensity: VisualDensity.compact,
                   color: colors.onSurfaceVariant,
                   icon: const Icon(Icons.arrow_drop_down_rounded, size: 18),
@@ -405,7 +405,7 @@ class _DeviceSurfaceWorkstationCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Text(
-                  '暂无打开的设备界面',
+                  'No open device interfaces',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant.withValues(alpha: .65),
                     fontSize: 11.5,
@@ -467,7 +467,7 @@ class _DeviceSurfaceWorkstationCard extends StatelessWidget {
                               vertical: 3,
                             ),
                             child: Text(
-                              '切换',
+                              'Switch',
                               style: TextStyle(
                                 color: colors.onSurfaceVariant,
                                 fontSize: 11,
@@ -542,7 +542,7 @@ class _TerminalWorkstationCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    '终端工件',
+                    'Terminal artifacts',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(
@@ -553,14 +553,14 @@ class _TerminalWorkstationCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 IconButton(
                   onPressed: onOpenTerminal,
-                  tooltip: '新建终端',
+                  tooltip: 'New terminal',
                   visualDensity: VisualDensity.compact,
                   color: colorScheme.onSurfaceVariant,
                   icon: const Icon(Icons.add_rounded, size: 18),
                 ),
                 IconButton(
                   onPressed: onChooseTerminal,
-                  tooltip: '设备空间终端',
+                  tooltip: 'Device space terminal',
                   visualDensity: VisualDensity.compact,
                   color: colorScheme.onSurfaceVariant,
                   icon: const Icon(Icons.arrow_drop_down_rounded, size: 18),
@@ -581,7 +581,7 @@ class _TerminalWorkstationCard extends StatelessWidget {
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Text(
-                      '暂无运行中的终端会话',
+                      'No running terminal sessions',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant.withValues(
                           alpha: 0.65,
@@ -619,7 +619,7 @@ class _TerminalWorkstationCard extends StatelessWidget {
                                     Text(
                                       session.title.isNotEmpty
                                           ? session.title
-                                          : '终端会话',
+                                          : 'Terminal sessions',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: theme.textTheme.bodySmall
@@ -631,7 +631,7 @@ class _TerminalWorkstationCard extends StatelessWidget {
                                     ),
                                     if (session.workingDir.isNotEmpty)
                                       Text(
-                                        '${session.owner?.label ?? '本设备 · ${session.platform}'}\n${session.workingDir}',
+                                        '${session.owner?.label ?? 'This device · ${session.platform}'}\n${session.workingDir}',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: theme.textTheme.labelSmall
@@ -654,7 +654,7 @@ class _TerminalWorkstationCard extends StatelessWidget {
                                     vertical: 3,
                                   ),
                                   child: Text(
-                                    '切换',
+                                    'Switch',
                                     style: TextStyle(
                                       color: accentColor,
                                       fontSize: 11,
@@ -689,7 +689,7 @@ class _TerminalWorkstationCard extends StatelessWidget {
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
                           child: const Text(
-                            '管理全部',
+                            'Manage all',
                             style: TextStyle(fontSize: 11.5),
                           ),
                         ),
@@ -748,7 +748,7 @@ class _BrowserWorkstationCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    '浏览器工件',
+                    'Browser artifacts',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(
@@ -759,14 +759,14 @@ class _BrowserWorkstationCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 IconButton(
                   onPressed: onOpenBrowser,
-                  tooltip: '新建浏览器页面',
+                  tooltip: 'New browser page',
                   visualDensity: VisualDensity.compact,
                   color: colorScheme.onSurfaceVariant,
                   icon: const Icon(Icons.add_rounded, size: 18),
                 ),
                 IconButton(
                   onPressed: onOpenBrowserSessions,
-                  tooltip: '设备空间浏览器',
+                  tooltip: 'Device space browser',
                   visualDensity: VisualDensity.compact,
                   color: colorScheme.onSurfaceVariant,
                   icon: const Icon(Icons.arrow_drop_down_rounded, size: 18),
@@ -786,7 +786,7 @@ class _BrowserWorkstationCard extends StatelessWidget {
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Text(
-                      '暂无打开的浏览器页面',
+                      'No open browser pages',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant.withValues(
                           alpha: 0.65,
@@ -824,7 +824,7 @@ class _BrowserWorkstationCard extends StatelessWidget {
                                     Text(
                                       tab.title.isNotEmpty
                                           ? tab.title
-                                          : '浏览器页面',
+                                          : 'Browser pages',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: theme.textTheme.bodySmall
@@ -859,7 +859,7 @@ class _BrowserWorkstationCard extends StatelessWidget {
                                     vertical: 3,
                                   ),
                                   child: Text(
-                                    '切换',
+                                    'Switch',
                                     style: TextStyle(
                                       color: accentColor,
                                       fontSize: 11,
@@ -894,7 +894,7 @@ class _BrowserWorkstationCard extends StatelessWidget {
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
                           child: const Text(
-                            '管理全部',
+                            'Manage all',
                             style: TextStyle(fontSize: 11.5),
                           ),
                         ),
@@ -947,7 +947,7 @@ class _WorkspaceFoldersCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    '文件夹',
+                    'Folders',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w500,
                     ),
@@ -964,7 +964,7 @@ class _WorkspaceFoldersCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             if (workspaceUsage.mountedFoldersLoading)
-              const Text('正在加载文件夹…')
+              const Text('Loading folders…')
             else if (workspaceUsage.mountedFoldersError != null)
               Text(
                 workspaceUsage.mountedFoldersError!,
@@ -974,7 +974,7 @@ class _WorkspaceFoldersCard extends StatelessWidget {
               )
             else if (workspaceUsage.mountedFolders.isEmpty)
               Text(
-                '暂无挂载的文件夹',
+                'No mounted folders',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -1174,7 +1174,7 @@ class _WorkspaceMenuAnchorState extends State<_WorkspaceMenuAnchor> {
               borderRadius: BorderRadius.circular(6),
             ),
           ),
-          child: const Text('解除绑定'),
+          child: const Text('Unbind'),
         ),
       ],
     );
@@ -1281,14 +1281,14 @@ class _WorkspaceContributionStateNotice extends StatelessWidget {
       case WorkspaceContributionsLoading():
         status = _WorkspaceInlineState(
           icon: Icons.sync,
-          text: '正在读取工作区贡献项',
+          text: 'Reading workspace contributions',
           progress: true,
           color: colors.onSurfaceVariant,
         );
       case WorkspaceContributionsFailed(:final error):
         status = _WorkspaceInlineState(
           icon: Icons.error_outline,
-          text: '工作区贡献项加载失败：$error',
+          text: 'Workspace contributions failed to load: $error',
           color: colors.error,
         );
     }
@@ -1332,7 +1332,7 @@ class _WorkspaceContributionAvatarState
       }
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('贡献项预览失败：$error')));
+      ).showSnackBar(SnackBar(content: Text('Contribution preview failed: $error')));
     } finally {
       if (mounted) {
         setState(() => _presenting = false);
@@ -1345,7 +1345,7 @@ class _WorkspaceContributionAvatarState
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final usage = widget.usage;
-    final label = '${usage.title} · ${usage.conversationCount} 个对话';
+    final label = '${usage.title} · ${usage.conversationCount} conversations';
     return Tooltip(
       message: label,
       waitDuration: const Duration(milliseconds: 450),

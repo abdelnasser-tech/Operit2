@@ -103,7 +103,7 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
       runSpacing: 4,
       children: <Widget>[
         Text(
-          '上下文占用',
+          'Context usage',
           style: theme.textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w600,
           ),
@@ -129,8 +129,8 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
               onExit: (_) => setState(() => _hoveringCompact = false),
               child: Tooltip(
                 message: widget.canCompact
-                    ? '手动压缩当前对话历史为总结检查点'
-                    : '当前没有可压缩的上下文窗口',
+                    ? 'Manually compact the current conversation history into a summary checkpoint'
+                    : 'No context window available to compact',
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(
@@ -153,7 +153,7 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
-                        widget.compacting ? '压缩中' : '压缩',
+                        widget.compacting ? 'Compacting' : 'Compact',
                         style: theme.textTheme.labelSmall?.copyWith(
                           fontSize: 11,
                           color: widget.compacting
@@ -201,38 +201,38 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
       if (breakdown != null) ...<ContextSegmentEntry>[
         ContextSegmentEntry(
           id: 'system',
-          label: '系统提示词',
+          label: 'System prompt',
           tokens: breakdown.systemPromptTokens,
           color: colorsPalette.systemPrompt,
         ),
         ContextSegmentEntry(
           id: 'tools',
-          label: '工具',
+          label: 'Tools',
           tokens: breakdown.toolTokens,
           color: colorsPalette.tools,
         ),
         ContextSegmentEntry(
           id: 'files',
-          label: '文件',
+          label: 'Files',
           tokens: breakdown.fileTokens,
           color: colorsPalette.files,
         ),
         ContextSegmentEntry(
           id: 'tool_results',
-          label: '工具结果',
+          label: 'Tool results',
           tokens: breakdown.toolResultTokens,
           color: colorsPalette.toolResults,
         ),
         ContextSegmentEntry(
           id: 'conversation',
-          label: '会话内容',
+          label: 'Conversation',
           tokens: breakdown.conversationTokens,
           color: colorsPalette.conversation,
         ),
       ] else
         ContextSegmentEntry(
           id: 'window',
-          label: '上下文窗口',
+          label: 'Context window',
           tokens: used,
           color: accent,
         ),
@@ -251,26 +251,26 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
         if (used > 0 && segments.every((seg) => seg.tokens <= 0))
           (
             id: 'window',
-            label: '窗口',
+            label: 'Window',
             value: formatCompactTokenCount(used),
             color: accent,
           ),
       ] else ...<({String id, String label, String value, Color color})>[
         (
           id: 'window',
-          label: '窗口',
+          label: 'Window',
           value: formatCompactTokenCount(used),
           color: accent,
         ),
         (
           id: 'input',
-          label: '输入',
+          label: 'Input',
           value: formatCompactTokenCount(summary.inputTokenCount),
           color: colors.secondary,
         ),
         (
           id: 'output',
-          label: '输出',
+          label: 'Output',
           value: formatCompactTokenCount(summary.outputTokenCount),
           color: colors.tertiary,
         ),
@@ -278,7 +278,7 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
       if (hasLimit)
         (
           id: 'remain',
-          label: '剩余',
+          label: 'Remaining',
           value: formatCompactTokenCount(remaining),
           color: colors.outline,
         ),
@@ -296,9 +296,9 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
     final cacheRate = summary.cacheHitRate;
     final cachedTokens = summary.cachedInputTokenCount;
     final ioReadout =
-        '入 ${formatCompactTokenCount(summary.inputTokenCount)} · 出 ${formatCompactTokenCount(summary.outputTokenCount)}';
+        'In ${formatCompactTokenCount(summary.inputTokenCount)} · Out ${formatCompactTokenCount(summary.outputTokenCount)}';
     final trailingReadout = _hoveringCompact && widget.canCompact
-        ? '压缩后保留关键上下文'
+        ? 'Key context is kept after compaction'
         : hoveredItem != null
         ? '${hoveredItem.label} ${hoveredItem.value}'
         : ioReadout;
@@ -322,8 +322,8 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
               flex: 3,
               child: Tooltip(
                 message: budget.hasCompressionSupplement
-                    ? '$used / $limit（压缩阈值 · 最大 ${budget.rawMaxTokens}）'
-                    : '$used / ${hasLimit ? limit : "未设置上限"}',
+                    ? '$used / $limit(Compaction threshold · Max ${budget.rawMaxTokens})'
+                    : '$used / ${hasLimit ? limit : "No limit set"}',
                 child: Text.rich(
                   TextSpan(
                     children: <InlineSpan>[
@@ -339,7 +339,7 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
                       TextSpan(
                         text: hasLimit
                             ? ' / ${formatCompactTokenCount(limit)}'
-                            : ' / 未设置上限',
+                            : ' / No limit set',
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: colors.onSurfaceVariant,
                           fontFeatures: const <FontFeature>[
@@ -350,7 +350,7 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
                       if (budget.hasCompressionSupplement)
                         TextSpan(
                           text:
-                              ' (最大 ${formatCompactTokenCount(budget.rawMaxTokens)})',
+                              ' (Max ${formatCompactTokenCount(budget.rawMaxTokens)})',
                           style: theme.textTheme.labelSmall?.copyWith(
                             fontSize: 10.5,
                             color: colors.onSurfaceVariant.withValues(
@@ -392,10 +392,10 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
                   ),
                   Tooltip(
                     message: cachedTokens != null
-                        ? '累计输入缓存命中 $cachedTokens tokens'
-                        : '累计输入缓存命中率',
+                        ? 'Cumulative input cache hits $cachedTokens tokens'
+                        : 'Cumulative input cache hit rate',
                     child: Text(
-                      '缓存命中 ${cacheRate == null ? '—' : formatCacheHitPercentage(cacheRate)}',
+                      'Cache hits ${cacheRate == null ? '—' : formatCacheHitPercentage(cacheRate)}',
                       textAlign: TextAlign.end,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -503,15 +503,15 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
     final breakdownItems = <({String label, int tokens, Color color})>[
       if (breakdown != null) ...<({String label, int tokens, Color color})>[
         if (breakdown.systemPromptTokens > 0)
-          (label: '系统提示词', tokens: breakdown.systemPromptTokens, color: palette.systemPrompt),
+          (label: 'System prompt', tokens: breakdown.systemPromptTokens, color: palette.systemPrompt),
         if (breakdown.toolTokens > 0)
-          (label: '工具', tokens: breakdown.toolTokens, color: palette.tools),
+          (label: 'Tools', tokens: breakdown.toolTokens, color: palette.tools),
         if (breakdown.fileTokens > 0)
-          (label: '文件', tokens: breakdown.fileTokens, color: palette.files),
+          (label: 'Files', tokens: breakdown.fileTokens, color: palette.files),
         if (breakdown.toolResultTokens > 0)
-          (label: '工具结果', tokens: breakdown.toolResultTokens, color: palette.toolResults),
+          (label: 'Tool results', tokens: breakdown.toolResultTokens, color: palette.toolResults),
         if (breakdown.conversationTokens > 0)
-          (label: '会话内容', tokens: breakdown.conversationTokens, color: palette.conversation),
+          (label: 'Conversation', tokens: breakdown.conversationTokens, color: palette.conversation),
       ],
     ];
 
@@ -563,26 +563,26 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     _TelemetryRow(
-                      label: '上下文窗口',
+                      label: 'Context window',
                       value: hasLimit
                           ? budget.hasCompressionSupplement
-                                ? '${formatCompactTokenCount(used)} / ${formatCompactTokenCount(limit)} (最大 ${formatCompactTokenCount(budget.rawMaxTokens)})'
+                                ? '${formatCompactTokenCount(used)} / ${formatCompactTokenCount(limit)} (Max ${formatCompactTokenCount(budget.rawMaxTokens)})'
                                 : '${formatCompactTokenCount(used)} / ${formatCompactTokenCount(limit)}'
-                          : '${formatCompactTokenCount(used)} / 未设置上限',
+                          : '${formatCompactTokenCount(used)} / No limit set',
                       emphasized: true,
                     ),
                     if (hasLimit)
                       _TelemetryRow(
-                        label: '可用余量',
+                        label: 'Available headroom',
                         value: formatCompactTokenCount(remaining),
                       ),
                     _TelemetryRow(
-                      label: '输入 / 输出',
+                      label: 'Input / Output',
                       value:
                           '${formatCompactTokenCount(summary.inputTokenCount)} / ${formatCompactTokenCount(summary.outputTokenCount)}',
                     ),
                     _TelemetryRow(
-                      label: '缓存命中',
+                      label: 'Cache hits',
                       value: switch ((
                         summary.cacheHitRate,
                         summary.cachedInputTokenCount,
@@ -660,12 +660,12 @@ class _ModeSegmentedPill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           _ModeOption(
-            label: '分段',
+            label: 'Segments',
             selected: mode == ContextVisualMode.segmented,
             onTap: () => onChanged(ContextVisualMode.segmented),
           ),
           _ModeOption(
-            label: '仪表',
+            label: 'Gauge',
             selected: mode == ContextVisualMode.telemetry,
             onTap: () => onChanged(ContextVisualMode.telemetry),
           ),

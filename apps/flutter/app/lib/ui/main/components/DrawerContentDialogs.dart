@@ -111,11 +111,11 @@ class DeleteWorkspaceDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
-      title: const Text('删除工作区'),
+      title: const Text('Delete workspace'),
       content: Text(
         recordMissing
-            ? '该工作区的项目记录已缺失。确定解除所有会话与该工作区的绑定，并从侧边栏移除？\n\n会话和文件会保留。'
-            : '确定删除工作区“$name”？\n\n共享默认区域及其中的文件将被删除，所有会话与该工作区的绑定及目录挂载将解除。会话和挂载目录中的原始文件会保留。',
+            ? 'The project record for this workspace is missing. Are you sure you want to remove the binding of all conversations to this workspace and remove it from the sidebar?\n\nConversations and files will be kept.'
+            : 'Are you sure you want to delete workspace "$name"?\n\nThe shared default area and the files in it will be deleted, and all conversation bindings to this workspace and directory mounts will be removed. The original files in conversations and mounted directories will be kept.',
       ),
       actions: <Widget>[
         TextButton(
@@ -201,7 +201,7 @@ class ConversationActionDialog extends StatelessWidget {
             if (canOpenInWindow)
               _ConversationActionTile(
                 icon: Icons.open_in_new,
-                label: '在新窗口打开',
+                label: 'Open in new window',
                 onTap: () =>
                     Navigator.of(context).pop(ConversationAction.openInWindow),
               ),
@@ -226,14 +226,14 @@ class ConversationActionDialog extends StatelessWidget {
             ),
             _ConversationActionTile(
               icon: Icons.folder_open_outlined,
-              label: '项目绑定',
+              label: 'Project binding',
               onTap: () =>
                   Navigator.of(context).pop(ConversationAction.bindWorkspace),
             ),
             if (canMoveToWorkspace)
               _ConversationActionTile(
                 icon: Icons.drive_file_move_outlined,
-                label: '移动到项目',
+                label: 'Move to project',
                 onTap: () => Navigator.of(
                   context,
                 ).pop(ConversationAction.moveToWorkspace),
@@ -339,7 +339,7 @@ class WorkspacePickerDialog extends StatelessWidget {
         .where((workspace) => workspace.id != currentWorkspaceId)
         .toList(growable: false);
     return AlertDialog(
-      title: const Text('移动到项目'),
+      title: const Text('Move to project'),
       content: SizedBox(
         width: 360,
         child: ConstrainedBox(
@@ -373,7 +373,7 @@ class WorkspacePickerDialog extends StatelessWidget {
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('取消'),
+          child: const Text('Cancel'),
         ),
       ],
     );

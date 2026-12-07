@@ -20,30 +20,30 @@ import 'StoreVisuals.dart';
 ) {
   final enabled = ExtensionCatalogController.isEnabled(entry);
   if (entry.kind == 'skill') {
-    return (label: enabled ? 'AI 可见' : 'AI 不可见', restatesSwitch: true);
+    return (label: enabled ? 'Visible to AI' : 'Not visible to AI', restatesSwitch: true);
   }
   if (entry.runtimeState.startsWith('error:')) {
-    return (label: '启动失败', restatesSwitch: false);
+    return (label: 'Failed to start', restatesSwitch: false);
   }
   if (entry.runtimeState == 'error') {
     return (
-      label: entry.kind == 'a2a' ? '配置异常' : '依赖异常',
+      label: entry.kind == 'a2a' ? 'Configuration error' : 'Dependency error',
       restatesSwitch: false,
     );
   }
   if (entry.kind == 'a2a' && entry.runtimeState == 'unconfigured') {
-    return (label: '未读取 Agent Card', restatesSwitch: false);
+    return (label: 'Agent Card not read', restatesSwitch: false);
   }
   if (entry.kind == 'mcp') {
     return switch (entry.runtimeState) {
-      'running' => (label: '运行中', restatesSwitch: false),
+      'running' => (label: 'Running', restatesSwitch: false),
       _ =>
         enabled
-            ? (label: '未运行', restatesSwitch: false)
-            : (label: '已停用', restatesSwitch: true),
+            ? (label: 'Not running', restatesSwitch: false)
+            : (label: 'Disabled', restatesSwitch: true),
     };
   }
-  return (label: enabled ? '已启用' : '已停用', restatesSwitch: true);
+  return (label: enabled ? 'Enabled' : 'Disabled', restatesSwitch: true);
 }
 
 /// One line of facts: kind, location and version, minus what the section
@@ -126,7 +126,7 @@ class ExtensionEntrySummary extends StatelessWidget {
       if (facts.isNotEmpty) TextSpan(text: facts),
       if (update)
         TextSpan(
-          text: '有新版本',
+          text: 'New version available',
           style: TextStyle(
             color: colorScheme.primary,
             fontWeight: FontWeight.w600,
@@ -269,7 +269,7 @@ class ExtensionEnableSwitch extends StatelessWidget {
     if (entry.scope != 'space') {
       return toggle;
     }
-    return Tooltip(message: '启用状态会同步到设备空间的其他设备', child: toggle);
+    return Tooltip(message: 'Enabled state syncs to other devices in the device space', child: toggle);
   }
 
   Future<void> _toggle(BuildContext context, bool value) async {
@@ -423,7 +423,7 @@ class ExtensionCard extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.only(right: 6),
                 child: Text(
-                  description.isEmpty ? '没有简介' : description,
+                  description.isEmpty ? 'No description' : description,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -457,12 +457,12 @@ class _CapabilityTags extends StatelessWidget {
     final tags = <(IconData, String)>[
       if (entry.kind == 'toolpkg') ...<(IconData, String)>[
         if (entry.subpackageCount > 0)
-          (Icons.inventory_2_outlined, '子包 ${entry.subpackageCount}'),
-        if (entry.hasUi) (Icons.dashboard_customize_outlined, '界面'),
+          (Icons.inventory_2_outlined, 'Subpackages ${entry.subpackageCount}'),
+        if (entry.hasUi) (Icons.dashboard_customize_outlined, 'UI'),
         if (entry.chatSidebarEntryIds.isNotEmpty)
-          (Icons.view_sidebar_outlined, '侧边栏'),
+          (Icons.view_sidebar_outlined, 'Sidebar'),
       ] else if (entry.kind != 'skill' && entry.toolCount > 0)
-        (Icons.build_outlined, '工具 ${entry.toolCount}'),
+        (Icons.build_outlined, 'Tools ${entry.toolCount}'),
     ];
     if (tags.isEmpty) {
       return const SizedBox(height: 22);

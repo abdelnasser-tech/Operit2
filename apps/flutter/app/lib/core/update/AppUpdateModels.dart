@@ -158,5 +158,5 @@ class AppUpdateCancelled implements Exception {
 
 class AppUpdatePackageMissing implements Exception {
   @override
-  String toString() => '下载的安装包已被清理，请重新下载';
+  String toString() => 'The downloaded installer was cleaned up. Please download it again';
 }

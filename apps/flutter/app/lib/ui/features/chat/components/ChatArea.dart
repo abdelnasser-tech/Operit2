@@ -244,8 +244,8 @@ class _ChatAreaState extends State<ChatArea>
 
   /// Prepares nearby rows while keeping distant history unmounted.
   Widget _buildTranscript(BuildContext context) {
-    // 消息列表两侧留白来自主题设置（默认 16dp），两段 sliver 用同一个值，
-    // 保证向上滚动时左右边界不跳变。
+    // Side padding for the message list comes from the theme settings (default 16dp). Both slivers use the same value,
+    // so the left and right edges do not jump when scrolling up.
     final horizontalInset = OperitTheme.of(
       context,
     ).themePreferenceSnapshot.chatContentHorizontalPadding;

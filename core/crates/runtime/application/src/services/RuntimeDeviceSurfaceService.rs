@@ -532,7 +532,7 @@ impl RuntimeDeviceSurfaceService {
                     let mut result: Vec<_> = displays.into_iter().enumerate().map(|(index, display)| RuntimeDeviceSurface {
                         windowId: if display.is_primary { None } else { Some(format!("display:{}", display.display_id)) },
                         title: format!("{} · {} ({} × {})",
-                            if display.is_primary { "主屏幕".to_string() } else { format!("屏幕 {}", index + 1) },
+                            if display.is_primary { "Primary screen".to_string() } else { format!("Screen {}", index + 1) },
                             display.title, display.width, display.height),
                         packageName: String::new(),
                         active: false,

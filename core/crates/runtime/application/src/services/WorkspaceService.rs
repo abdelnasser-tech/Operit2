@@ -632,7 +632,7 @@ impl WorkspaceService {
     pub(crate) async fn workspaceMentionContent(&self, chatId: &str, relativePath: &str) -> Result<(String, String), String> {
         let path = self.filePathForChat(chatId, relativePath)?;
         let info = self.fileExists(&path).await?;
-        if !info.exists { return Err("工作区路径不存在".into()); }
+        if !info.exists { return Err("Workspace path does not exist".into()); }
         if info.isDirectory {
             let entries = self.listWorkspaceFiles(chatId.to_owned(), relativePath.to_owned()).await?;
             let text = if entries.is_empty() { "(empty)\n".to_owned() } else {

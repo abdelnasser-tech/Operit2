@@ -54,7 +54,7 @@ class CoreAppUpdateBackend extends AppUpdateBackend {
       'incremental' => AppUpdateMode.incremental,
       'needs_base' => AppUpdateMode.needsBase,
       'unavailable' => AppUpdateMode.unavailable,
-      _ => throw StateError('核心未返回可识别的更新方案'),
+      _ => throw StateError('Core did not return a recognizable update plan'),
     },
     fullAvailable: value.fullAvailable,
     incrementalAvailable: value.incrementalAvailable,
@@ -209,7 +209,7 @@ class CoreAppUpdateBackend extends AppUpdateBackend {
         'installer_opened' => AppUpdateInstallState.installerOpened,
         'restart_required' => AppUpdateInstallState.restartRequired,
         'completed' => AppUpdateInstallState.completed,
-        _ => throw StateError('核心未返回可识别的安装状态'),
+        _ => throw StateError('Core did not return a recognizable install state'),
       };
       return AppUpdateInstallResult(state, details: result.details);
     } catch (error) {

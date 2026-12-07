@@ -50,7 +50,7 @@ class _QuickPluginCreatorDialogState extends State<QuickPluginCreatorDialog> {
     final requirement = _requirementController.text.trim();
     if (requirement.isEmpty) {
       setState(() {
-        _requirementError = '请先输入插件需求';
+        _requirementError = 'Enter your plugin requirements first';
       });
       return;
     }
@@ -78,7 +78,7 @@ class _QuickPluginCreatorDialogState extends State<QuickPluginCreatorDialog> {
     final colorScheme = Theme.of(context).colorScheme;
     final setupResult = _setupResult;
     return AlertDialog(
-      title: const Text('快速创作你的插件'),
+      title: const Text('Create your plugin quickly'),
       content: SizedBox(
         width: 520,
         child: SingleChildScrollView(
@@ -86,10 +86,10 @@ class _QuickPluginCreatorDialogState extends State<QuickPluginCreatorDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              const _DialogSectionTitle('插件需求'),
+              const _DialogSectionTitle('Plugin requirements'),
               const SizedBox(height: 8),
               Text(
-                '确认后会准备并开放 Operit 插件开发套件 Skill、启用 operit_editor 平台编辑工具包，然后跳转聊天并填入需求草稿。发送草稿后才开始开发；本操作不会自动生成、安装或发布插件。',
+                'After confirming, this will prepare and enable the Operit Plugin Development Kit Skill and the operit_editor platform editing toolkit, then jump to chat with a prefilled requirements draft. Development only starts after you send the draft; this action will not automatically generate, install, or publish a plugin.',
                 style: TextStyle(color: colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 10),
@@ -99,7 +99,7 @@ class _QuickPluginCreatorDialogState extends State<QuickPluginCreatorDialog> {
                 maxLines: 8,
                 decoration: InputDecoration(
                   border: const OutlineInputBorder(),
-                  hintText: '例如：做一个可以批量整理下载目录图片并生成索引的工具',
+                  hintText: 'For example: build a tool that batch-organizes images in the Downloads folder and generates an index',
                   errorText: _requirementError,
                 ),
                 onChanged: (_) {
@@ -124,13 +124,13 @@ class _QuickPluginCreatorDialogState extends State<QuickPluginCreatorDialog> {
       actions: <Widget>[
         TextButton(
           onPressed: _confirmRunning ? null : () => Navigator.of(context).pop(),
-          child: const Text('取消'),
+          child: const Text('Cancel'),
         ),
         FilledButton(
           onPressed: _confirmRunning ? null : _confirm,
           child: _confirmRunning
               ? const M3LoadingIndicator(size: 16)
-              : const Text('准备并前往聊天'),
+              : const Text('Prepare and go to chat'),
         ),
       ],
     );

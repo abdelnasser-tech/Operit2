@@ -87,8 +87,8 @@ class _DeviceSessionPickerState extends State<_DeviceSessionPicker> {
   /// Presents one device group with its own progress and route errors.
   @override
   Widget build(BuildContext context) => WorkspaceArtifactPicker(
-    title: widget.terminal ? '添加终端' : '添加浏览器页面',
-    closeLabel: '关闭',
+    title: widget.terminal ? 'Add terminal' : 'Add browser page',
+    closeLabel: 'Close',
     onRefresh: () => setState(_reload),
     child: FutureBuilder<RuntimeDeviceSpaceTopology>(
       key: ObjectKey(_topology),
@@ -96,13 +96,13 @@ class _DeviceSessionPickerState extends State<_DeviceSessionPicker> {
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return WorkspaceArtifactPickerStatus(
-            '无法读取设备列表',
+            'Unable to read the device list',
             error: snapshot.error,
           );
         }
         final topology = snapshot.data;
         if (topology == null) {
-          return const WorkspaceArtifactPickerStatus('正在查找在线设备…');
+          return const WorkspaceArtifactPickerStatus('Looking for online devices…');
         }
         final devices = topology.devices
             .where(
@@ -120,7 +120,7 @@ class _DeviceSessionPickerState extends State<_DeviceSessionPicker> {
               : localOrder;
         });
         if (devices.isEmpty) {
-          return const WorkspaceArtifactPickerStatus('设备空间暂无在线设备');
+          return const WorkspaceArtifactPickerStatus('No online devices in the device space');
         }
         final owners = devices.map(
           (device) => WorkspaceArtifactOwner.fromDevice(
@@ -177,7 +177,7 @@ class _DeviceSessions extends StatelessWidget {
     children: [
       WorkspaceArtifactPrimaryAction(
         icon: Icons.add,
-        label: terminal ? '新建终端' : '新建页面',
+        label: terminal ? 'New terminal' : 'New page',
         onTap: () => _select(context),
       ),
       FutureBuilder<List<Object>>(
@@ -185,13 +185,13 @@ class _DeviceSessions extends StatelessWidget {
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return WorkspaceArtifactPickerStatus(
-              '无法读取已有会话',
+              'Unable to read existing sessions',
               error: snapshot.error,
             );
           }
           final available = snapshot.data;
           if (available == null) {
-            return const WorkspaceArtifactPickerStatus('正在读取已有会话…');
+            return const WorkspaceArtifactPickerStatus('Reading existing sessions…');
           }
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -223,7 +223,7 @@ class _DeviceSessions extends StatelessWidget {
                   ),
                   onTap: () => _select(context, session: session),
                   trailing: PopupMenuButton<bool>(
-                    tooltip: '会话操作',
+                    tooltip: 'Session actions',
                     child: const SizedBox.square(
                       dimension: kMinInteractiveDimension,
                       child: Align(
@@ -236,7 +236,7 @@ class _DeviceSessions extends StatelessWidget {
                     itemBuilder: (context) => [
                       PopupMenuItem(
                         value: true,
-                        child: Text(terminal ? '结束进程' : '关闭页面'),
+                        child: Text(terminal ? 'End process' : 'Close page'),
                       ),
                     ],
                   ),

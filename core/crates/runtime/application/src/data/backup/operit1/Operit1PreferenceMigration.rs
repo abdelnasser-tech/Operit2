@@ -72,9 +72,9 @@ impl SnapshotFileImportPlan {
             return Ok(value.to_string());
         }
         let mut json: Value = serde_json::from_str(value)
-            .map_err(|error| format!("Operit1 工作区状态不是合法 JSON：{error}"))?;
+            .map_err(|error| format!("Operit1 workspace state is not valid JSON: {error}"))?;
         let Some(items) = json.as_array_mut() else {
-            return Err("Operit1 工作区状态不是数组".to_string());
+            return Err("Operit1 workspace state is not an array".to_string());
         };
         for item in items {
             let Some(path) = item
@@ -161,7 +161,7 @@ impl SnapshotFileImportPlan {
         validateRelativePath(relative)?;
         let workspaceRelative = relative
             .strip_prefix("workspace/")
-            .ok_or_else(|| format!("Operit1 工作区路径不是 workspace 子目录：{relative}"))?;
+            .ok_or_else(|| format!("Operit1 workspace path is not a workspace subdirectory: {relative}"))?;
         let (workspaceId, rest) = splitWorkspaceRelativePath(workspaceRelative)?;
         Ok(workspaceVfsPath(workspaceId, rest))
     }
@@ -275,12 +275,12 @@ fn migrateOperit1GitHubUserInfo(
     let key = stringPreferencesKey("user_info");
     let Some(encoded) = preferences
         .getTyped::<String>(&key)
-        .map_err(|error| format!("Operit1 GitHub user_info 读取失败：{error}"))?
+        .map_err(|error| format!("Failed to read Operit1 GitHub user_info: {error}"))?
     else {
         return Ok(());
     };
     let source: Operit1GitHubUser = serde_json::from_str(&encoded)
-        .map_err(|error| format!("Operit1 GitHub user_info 格式不正确：{error}"))?;
+        .map_err(|error| format!("Operit1 GitHub user_info format is invalid: {error}"))?;
     let target = GitHubUser {
         id: source.id.to_string(),
         login: source.login,
@@ -293,7 +293,7 @@ fn migrateOperit1GitHubUserInfo(
         following: source.following,
     };
     let encoded = serde_json::to_string(&target)
-        .map_err(|error| format!("Operit1 GitHub user_info 转换失败：{error}"))?;
+        .map_err(|error| format!("Failed to convert Operit1 GitHub user_info: {error}"))?;
     preferences.set(&key, encoded);
     Ok(())
 }

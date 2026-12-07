@@ -18,8 +18,8 @@ class CursorMessageLayout extends StatelessWidget {
   /// Applies the configured transcript inset to user and assistant messages.
   @override
   Widget build(BuildContext context) {
-    // 两侧留白来自主题设置（默认 16dp）。调到 0 即正文贴边显示，
-    // 气泡与输入框自身的内留白不受影响。
+    // Side padding comes from the theme settings (default 16dp). Setting it to 0 makes the body text flush with the edge;
+    // the inner padding of bubbles and the input box is unaffected.
     final horizontalPadding = OperitTheme.of(
       context,
     ).themePreferenceSnapshot.chatContentHorizontalPadding;

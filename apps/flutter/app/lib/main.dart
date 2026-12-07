@@ -156,9 +156,9 @@ void main(List<String> arguments) async {
                       const KeepAliveOptions(
                         applicationName: operitAppDisplayName,
                         androidServiceClassName: 'app.operit.OperitCoreService',
-                        openLabel: '打开 $operitAppDisplayName',
-                        exitKeepCoreLabel: '仅保留内核退出',
-                        exitLabel: '退出 $operitAppDisplayName',
+                        openLabel: 'Open $operitAppDisplayName',
+                        exitKeepCoreLabel: 'Exit keeping only the core running',
+                        exitLabel: 'Exit $operitAppDisplayName',
                       ),
                     );
                   }

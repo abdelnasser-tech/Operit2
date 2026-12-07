@@ -290,7 +290,7 @@ impl HostEnvironmentDescriptor {
                 "Use absolute Windows paths such as C:/Users/Name/Documents or D:/Code/project."
                     .to_string(),
             pathStyleDescriptionCn:
-                "使用 Windows 绝对路径，例如 C:/Users/Name/Documents 或 D:/Code/project。"
+                "Use Windows absolute paths such as C:/Users/Name/Documents or D:/Code/project."
                     .to_string(),
             examplePaths: vec![
                 "C:/Users/Name/Documents".to_string(),
@@ -372,7 +372,7 @@ impl HostEnvironmentDescriptor {
             onboardingRequirements: vec![HostOnboardingRequirement {
                 id: "linux.root".to_string(),
                 title: "root / service account".to_string(),
-                description: "显示当前 Host 的系统账号权限；提权必须由系统或部署器完成。"
+                description: "Shows the current host system account permissions. Elevation must be done by the system or the deployer."
                     .to_string(),
                 capabilityIds: vec!["host.privilege".to_string()],
                 isRequired: true,
@@ -581,31 +581,31 @@ fn defaultHostCapabilities() -> Vec<HostCapability> {
     vec![
         HostCapability {
             id: "fs.read".to_string(),
-            displayName: "文件读取".to_string(),
+            displayName: "Read files".to_string(),
             scope: CapabilityScope::FileSystem,
             operations: vec![CapabilityOperation::Read],
         },
         HostCapability {
             id: "fs.write".to_string(),
-            displayName: "文件写入".to_string(),
+            displayName: "Write files".to_string(),
             scope: CapabilityScope::FileSystem,
             operations: vec![CapabilityOperation::Write],
         },
         HostCapability {
             id: "fs.search".to_string(),
-            displayName: "文件搜索".to_string(),
+            displayName: "Search files".to_string(),
             scope: CapabilityScope::FileSystem,
             operations: vec![CapabilityOperation::Read],
         },
         HostCapability {
             id: "fs.archive".to_string(),
-            displayName: "归档文件处理".to_string(),
+            displayName: "Archive file handling".to_string(),
             scope: CapabilityScope::FileSystem,
             operations: vec![CapabilityOperation::Read, CapabilityOperation::Write],
         },
         HostCapability {
             id: "http.request".to_string(),
-            displayName: "HTTP 请求".to_string(),
+            displayName: "HTTP request".to_string(),
             scope: CapabilityScope::Network,
             operations: vec![
                 CapabilityOperation::Read,
@@ -615,139 +615,139 @@ fn defaultHostCapabilities() -> Vec<HostCapability> {
         },
         HostCapability {
             id: "web.visit".to_string(),
-            displayName: "网页访问".to_string(),
+            displayName: "Web access".to_string(),
             scope: CapabilityScope::Network,
             operations: vec![CapabilityOperation::Read, CapabilityOperation::Connect],
         },
         HostCapability {
             id: "os.open".to_string(),
-            displayName: "打开文件".to_string(),
+            displayName: "Open file".to_string(),
             scope: CapabilityScope::System,
             operations: vec![CapabilityOperation::Execute],
         },
         HostCapability {
             id: "os.share".to_string(),
-            displayName: "系统分享".to_string(),
+            displayName: "System share".to_string(),
             scope: CapabilityScope::System,
             operations: vec![CapabilityOperation::Execute],
         },
         HostCapability {
             id: "terminal.pty".to_string(),
-            displayName: "交互终端".to_string(),
+            displayName: "Interactive terminal".to_string(),
             scope: CapabilityScope::Runtime,
             operations: vec![CapabilityOperation::Read, CapabilityOperation::Write],
         },
         HostCapability {
             id: "runtime.process".to_string(),
-            displayName: "进程执行".to_string(),
+            displayName: "Process execution".to_string(),
             scope: CapabilityScope::Runtime,
             operations: vec![CapabilityOperation::Execute],
         },
         HostCapability {
             id: "runtime.storage".to_string(),
-            displayName: "运行时存储".to_string(),
+            displayName: "Runtime storage".to_string(),
             scope: CapabilityScope::Runtime,
             operations: vec![CapabilityOperation::Read, CapabilityOperation::Write],
         },
         HostCapability {
             id: "runtime.sqlite".to_string(),
-            displayName: "SQLite 存储".to_string(),
+            displayName: "SQLite storage".to_string(),
             scope: CapabilityScope::Runtime,
             operations: vec![CapabilityOperation::Read, CapabilityOperation::Write],
         },
         HostCapability {
             id: "audio.playback".to_string(),
-            displayName: "音频播放".to_string(),
+            displayName: "Audio playback".to_string(),
             scope: CapabilityScope::Media,
             operations: vec![CapabilityOperation::Execute],
         },
         HostCapability {
             id: "music.playback".to_string(),
-            displayName: "音乐播放控制".to_string(),
+            displayName: "Music playback control".to_string(),
             scope: CapabilityScope::Media,
             operations: vec![CapabilityOperation::Read, CapabilityOperation::Execute],
         },
         HostCapability {
             id: "tts.synthesis".to_string(),
-            displayName: "语音合成".to_string(),
+            displayName: "Speech synthesis".to_string(),
             scope: CapabilityScope::Media,
             operations: vec![CapabilityOperation::Execute],
         },
         HostCapability {
             id: "tts.playback".to_string(),
-            displayName: "语音播放".to_string(),
+            displayName: "Speech playback".to_string(),
             scope: CapabilityScope::Media,
             operations: vec![CapabilityOperation::Read, CapabilityOperation::Execute],
         },
         HostCapability {
             id: "screen.capture".to_string(),
-            displayName: "屏幕采集".to_string(),
+            displayName: "Screen capture".to_string(),
             scope: CapabilityScope::System,
             operations: vec![CapabilityOperation::Read],
         },
         HostCapability {
             id: "ocr.recognition".to_string(),
-            displayName: "图片文字识别".to_string(),
+            displayName: "Image text recognition".to_string(),
             scope: CapabilityScope::Media,
             operations: vec![CapabilityOperation::Read],
         },
         HostCapability {
             id: "system.location".to_string(),
-            displayName: "定位".to_string(),
+            displayName: "Location".to_string(),
             scope: CapabilityScope::System,
             operations: vec![CapabilityOperation::Read],
         },
         HostCapability {
             id: "system.notifications.read".to_string(),
-            displayName: "通知读取".to_string(),
+            displayName: "Read notifications".to_string(),
             scope: CapabilityScope::System,
             operations: vec![CapabilityOperation::Read],
         },
         HostCapability {
             id: "system.notifications.send".to_string(),
-            displayName: "发送系统通知".to_string(),
+            displayName: "Send system notifications".to_string(),
             scope: CapabilityScope::System,
             operations: vec![CapabilityOperation::Execute],
         },
         HostCapability {
             id: "system.app_usage".to_string(),
-            displayName: "应用使用统计".to_string(),
+            displayName: "App usage statistics".to_string(),
             scope: CapabilityScope::System,
             operations: vec![CapabilityOperation::Read],
         },
         HostCapability {
             id: "system.app.install".to_string(),
-            displayName: "应用安装".to_string(),
+            displayName: "Install apps".to_string(),
             scope: CapabilityScope::System,
             operations: vec![CapabilityOperation::Execute],
         },
         HostCapability {
             id: "system.app.uninstall".to_string(),
-            displayName: "应用卸载".to_string(),
+            displayName: "Uninstall apps".to_string(),
             scope: CapabilityScope::System,
             operations: vec![CapabilityOperation::Execute],
         },
         HostCapability {
             id: "system.settings".to_string(),
-            displayName: "系统设置".to_string(),
+            displayName: "System settings".to_string(),
             scope: CapabilityScope::System,
             operations: vec![CapabilityOperation::Read, CapabilityOperation::Write],
         },
         HostCapability {
             id: "bluetooth.classic".to_string(),
-            displayName: "经典蓝牙".to_string(),
+            displayName: "Classic Bluetooth".to_string(),
             scope: CapabilityScope::Device,
             operations: vec![CapabilityOperation::Read, CapabilityOperation::Connect],
         },
         HostCapability {
             id: "bluetooth.ble".to_string(),
-            displayName: "低功耗蓝牙".to_string(),
+            displayName: "Low energy Bluetooth".to_string(),
             scope: CapabilityScope::Device,
             operations: vec![CapabilityOperation::Read, CapabilityOperation::Connect],
         },
         HostCapability {
             id: "device.gpio".to_string(),
-            displayName: "GPIO 控制".to_string(),
+            displayName: "GPIO control".to_string(),
             scope: CapabilityScope::Device,
             operations: vec![CapabilityOperation::Read, CapabilityOperation::Write],
         },
@@ -807,8 +807,8 @@ fn hostCapabilities(ids: &[&str]) -> Vec<HostCapability> {
 fn windowsOnboardingRequirements() -> Vec<HostOnboardingRequirement> {
     vec![HostOnboardingRequirement {
         id: "windows.admin".to_string(),
-        title: "管理员权限".to_string(),
-        description: "授予后将关闭当前应用，并以管理员身份重新启动；取消授权会保留当前应用。"
+        title: "Administrator permission".to_string(),
+        description: "Granting this closes the current app and restarts it as administrator. Declining keeps the current app."
             .to_string(),
         capabilityIds: vec!["host.privilege".to_string()],
         isRequired: true,
@@ -822,8 +822,8 @@ fn androidOnboardingRequirements() -> Vec<HostOnboardingRequirement> {
     vec![
         HostOnboardingRequirement {
             id: "android.fileManagement".to_string(),
-            title: "文件管理".to_string(),
-            description: "Host 需要文件管理授权来读取和写入用户选择的 Android 共享存储目录。"
+            title: "File management".to_string(),
+            description: "The host needs file management permission to read and write the Android shared storage directories the user selected."
                 .to_string(),
             capabilityIds: vec![
                 "fs.read".to_string(),
@@ -837,8 +837,8 @@ fn androidOnboardingRequirements() -> Vec<HostOnboardingRequirement> {
         },
         HostOnboardingRequirement {
             id: "android.notifications".to_string(),
-            title: "通知".to_string(),
-            description: "Host 需要通知授权来显示前台服务、任务进度和工具执行结果。".to_string(),
+            title: "Notifications".to_string(),
+            description: "The host needs notification permission to show the foreground service, task progress, and tool results.".to_string(),
             capabilityIds: vec!["system.notifications.send".to_string()],
             isRequired: true,
             status: HostRequirementStatus::Missing,
@@ -846,8 +846,8 @@ fn androidOnboardingRequirements() -> Vec<HostOnboardingRequirement> {
         },
         HostOnboardingRequirement {
             id: "android.appList".to_string(),
-            title: "应用列表".to_string(),
-            description: "Host 需要包可见性声明来列出、启动和停止 Android 应用。".to_string(),
+            title: "App list".to_string(),
+            description: "The host needs package visibility to list, launch, and stop Android apps.".to_string(),
             capabilityIds: vec!["system.app.list".to_string()],
             isRequired: true,
             status: HostRequirementStatus::Missing,
@@ -855,8 +855,8 @@ fn androidOnboardingRequirements() -> Vec<HostOnboardingRequirement> {
         },
         HostOnboardingRequirement {
             id: "android.usageStats".to_string(),
-            title: "应用使用统计".to_string(),
-            description: "Host 需要使用情况访问权限来读取应用前台使用时长。".to_string(),
+            title: "App usage statistics".to_string(),
+            description: "The host needs usage access permission to read how long apps were in the foreground.".to_string(),
             capabilityIds: vec!["system.app_usage".to_string()],
             isRequired: true,
             status: HostRequirementStatus::Missing,
@@ -864,8 +864,8 @@ fn androidOnboardingRequirements() -> Vec<HostOnboardingRequirement> {
         },
         HostOnboardingRequirement {
             id: "android.writeSettings".to_string(),
-            title: "系统设置修改".to_string(),
-            description: "Host 需要修改系统设置权限来写入允许的 Android 系统设置项。".to_string(),
+            title: "Modify system settings".to_string(),
+            description: "The host needs modify system settings permission to write the allowed Android system settings.".to_string(),
             capabilityIds: vec!["system.settings".to_string()],
             isRequired: true,
             status: HostRequirementStatus::Missing,
@@ -873,8 +873,8 @@ fn androidOnboardingRequirements() -> Vec<HostOnboardingRequirement> {
         },
         HostOnboardingRequirement {
             id: "android.location".to_string(),
-            title: "附近设备定位".to_string(),
-            description: "Host 需要系统定位授权来完成部分附近设备发现能力。".to_string(),
+            title: "Nearby device location".to_string(),
+            description: "The host needs system location permission for some nearby device discovery features.".to_string(),
             capabilityIds: vec!["system.location".to_string()],
             isRequired: true,
             status: HostRequirementStatus::Missing,
@@ -882,8 +882,8 @@ fn androidOnboardingRequirements() -> Vec<HostOnboardingRequirement> {
         },
         HostOnboardingRequirement {
             id: "android.bluetooth".to_string(),
-            title: "蓝牙连接".to_string(),
-            description: "Host 需要蓝牙扫描与连接授权来发现和连接设备。".to_string(),
+            title: "Bluetooth connection".to_string(),
+            description: "The host needs Bluetooth scan and connect permission to discover and connect to devices.".to_string(),
             capabilityIds: vec!["bluetooth.classic".to_string(), "bluetooth.ble".to_string()],
             isRequired: true,
             status: HostRequirementStatus::Missing,
@@ -891,8 +891,8 @@ fn androidOnboardingRequirements() -> Vec<HostOnboardingRequirement> {
         },
         HostOnboardingRequirement {
             id: "android.overlay".to_string(),
-            title: "悬浮入口".to_string(),
-            description: "Host 需要系统悬浮窗授权来在其他应用中显示入口。".to_string(),
+            title: "Floating entry".to_string(),
+            description: "The host needs system overlay permission to show the entry over other apps.".to_string(),
             capabilityIds: vec!["android.overlay".to_string()],
             isRequired: true,
             status: HostRequirementStatus::Missing,
@@ -900,8 +900,8 @@ fn androidOnboardingRequirements() -> Vec<HostOnboardingRequirement> {
         },
         HostOnboardingRequirement {
             id: "android.batteryOptimization".to_string(),
-            title: "持续任务".to_string(),
-            description: "用于后台同步、协作和长任务。「已授权」表示已忽略 Android 电池优化。若后台仍被系统冻结，可打开设置，将应用电池用量设为「无限制」。".to_string(),
+            title: "Ongoing tasks".to_string(),
+            description: "Used for background sync, collaboration, and long tasks. Authorized means Android battery optimization is ignored. If the background is still frozen by the system, open Settings and set the app battery usage to Unrestricted.".to_string(),
             capabilityIds: vec!["runtime.background".to_string()],
             isRequired: true,
             status: HostRequirementStatus::Missing,
@@ -909,8 +909,8 @@ fn androidOnboardingRequirements() -> Vec<HostOnboardingRequirement> {
         },
         HostOnboardingRequirement {
             id: "android.accessibility".to_string(),
-            title: "UI 自动化".to_string(),
-            description: "可选。Android 11 及以上可使用已授权的 Shizuku 或 Root UI server，无需启用无障碍服务。使用无障碍方式时，点击授予安装配套包并在系统设置中启用。"
+            title: "UI automation".to_string(),
+            description: "Optional. On Android 11 and above, an authorized Shizuku or Root UI server can be used without enabling the accessibility service. When using accessibility, tap Grant to install the companion package and enable it in system settings."
                 .to_string(),
             capabilityIds: vec![],
             isRequired: false,
@@ -920,7 +920,7 @@ fn androidOnboardingRequirements() -> Vec<HostOnboardingRequirement> {
         HostOnboardingRequirement {
             id: "android.shizuku".to_string(),
             title: "Shizuku".to_string(),
-            description: "可选。管理内置系统服务，可通过 Root 或无线调试激活；也可选择外部 Shizuku 或 Sui。"
+            description: "Optional. Manages the built-in system service, which can be activated with Root or wireless debugging. An external Shizuku or Sui can also be selected."
                 .to_string(),
             capabilityIds: vec!["host.privilege".to_string()],
             isRequired: false,
@@ -930,7 +930,7 @@ fn androidOnboardingRequirements() -> Vec<HostOnboardingRequirement> {
         HostOnboardingRequirement {
             id: "android.root".to_string(),
             title: "Root".to_string(),
-            description: "可选。支持自定义 su 可执行文件路径，授权后 Operit 可以使用需要 Root 的 Android 系统能力。".to_string(),
+            description: "Optional. Supports a custom su executable path. After authorization, Operit can use Android system features that need Root.".to_string(),
             capabilityIds: vec!["host.privilege".to_string()],
             isRequired: false,
             status: HostRequirementStatus::Missing,
@@ -945,8 +945,8 @@ fn ohosOnboardingRequirements() -> Vec<HostOnboardingRequirement> {
     vec![
         HostOnboardingRequirement {
             id: "ohos.location".to_string(),
-            title: "定位授权".to_string(),
-            description: "Host 需要系统定位授权来读取设备位置，并支持依赖位置权限的附近设备发现。"
+            title: "Location permission".to_string(),
+            description: "The host needs system location permission to read the device location and to support nearby device discovery that depends on location permission."
                 .to_string(),
             capabilityIds: vec!["system.location".to_string()],
             isRequired: true,
@@ -955,8 +955,8 @@ fn ohosOnboardingRequirements() -> Vec<HostOnboardingRequirement> {
         },
         HostOnboardingRequirement {
             id: "ohos.bluetooth".to_string(),
-            title: "蓝牙授权".to_string(),
-            description: "Host 需要蓝牙使用与发现授权来扫描、连接和读写经典蓝牙或 BLE 设备。"
+            title: "Bluetooth permission".to_string(),
+            description: "The host needs Bluetooth use and discovery permission to scan, connect to, and read from and write to classic Bluetooth or BLE devices."
                 .to_string(),
             capabilityIds: vec!["bluetooth.classic".to_string(), "bluetooth.ble".to_string()],
             isRequired: true,

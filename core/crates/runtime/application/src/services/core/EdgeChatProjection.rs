@@ -149,7 +149,7 @@ fn visitVisibleText(source: &str, mut emit: impl FnMut(&str)) {
         emit(&source[start..open]);
         let tag = &source[open..end];
         if attr_value(tag, "type").as_deref() == Some("image") {
-            emit("[图片：请在 Core 端查看]");
+            emit("[Image: view in Core]");
         } else {
             emit(tag);
         }
@@ -655,6 +655,6 @@ mod display_contract_tests {
             "前<link id='image-id' type='image'>PRIVATE-IMAGE</link>后",
             |s| text.push_str(s),
         );
-        assert_eq!(text, "前[图片：请在 Core 端查看]后");
+        assert_eq!(text, "前[Image: view in Core]后");
     }
 }

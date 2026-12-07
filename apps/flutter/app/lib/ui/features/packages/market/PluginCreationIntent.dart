@@ -18,8 +18,8 @@ class FreshPluginCreationIntent extends PluginCreationIntent {
   @override
   String toPrompt() {
     return _buildCreationPrompt(
-      taskLine: '请你使用 Operit 插件开发套件（PackageBuilder）Skill 和 operit_editor 包，开发新的沙盒包。',
-      packageRuleLine: '先确定新的沙盒包 id，后续不要改名。',
+      taskLine: 'Please use the Operit Plugin Development Kit (PackageBuilder) Skill and the operit_editor package to develop a new sandbox package.',
+      packageRuleLine: 'Decide the new sandbox package id first, and do not rename it later.',
       requirement: requirement,
     );
   }
@@ -39,9 +39,9 @@ class ContinuePluginCreationIntent extends PluginCreationIntent {
   String toPrompt() {
     return _buildCreationPrompt(
       taskLine:
-          '请你使用 Operit 插件开发套件（PackageBuilder）Skill 和 operit_editor 包，查找沙盒包 $runtimePackageId 的原始项目并核验源码与构建配置，在此版本基础上继续开发并测试。缺失源码时明确说明。',
+          'Please use the Operit Plugin Development Kit (PackageBuilder) Skill and the operit_editor package to find the original project for sandbox package $runtimePackageId, verify its source code and build configuration, and continue developing and testing on this version. If the source code is missing, say so clearly.',
       packageRuleLine:
-          '当前沙盒包 id 是 $runtimePackageId。包 id 和插件名字都必须沿用，不要改名，也不要新起包。',
+          'The current sandbox package id is $runtimePackageId. Keep using the package id and the plugin name; do not rename them, and do not start a new package.',
       requirement: requirement,
     );
   }
@@ -61,9 +61,9 @@ class MergePluginCreationIntent extends PluginCreationIntent {
   String toPrompt() {
     return _buildCreationPrompt(
       taskLine:
-          '请你使用 Operit 插件开发套件（PackageBuilder）Skill 和 operit_editor 包，查找沙盒包 $runtimePackageId 的原始项目并核验源码与构建配置，在此版本基础上做合并开发并测试。缺失源码时明确说明。',
+          'Please use the Operit Plugin Development Kit (PackageBuilder) Skill and the operit_editor package to find the original project for sandbox package $runtimePackageId, verify its source code and build configuration, and continue with merge development and testing on this version. If the source code is missing, say so clearly.',
       packageRuleLine:
-          '当前沙盒包 id 是 $runtimePackageId。包 id 和插件名字都必须沿用，不要改名，也不要新起包。',
+          'The current sandbox package id is $runtimePackageId. Keep using the package id and the plugin name; do not rename them, and do not start a new package.',
       requirement: requirement,
     );
   }
@@ -77,19 +77,19 @@ String _buildCreationPrompt({
 }) {
   return <String>[
     taskLine,
-    '先阅读 PackageBuilder/references/PLUGIN_CREATION_WORKFLOW.md，使用随 Skill 携带的当前版本类型；按需通过 VFS 自行查阅当前已安装插件。',
-    '需要操作包、Skill、MCP、日志或模型时，调用 operit_editor 包的 operit_editor 工具，传入 args 字符串数组实际执行命令；args: [] 获取命令帮助，不使用自然语言 query。',
-    '通过 ["skill", "show", "PackageBuilder"] 读取真实 Skill 目录，通过终端 host 信息和实际文件访问确定用户同意使用的开发根目录，不写死平台路径。',
-    '参考插件时，自行列举 VFS 路径 /operitapp/data/extensions/device/packages/ 和 /operitapp/data/extensions/space/packages/，按需查看 /operitapp/data/cache/toolpkg/ 已有缓存；缓存须与安装版本核验，不批量解压 toolpkg。',
+    'First read PackageBuilder/references/PLUGIN_CREATION_WORKFLOW.md and use the current version types shipped with the Skill; use VFS as needed to look up currently installed plugins yourself.',
+    'When you need to work with packages, Skills, MCP, logs, or models, call the operit_editor tool in the operit_editor package, passing an args string array to actually run the command; args: [] shows command help. Do not use a natural language query.',
+    'Read the real Skill directory via ["skill", "show", "PackageBuilder"], and determine the development root directory the user agreed to use from the terminal host information and actual file access. Do not hardcode platform paths.',
+    'When referencing plugins, list the VFS paths /operitapp/data/extensions/device/packages/ and /operitapp/data/extensions/space/packages/ yourself, and check the existing cache at /operitapp/data/cache/toolpkg/ as needed; verify the cache against the installed version, and do not batch-extract toolpkg files.',
     packageRuleLine,
-    'Operit2 新建 ToolPkg 显式声明 api_version 为 2.0.1；其对 1.0.0 和 1.0.1 的加载支持并不完整。Operit1 完整支持 1.0.0 和 1.0.1，这两个版本主要面向 Android，是旧版 API 形式。',
-    '2.0.0 作者须注重跨平台兼容性。基本所有公共接口都兼容多平台，常规功能使用统一接口即可；遇到平台特异接口时，明确适用范围，并考虑、验证其他平台的安装、界面和核心功能。',
-    '在开发根目录下以包 id 建立源码目录，将 Skill 的 types 完整复制到同级 types；包项目通过 ../types 引用。核对 VFS、终端与导入使用的实际路径。',
-    '按实际可用终端和编译器开发 TypeScript 并输出 CommonJS JavaScript；确认构建结果，使用统一 host API，不写平台分支。',
-    '保留并打包 TypeScript 源码、tsconfig 和最终 JavaScript。成品放在源码目录之外，ToolPkg 的 manifest 位于归档根目录。',
-    '安装测试使用 package import/enable/list/show/exec 和 log package，核验真实启用状态；同 ID 更新按流程取得删除授权后重新导入。operit_editor 返回实际命令结果与错误，不把命令已调用当作操作成功。',
-    '出现错误停止并定位。交付源码路径、成品路径、安装状态与已验证结果；未测试或未发布的部分明确说明。',
-    '需求:',
+    'New ToolPkgs in Operit2 explicitly declare api_version as 2.0.1; its loading support for 1.0.0 and 1.0.1 is incomplete. Operit1 fully supports 1.0.0 and 1.0.1; those two versions mainly target Android and are the older API form.',
+    'Authors targeting 2.0.0 must pay attention to cross-platform compatibility. Almost all public APIs are compatible across platforms, so use the unified APIs for regular features; when you encounter a platform-specific API, state its scope clearly, and consider and verify installation, UI, and core features on other platforms.',
+    'Under the development root, create a source directory named after the package id, and copy the Skill types in full to a sibling types directory; the package project references them via ../types. Check the actual paths used by VFS, the terminal, and imports.',
+    'Develop TypeScript with the actually available terminal and compiler, and output CommonJS JavaScript; confirm the build result, use the unified host API, and do not write platform branches.',
+    'Keep and package the TypeScript source, tsconfig, and final JavaScript. Put the finished product outside the source directory; the ToolPkg manifest is at the archive root.',
+    'For install testing, use package import/enable/list/show/exec and log package, and verify the real enabled state; for an update with the same ID, get delete authorization through the process, then re-import. operit_editor returns the actual command result and errors; do not treat a command having been called as success.',
+    'When an error occurs, stop and locate it. Deliver the source path, finished product path, install status, and verified results; clearly state any parts that were not tested or published.',
+    'Requirements:',
     requirement.trim(),
   ].join('\n');
 }

@@ -80,7 +80,7 @@ class AiChatScreenRoute extends OperitScreen {
 
 class PackageManagerScreenRoute extends OperitScreen {
   const PackageManagerScreenRoute({this.initialTab = PackageTab.extensions})
-    : super(routeTypeName: 'PackageManager', title: '包管理', keepAlive: true);
+    : super(routeTypeName: 'PackageManager', title: 'Package management', keepAlive: true);
 
   final PackageTab initialTab;
 
@@ -104,7 +104,7 @@ class PackageManagerScreenRoute extends OperitScreen {
 /// and shares that page with the package manager route.
 class MarketScreenRoute extends OperitScreen {
   const MarketScreenRoute()
-    : super(routeTypeName: 'Market', title: '市场', keepAlive: true);
+    : super(routeTypeName: 'Market', title: 'Market', keepAlive: true);
 
   @override
   String? stableScreenKey() {
@@ -121,7 +121,7 @@ class ExtensionDetailScreenRoute extends OperitScreen {
   const ExtensionDetailScreenRoute({required this.kind, required this.id})
     : super(
         routeTypeName: 'ExtensionDetail',
-        title: '扩展详情',
+        title: 'Extension details',
         retainInBackStack: true,
       );
 
@@ -146,7 +146,7 @@ class ExtensionDetailScreenRoute extends OperitScreen {
 
 class MarketEntryDetailScreenRoute extends OperitScreen {
   const MarketEntryDetailScreenRoute({required this.entryId})
-    : super(routeTypeName: 'MarketEntryDetail', title: '市场详情');
+    : super(routeTypeName: 'MarketEntryDetail', title: 'Market details');
 
   final String entryId;
 
@@ -173,7 +173,7 @@ class MarketBrowseScreenRoute extends OperitScreen {
     this.type,
     this.categoryId,
     this.sort = MarketSortOption.updated,
-  }) : super(routeTypeName: 'MarketBrowse', title: '市场', keepAlive: true);
+  }) : super(routeTypeName: 'MarketBrowse', title: 'Market', keepAlive: true);
 
   final String heading;
   final String? type;
@@ -212,7 +212,7 @@ class OfficialExtensionsScreenRoute extends OperitScreen {
   const OfficialExtensionsScreenRoute()
     : super(
         routeTypeName: 'OfficialExtensions',
-        title: '官方扩展',
+        title: 'Official extensions',
         retainInBackStack: true,
       );
 
@@ -225,7 +225,7 @@ class OfficialExtensionsScreenRoute extends OperitScreen {
 
 class MarketCreatorScreenRoute extends OperitScreen {
   const MarketCreatorScreenRoute()
-    : super(routeTypeName: 'MarketCreator', title: '创作者中心');
+    : super(routeTypeName: 'MarketCreator', title: 'Creator Center');
 
   @override
   String? stableScreenKey() {
@@ -240,7 +240,7 @@ class MarketCreatorScreenRoute extends OperitScreen {
 
 class SettingsScreenRoute extends OperitScreen {
   const SettingsScreenRoute({this.category})
-    : super(routeTypeName: 'Settings', title: '设置', keepAlive: true);
+    : super(routeTypeName: 'Settings', title: 'Settings', keepAlive: true);
 
   final SettingsCategory? category;
 

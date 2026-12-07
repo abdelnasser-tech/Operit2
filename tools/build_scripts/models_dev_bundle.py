@@ -27,8 +27,14 @@ def download_catalog(name: str) -> dict:
 
 def refresh_bundle(destination: Path = BUNDLE_PATH) -> None:
     """Publish both validated catalogs together, leaving the prior snapshot intact on failure."""
-    providers = download_catalog("api")
-    models = download_catalog("models")
+    try:
+        providers = download_catalog("api")
+        models = download_catalog("models")
+    except Exception as error:
+        if destination.is_file():
+            print(f"models.dev download failed ({error}); keeping existing catalog snapshot", flush=True)
+            return
+        raise
     if not any(isinstance(provider, dict) and isinstance(provider.get("models"), dict)
                and provider["models"]
                for provider in providers.values()):

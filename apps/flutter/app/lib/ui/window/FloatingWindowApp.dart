@@ -154,9 +154,9 @@ class _FloatingWindowAppState extends State<FloatingWindowApp>
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       color: Colors.transparent,
-      locale: language.locale,
+      locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+      supportedLocales: const <Locale>[Locale('en')],
       theme: transparentTheme(Brightness.light),
       darkTheme: transparentTheme(Brightness.dark),
       themeMode: appearance.themeMode,

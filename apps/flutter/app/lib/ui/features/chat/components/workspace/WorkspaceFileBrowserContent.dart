@@ -242,7 +242,7 @@ class _WorkspaceFileBrowserContentState
     final entries = Future<List<WorkspaceFileEntry>>.sync(() {
       if (!_directorySelectionEnabled &&
           !_isWorkspaceRelativePath(_currentPath)) {
-        throw StateError('工作区目录路径必须是相对路径');
+        throw StateError('The workspace directory path must be a relative path');
       }
       return widget.onListWorkspaceFiles(_currentPath);
     });
@@ -255,7 +255,7 @@ class _WorkspaceFileBrowserContentState
 
   Future<List<WorkspaceFileEntry>> _listTreeDirectory(String path) {
     if (!_isWorkspaceRelativePath(path)) {
-      return Future.error(StateError('工作区目录路径必须是相对路径'));
+      return Future.error(StateError('The workspace directory path must be a relative path'));
     }
     return widget.onListWorkspaceFiles(path);
   }
@@ -267,7 +267,7 @@ class _WorkspaceFileBrowserContentState
     }
     if (!_directorySelectionEnabled && !_isWorkspaceRelativePath(path)) {
       setState(() {
-        _pathError = '工作区目录路径必须是相对路径';
+        _pathError = 'The workspace directory path must be a relative path';
       });
       return;
     }
@@ -317,7 +317,7 @@ class _WorkspaceFileBrowserContentState
     if (normalizedPath == null) {
       setState(() {
         _editingPath = false;
-        _pathError = '路径必须位于当前工作区内';
+        _pathError = 'The path must be inside the current workspace';
       });
       return;
     }

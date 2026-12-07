@@ -158,7 +158,7 @@ class _EnabledMcpServersDialogState extends State<_EnabledMcpServersDialog> {
     final colorScheme = theme.colorScheme;
     return AlertDialog(
       title: Text(
-        chinese ? '已开启的 MCP 服务' : 'Enabled MCP Servers',
+        chinese ? 'Enabled MCP Servers' : 'Enabled MCP Servers',
         style: theme.textTheme.titleMedium,
       ),
       content: SizedBox(
@@ -184,7 +184,7 @@ class _EnabledMcpServersDialogState extends State<_EnabledMcpServersDialog> {
                 padding: const EdgeInsets.symmetric(vertical: 20),
                 child: Text(
                   chinese
-                      ? '当前没有已开启的 MCP 服务器，可在包管理中启用。'
+                      ? 'No MCP servers are currently enabled. You can enable them in Package Manager.'
                       : 'No MCP servers are currently enabled. Enable one in Package Manager.',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
@@ -220,10 +220,10 @@ class _EnabledMcpServersDialogState extends State<_EnabledMcpServersDialog> {
                         final statusLabel = item.errorMessage != null
                             ? item.errorMessage!
                             : !enabled
-                            ? (chinese ? '已停用' : 'Disabled')
+                            ? (chinese ? 'Disabled' : 'Disabled')
                             : item.running
-                            ? (chinese ? '运行中' : 'Running')
-                            : (chinese ? '已启用' : 'Enabled');
+                            ? (chinese ? 'Running' : 'Running')
+                            : (chinese ? 'Enabled' : 'Enabled');
                         final subtitleParts = <String>[
                           if (item.title != item.serverId) item.serverId,
                           statusLabel,
@@ -285,11 +285,11 @@ class _EnabledMcpServersDialogState extends State<_EnabledMcpServersDialog> {
       actions: <Widget>[
         TextButton(
           onPressed: _openPackageManager,
-          child: Text(chinese ? '打开包管理' : 'Package Manager'),
+          child: Text(chinese ? 'Package Manager' : 'Package Manager'),
         ),
         FilledButton.tonal(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(chinese ? '关闭' : 'Close'),
+          child: Text(chinese ? 'Close' : 'Close'),
         ),
       ],
     );

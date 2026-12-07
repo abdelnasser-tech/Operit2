@@ -631,11 +631,11 @@ class _AgentInputMenuPopupState extends State<AgentInputMenuPopup> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Text('菜单加载失败：${snapshot.error}'),
+                    Text('Menu failed to load: ${snapshot.error}'),
                     const SizedBox(height: 4),
                     TextButton(
                       onPressed: _reloadSettings,
-                      child: const Text('重试'),
+                      child: const Text('Retry'),
                     ),
                   ],
                 ),
@@ -976,14 +976,14 @@ class _SegmentedTabBar extends StatelessWidget {
         if (index == 0) {
           return _SegmentedTabLabel(
             svg: _kSvgSliders,
-            label: '控制',
+            label: 'Controls',
             color: color,
             textTheme: textTheme,
           );
         }
         return _SegmentedTabLabel(
           svg: _kSvgBlocks,
-          label: '插件',
+          label: 'Plugins',
           color: color,
           textTheme: textTheme,
           trailing: _pluginBadge(
@@ -1112,7 +1112,7 @@ class _ControlsTabPane extends StatelessWidget {
                   ),
                   const SizedBox(width: 5),
                   Text(
-                    '工具',
+                    'Tools',
                     style: textTheme.labelSmall?.copyWith(
                       fontSize: 11,
                       color: colorScheme.onSurfaceVariant,
@@ -1169,7 +1169,7 @@ class _ControlsTabPane extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(10, 6, 10, 1),
           child: Text(
-            '行为',
+            'Behavior',
             style: textTheme.labelSmall?.copyWith(
               fontSize: 11,
               color: colorScheme.onSurfaceVariant,
@@ -1222,7 +1222,7 @@ class _ControlsTabPane extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
                           Text(
-                            '流式输出',
+                            'Streaming output',
                             style: textTheme.bodySmall?.copyWith(
                               fontSize: 11.5,
                               color: colorScheme.onSurface,
@@ -1236,7 +1236,7 @@ class _ControlsTabPane extends StatelessWidget {
                               key: ValueKey<bool>(isStreaming),
                               alignment: Alignment.centerLeft,
                               child: Text(
-                                isStreaming ? '逐字实时输出响应' : '生成完成后整段显示',
+                                isStreaming ? 'Stream the response as it is generated' : 'Show the full response after generation finishes',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: textTheme.labelSmall?.copyWith(
@@ -1386,7 +1386,7 @@ class _PluginsTabPane extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '暂无可用插件开关',
+                    'No plugin toggles available',
                     style: textTheme.bodySmall?.copyWith(
                       fontSize: 11.5,
                       color: colorScheme.onSurfaceVariant,
@@ -1395,7 +1395,7 @@ class _PluginsTabPane extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '启用快捷插件或绑定角色卡后将显示在此处',
+                    'Enable quick plugins or bind a character card and they will appear here',
                     textAlign: TextAlign.center,
                     style: textTheme.labelSmall?.copyWith(
                       fontSize: 10,
@@ -1812,7 +1812,7 @@ class _ChatSessionSummarySectionState
       ToolPkgCatalogChangeBus.notifyCatalogChanged();
     } catch (error) {
       if (ownsCurrentContext() && messenger.mounted) {
-        messenger.showSnackBar(SnackBar(content: Text('插件操作失败：$error')));
+        messenger.showSnackBar(SnackBar(content: Text('Plugin action failed: $error')));
       }
     } finally {
       ChatSelectionTransition.requests.removeListener(onSelectionTransition);
@@ -1879,7 +1879,7 @@ class _ChatSessionSummarySectionState
           if (snapshot.hasError) {
             return Padding(
               padding: const EdgeInsets.all(12),
-              child: Text('统计加载失败：${snapshot.error}'),
+              child: Text('Statistics failed to load: ${snapshot.error}'),
             );
           }
           final summary = snapshot.data;
@@ -1911,11 +1911,11 @@ class _ChatSessionSummarySectionState
                           color: colorScheme.onSurfaceVariant,
                         ),
                         const SizedBox(width: 8),
-                        Text('统计', style: textTheme.bodySmall),
+                        Text('Statistics', style: textTheme.bodySmall),
                         const Spacer(),
                         Text(
                           contextUsagePercentage == null
-                              ? '加载中...'
+                              ? 'Loading...'
                               : '${contextUsagePercentage.toStringAsFixed(0)}%',
                           style: textTheme.bodySmall?.copyWith(
                             color: colorScheme.primary,
@@ -1947,29 +1947,29 @@ class _ChatSessionSummarySectionState
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         _ChatStatValueRow(
-                          label: '上下文窗口',
+                          label: 'Context window',
                           value: _contextWindowLabel(
                             currentWindowSize: _currentWindowSize,
                             budget: budget,
                           ),
                         ),
                         _ChatStatValueRow(
-                          label: '输入 Token',
+                          label: 'Input tokens',
                           value: _formatTokenCount(_inputTokenCount),
                         ),
                         _ChatStatValueRow(
-                          label: '输出 Token',
+                          label: 'Output tokens',
                           value: _formatTokenCount(_outputTokenCount),
                         ),
                         if (cacheHitRate != null)
                           _ChatStatValueRow(
-                            label: '缓存命中率',
+                            label: 'Cache hit rate',
                             value: cachedInputTokenCount != null
                                 ? '${formatCacheHitPercentage(cacheHitRate)} (${_formatTokenCount(cachedInputTokenCount)})'
                                 : formatCacheHitPercentage(cacheHitRate),
                           ),
                         _ChatStatValueRow(
-                          label: '总 Token',
+                          label: 'Total tokens',
                           value: _formatTokenCount(totalTokenCount),
                           highlighted: true,
                         ),
@@ -1996,14 +1996,14 @@ class _ChatSessionSummarySectionState
     required ContextBudgetSnapshot? budget,
   }) {
     if (budget == null) {
-      return '加载中...';
+      return 'Loading...';
     }
     final primary =
         '${_formatTokenCount(currentWindowSize)} / ${_formatTokenCount(budget.effectiveLimit)}';
     if (!budget.hasCompressionSupplement) {
       return primary;
     }
-    return '$primary (最大 ${_formatTokenCount(budget.rawMaxTokens)})';
+    return '$primary (max ${_formatTokenCount(budget.rawMaxTokens)})';
   }
 
   /// Formats token counts with compact thousands separators.
@@ -2083,14 +2083,14 @@ class _AgentInputMenuData {
 }
 
 enum _ToolPermissionMode {
-  readOnly('只读', '仅查看文件与检索', _kSvgEye, core_proxy.AiPermissionMode.readOnly),
+  readOnly('Read only', 'View files and search only', _kSvgEye, core_proxy.AiPermissionMode.readOnly),
   workspaceWrite(
-    '读写',
-    '仅限当前工作区读写',
+    'Read and write',
+    'Read and write only in the current workspace',
     _kSvgFilePen,
     core_proxy.AiPermissionMode.workspaceWrite,
   ),
-  full('完整', '开放全部工具与终端', _kSvgZap, core_proxy.AiPermissionMode.full);
+  full('Full', 'Enable all tools and the terminal', _kSvgZap, core_proxy.AiPermissionMode.full);
 
   const _ToolPermissionMode(
     this.label,

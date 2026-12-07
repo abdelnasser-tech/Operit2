@@ -109,6 +109,6 @@ class IncomingAttachmentService {
       error: error,
       stackTrace: stack,
     );
-    AppToastController.instance.show('无法接收附件: $error');
+    AppToastController.instance.show('Unable to receive attachment: $error');
   }
 }

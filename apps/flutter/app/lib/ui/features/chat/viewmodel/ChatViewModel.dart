@@ -727,7 +727,7 @@ class ChatViewModel {
   Future<String> _requiredCurrentChatId() async {
     final chatId = await _chat.currentChatIdFlow().first;
     if (chatId == null || chatId.isEmpty) {
-      throw StateError('当前没有对话');
+      throw StateError('No conversation yet');
     }
     return chatId;
   }

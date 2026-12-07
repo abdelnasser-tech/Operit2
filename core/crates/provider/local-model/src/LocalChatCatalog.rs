@@ -225,7 +225,7 @@ const GGUF_CHAT_MODELS: &[GgufChatModel] = &[
     },
     GgufChatModel {
         id: "spark-x2.6-1.7b-gguf",
-        name: "讯飞 Spark X2.6 1.7B",
+        name: "iFlytek Spark X2.6 1.7B",
         description: "iFlytek Spark X2.6 1.7B on-device chat and reasoning model, Q4_K_M.",
         repository: "XHToken/Spark-X2.6-1.7B-GGUF",
         revision: "cdc3d8893fba4ce0687f1b49ce1e18b29cae96d0",
@@ -238,7 +238,7 @@ const GGUF_CHAT_MODELS: &[GgufChatModel] = &[
     },
     GgufChatModel {
         id: "spark-x2.6-4b-gguf",
-        name: "讯飞 Spark X2.6 4B",
+        name: "iFlytek Spark X2.6 4B",
         description: "iFlytek Spark X2.6 4B on-device chat and reasoning model, Q4_K_M.",
         repository: "XHToken/Spark-X2.6-4B-GGUF",
         revision: "0e8aa39a34063946ce07bbaaff392093b11b6829",

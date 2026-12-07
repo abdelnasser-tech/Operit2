@@ -54,7 +54,7 @@ class StoreOfficialExtensionRow extends StatelessWidget {
           ? kind.label
           : '${kind.label} · ${candidate.description}',
       action: StoreGetButton(
-        label: '获取',
+        label: 'Get',
         busy: controller.isBusy(
           ExtensionCatalogController.candidateKey(candidate),
         ),

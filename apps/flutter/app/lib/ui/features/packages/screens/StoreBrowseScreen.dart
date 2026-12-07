@@ -237,7 +237,7 @@ class _StoreMarketListingState extends State<StoreMarketListing> {
     final dated = widget.sort == MarketSortOption.updated;
     String date(core_proxy.MarketEntrySummary entry) =>
         entry.updatedAt.trim().isEmpty
-        ? '更早'
+        ? 'Earlier'
         : formatMarketDate(entry.updatedAt);
     final groups = <List<core_proxy.MarketEntrySummary>>[];
     for (final entry in _items) {
@@ -316,11 +316,11 @@ class _StoreMarketListingState extends State<StoreMarketListing> {
                     child: StoreNoticeCard(
                       icon: Icons.cloud_off_rounded,
                       tone: StoreNoticeTone.error,
-                      title: '市场暂时无法连接',
+                      title: 'The market is temporarily unavailable',
                       message: _error,
                       action: TextButton(
                         onPressed: _reload,
-                        child: const Text('重试'),
+                        child: const Text('Retry'),
                       ),
                     ),
                   ),
@@ -330,7 +330,7 @@ class _StoreMarketListingState extends State<StoreMarketListing> {
                   hasScrollBody: false,
                   child: Center(
                     child: Text(
-                      '没有符合筛选条件的内容',
+                      'No content matches the filters',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),

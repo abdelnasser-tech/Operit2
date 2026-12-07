@@ -803,7 +803,7 @@ impl MessageProcessingDelegate {
                                     .map(|attachment| attachment.fileName)
                                     .collect(),
                                 Arc::new(move |error| {
-                                    retryErrors.set_value(Some(format!("会话标题生成：{error}")));
+                                    retryErrors.set_value(Some(format!("Chat title generation: {error}")));
                                 }),
                             )
                             .await
@@ -826,7 +826,7 @@ impl MessageProcessingDelegate {
                                     "MessageProcessingDelegate",
                                     &format!("conversation title generation failed: {error}"),
                                 );
-                                titleErrors.set_value(Some(format!("会话标题生成失败：{error}")));
+                                titleErrors.set_value(Some(format!("Chat title generation failed: {error}")));
                             }
                         }
                     })

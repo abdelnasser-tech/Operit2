@@ -6,12 +6,12 @@ import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
 import 'ExtensionCatalogController.dart';
 
 enum ToolPkgDependencyState {
-  satisfied('已满足'),
-  missing('未安装'),
-  incompatible('版本不满足'),
-  disabled('未启用'),
-  blocked('依赖未满足'),
-  cycle('循环依赖');
+  satisfied('Satisfied'),
+  missing('Not installed'),
+  incompatible('Version not satisfied'),
+  disabled('Not enabled'),
+  blocked('Dependencies not satisfied'),
+  cycle('Circular dependency');
 
   const ToolPkgDependencyState(this.label);
   final String label;

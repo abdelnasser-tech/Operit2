@@ -42,7 +42,7 @@ class ArtifactPublishLogoPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InputDecorator(
     decoration: const InputDecoration(
-      labelText: '插件 Logo',
+      labelText: 'Plugin Logo',
       border: OutlineInputBorder(),
     ),
     child: FutureBuilder<core_proxy.ToolPkgLogoBytes?>(
@@ -56,19 +56,19 @@ class ArtifactPublishLogoPreview extends StatelessWidget {
           );
         }
         if (snapshot.hasError) {
-          return const Text('Logo 读取失败，无法发布；请检查插件资源后刷新。');
+          return const Text('Failed to read the logo, so it cannot be published. Check the plugin resources and refresh.');
         }
         final logo = snapshot.data;
         if (logo == null) {
           return const Text(
-            '尚未声明 Logo。可在 manifest 中设置 logo 为图片资源的 key，'
-            '并在 resources 中声明 SVG、PNG、JPEG 或 WebP 图片（不超过 512 KiB）。',
+            'No logo declared yet. In the manifest, set logo to the key of an image resource,'
+            'and declare an SVG, PNG, JPEG, or WebP image in resources (no larger than 512 KiB).',
           );
         }
         try {
           validatePublishLogo(logo);
         } on StateError {
-          return const Text('Logo 类型或大小不符合发布要求，请修改后刷新。');
+          return const Text('The logo type or size does not meet the publication requirements. Change it and refresh.');
         }
         return Row(
           children: [
@@ -77,7 +77,7 @@ class ArtifactPublishLogoPreview extends StatelessWidget {
               child: ExtensionLogoImage(logo: logo),
             ),
             const SizedBox(width: 12),
-            const Expanded(child: Text('此 Logo 会随插件上传，并显示在插件市场中。')),
+            const Expanded(child: Text('This logo will be uploaded with the plugin and shown in the plugin market.')),
           ],
         );
       },

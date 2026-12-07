@@ -43,7 +43,7 @@ bool toolPkgHasUi(core_proxy.ToolPkgContainerRuntime plugin) {
 }
 
 /// Resolves manifest text for the requested language using the manifest defaults.
-String localizedText(Object? value, {String languageCode = 'zh'}) {
+String localizedText(Object? value, {String languageCode = 'en'}) {
   if (value == null) {
     return '';
   }

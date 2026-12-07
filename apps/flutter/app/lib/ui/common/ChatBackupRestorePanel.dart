@@ -211,7 +211,7 @@ class _ChatBackupRestorePanelState extends State<ChatBackupRestorePanel> {
                     : Icons.radio_button_unchecked,
               ),
               title: Text(
-                '${material.formatMediumDate(DateTime.fromMillisecondsSinceEpoch(snapshot.createdAt))} 路 '
+                '${material.formatMediumDate(DateTime.fromMillisecondsSinceEpoch(snapshot.createdAt))} at '
                 '${material.formatTimeOfDay(TimeOfDay.fromDateTime(DateTime.fromMillisecondsSinceEpoch(snapshot.createdAt)))}',
               ),
               subtitle: Text(snapshot.name),

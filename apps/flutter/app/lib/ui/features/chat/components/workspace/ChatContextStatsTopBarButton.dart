@@ -345,7 +345,7 @@ class _ChatContextStatsTopBarButtonState
       if (!mounted || epoch != _requestEpoch) return;
       if (!compacted) {
         setState(() {
-          _compactError = '当前暂无可压缩的上下文历史';
+          _compactError = 'There is no compressible context history right now';
         });
         return;
       }
@@ -371,7 +371,7 @@ class _ChatContextStatsTopBarButtonState
       });
     } catch (error) {
       if (!mounted || epoch != _requestEpoch) return;
-      setState(() => _compactError = '压缩失败：$error');
+      setState(() => _compactError = 'Compaction failed: $error');
     } finally {
       if (mounted && epoch == _requestEpoch) {
         setState(() => _compacting = false);
@@ -416,7 +416,7 @@ class _ChatContextStatsTopBarButtonState
       unawaited(_loadAllData());
     } catch (error) {
       if (!mounted || epoch != _requestEpoch) return;
-      setState(() => _switchError = '切换失败：$error');
+      setState(() => _switchError = 'Switch failed: $error');
     } finally {
       if (mounted && epoch == _requestEpoch) {
         setState(() => _switchingDeviceId = null);

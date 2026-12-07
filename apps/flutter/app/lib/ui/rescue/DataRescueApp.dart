@@ -39,7 +39,7 @@ class DataRescueApp extends StatelessWidget {
   /// Builds only framework widgets and a fixed theme independent of user preferences.
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Operit2 数据救援 / Data Rescue',
+    title: 'Operit2 Data Rescue',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
       colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff245f9e)),
@@ -74,7 +74,7 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
   Map<String, Object?>? _manifest;
   String? _archiveId;
   String? _error;
-  String _status = '正在打开独立存储维护会话…';
+  String _status = 'Opening the standalone storage maintenance session...';
   bool _busy = true;
   bool _configured = false;
   bool _closed = false;
@@ -120,25 +120,25 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
   /// Displays measured stage counters without inventing an overall percentage.
   void _showProgress(Map<String, Object?> progress) {
     const phases = <String, String>{
-      'scan': '正在统计数据',
-      'export': '正在读取并打包数据',
-      'finalizeExport': '正在完成备份归档',
-      'readManifest': '正在读取备份文件清单',
-      'verifyArchive': '正在校验备份完整性',
-      'prepareRestore': '正在准备恢复位置',
-      'restore': '正在解压并写入恢复数据',
-      'verifyRestored': '正在复核恢复数据',
-      'publish': '正在应用恢复数据',
-      'retain': '正在保留原有数据',
-      'save': '正在保存备份文件',
-      'readSource': '正在读取所选备份',
-      'decodeRecord': '正在恢复数据库二进制记录',
-      'snapshotBytes': '正在读取浏览器数据',
-      'snapshotRuntime': '正在整理运行数据',
-      'snapshotDatabase': '正在读取数据库记录',
-      'validateBrowser': '正在检查浏览器恢复数据',
-      'publishDatabase': '正在恢复数据库记录',
-      'publishSettings': '正在恢复应用设置',
+      'scan': 'Counting data',
+      'export': 'Reading and packaging data',
+      'finalizeExport': 'Finalizing the backup archive',
+      'readManifest': 'Reading the backup file list',
+      'verifyArchive': 'Verifying backup integrity',
+      'prepareRestore': 'Preparing the restore location',
+      'restore': 'Extracting and writing restored data',
+      'verifyRestored': 'Rechecking restored data',
+      'publish': 'Applying restored data',
+      'retain': 'Keeping the existing data',
+      'save': 'Saving the backup file',
+      'readSource': 'Reading the selected backup',
+      'decodeRecord': 'Restoring database binary records',
+      'snapshotBytes': 'Reading browser data',
+      'snapshotRuntime': 'Organizing runtime data',
+      'snapshotDatabase': 'Reading database records',
+      'validateBrowser': 'Checking browser restore data',
+      'publishDatabase': 'Restoring database records',
+      'publishSettings': 'Restoring app settings',
     };
     final phase = progress['phase']! as String;
     final label = phases[phase];
@@ -151,9 +151,9 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
       throw StateError('Invalid rescue progress counter');
     }
     final unit = switch (progress['unit']) {
-      'bytes' => '字节',
-      'files' => '个文件',
-      'items' => '项',
+      'bytes' => 'bytes',
+      'files' => 'files',
+      'items' => 'items',
       _ => throw StateError('Unknown rescue progress unit'),
     };
     if (!mounted) return;
@@ -165,8 +165,8 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
           ? 1
           : completed / total;
       _progressDetail = total == null
-          ? '已处理 $completed $unit，总量尚未知…'
-          : '$completed / $total $unit（${((_progress!) * 100).toStringAsFixed(1)}%）';
+          ? 'Processed $completed $unit, total unknown...'
+          : '$completed / $total $unit (${((_progress!) * 100).toStringAsFixed(1)}%)';
     });
   }
 
@@ -193,7 +193,7 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
 
   /// Prepares Host-owned data locations without exposing storage paths to the user.
   Future<void> _open({bool stopNormalProcess = false}) async {
-    await _run('正在打开数据救援，请先关闭其他 Operit 窗口和后台进程…', () async {
+    await _run('Opening data rescue. Please close other Operit windows and background processes first...', () async {
       if (_startup != null) {
         await widget.request({'operation': 'close'});
         _startup = null;
@@ -209,7 +209,7 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
       final description = await _taskMap({'operation': 'configureAutomatic'});
       _startup = {...startup, ...description};
       _configured = true;
-      _status = '已准备就绪，可以导出全部数据或选择备份恢复。';
+      _status = 'Ready. You can export all data or restore from a backup.';
     });
   }
 
@@ -218,9 +218,9 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
 
   /// Opens Host-provided file management even when automatic rescue configuration failed.
   Future<void> _manageFiles() async {
-    await _run('正在打开应用文件…', () async {
+    await _run('Opening app files...', () async {
       await widget.request({'operation': 'manageFiles'});
-      _status = '已打开系统文件管理器，可直接管理 Operit2 应用文件。';
+      _status = 'The system file manager is open. You can manage Operit2 app files directly.';
     });
   }
 
@@ -246,12 +246,12 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
             'commitPending': description['commitPending'] == true,
           };
         } catch (descriptionError) {
-          diagnostic = '$diagnostic\n无法读取维护状态：$descriptionError';
+          diagnostic = '$diagnostic\nCannot read the maintenance status: $descriptionError';
         }
       }
       if (mounted) {
         setState(() {
-          _status = '操作未完成，请查看错误信息。';
+          _status = 'The operation did not finish. Please check the error message.';
           _error = diagnostic;
         });
       }
@@ -268,7 +268,7 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
 
   /// Saves a streamed, portable archive using the registered system file picker.
   Future<void> _export() async {
-    await _run('正在打包全部数据，请保持设备供电…', () async {
+    await _run('Packaging all data. Please keep the device powered...', () async {
       Map<String, Object?>? archive;
       final name =
           'operit-data-rescue-${DateTime.now().toUtc().toIso8601String().replaceAll(':', '-')}.zip';
@@ -277,7 +277,7 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
           onChooseDestination: () {
             if (!mounted) return;
             setState(() {
-              _status = '请选择备份的保存位置…';
+              _status = 'Please choose where to save the backup...';
               _progress = null;
               _progressDetail = null;
             });
@@ -313,7 +313,7 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
             ),
           ],
         );
-        _status = saved == null ? '已取消保存。' : '备份已保存：$saved\n请将备份保存到设备之外。';
+        _status = saved == null ? 'Saving was cancelled.' : 'Backup saved: $saved\nPlease store the backup on another device.';
       } finally {
         final id = archive?['archiveId'];
         if (id != null) {
@@ -328,7 +328,7 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
 
   /// Uploads bounded file chunks and verifies every payload before enabling import.
   Future<void> _inspect() async {
-    await _run('请选择备份文件…', () async {
+    await _run('Please choose a backup file...', () async {
       final picker = FileSelectorPlatform.instance;
       final file = await picker.openFileWithProgress(
         onProgress: (completed, total) => _showProgress({
@@ -346,7 +346,7 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
         ],
       );
       if (file == null) {
-        _status = '已取消选择。';
+        _status = 'Selection was cancelled.';
         return;
       }
       try {
@@ -379,10 +379,10 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
               sent += bytes.length;
               if (mounted) {
                 setState(() {
-                  _status = '正在读取并暂存备份';
+                  _status = 'Reading and staging the backup';
                   _progress = sent / length;
                   _progressDetail =
-                      '$sent / $length 字节（${(_progress! * 100).toStringAsFixed(1)}%）';
+                      '$sent / $length bytes (${(_progress! * 100).toStringAsFixed(1)}%)';
                 });
               }
             }
@@ -400,7 +400,7 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
       }
       if (mounted) {
         setState(() {
-          _status = '正在校验文件清单及全部文件完整性…';
+          _status = 'Verifying the file list and the integrity of all files...';
           _progress = null;
         });
       }
@@ -408,7 +408,7 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
         'operation': 'inspect',
         'archiveId': _archiveId,
       });
-      _status = '完整性校验通过。确认导入前，当前数据不会被替换。';
+      _status = 'Integrity check passed. Your current data will not be replaced before you confirm the import.';
     });
   }
 
@@ -417,40 +417,40 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
     final accepted = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('确认导入全部数据？'),
+        title: const Text('Confirm importing all data?'),
         content: const Text(
-          '将切换到备份中的全部身份、配置、聊天、附件和工作区。原有数据会保留在维护目录中。导入后请退出维护界面，再启动软件。',
+          'This will switch to all identities, settings, chats, attachments, and workspaces in the backup. Your existing data will be kept in the maintenance directory. After importing, please exit the maintenance screen and start the software again.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+            child: const Text('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('确认导入'),
+            child: const Text('Confirm import'),
           ),
         ],
       ),
     );
     if (accepted != true) return;
-    await _run('正在导入，请勿关闭程序或断电…', () async {
+    await _run('Importing. Do not close the program or disconnect power...', () async {
       final result = await _taskMap({
         'operation': 'restore',
         'archiveId': _archiveId,
       });
       await _discardArchive();
       _manifest = null;
-      _status = '导入完成。请关闭维护会话后重新启动软件。\n${jsonEncode(result)}';
+      _status = 'Import complete. Please close the maintenance session and restart the software.\n${jsonEncode(result)}';
     });
   }
 
   /// Explicitly completes an interrupted Host publication while normal startup stays blocked.
   Future<void> _resume() async {
-    await _run('正在完成中断的导入…', () async {
+    await _run('Finishing the interrupted import...', () async {
       final result = await _task({'operation': 'resumeRestore'});
       _startup = {...?_startup, 'commitPending': false};
-      _status = '中断的导入已完成。请关闭维护会话后重新启动软件。\n${jsonEncode(result)}';
+      _status = 'The interrupted import is complete. Please close the maintenance session and restart the software.\n${jsonEncode(result)}';
     });
   }
 
@@ -465,11 +465,11 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
 
   /// Closes maintenance access without entering normal application initialization.
   Future<void> _close() async {
-    await _run('正在关闭维护会话…', () async {
+    await _run('Closing the maintenance session...', () async {
       await _discardArchive();
       await widget.request({'operation': 'close'});
       _closed = true;
-      _status = '维护会话已关闭。现在可以关闭此窗口并正常启动软件。';
+      _status = 'The maintenance session is closed. You can now close this window and start the software normally.';
     });
   }
 
@@ -483,7 +483,7 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
       canPop: !_busy,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Operit2 数据救援 / Data Rescue'),
+          title: const Text('Operit2 Data Rescue'),
           automaticallyImplyLeading: false,
         ),
         body: Center(
@@ -493,14 +493,14 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
               padding: const EdgeInsets.all(24),
               children: [
                 const Text(
-                  '备份与恢复',
+                  'Backup and restore',
                   style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 12),
-                const Text('用于在应用无法正常启动时导出或恢复数据。请先关闭其他 Operit 窗口和后台进程。'),
+                const Text('Use this to export or restore data when the app cannot start normally. Please close other Operit windows and background processes first.'),
                 const SizedBox(height: 16),
                 const Text(
-                  '备份包含全部身份的数据、工作区、启动配置及必要密钥，配置以明文导出。请妥善保管备份，并保存到其他设备。',
+                  'The backup contains data for all identities, workspaces, startup settings, and required keys, with settings exported in plain text. Please keep the backup safe and store it on another device.',
                 ),
                 const SizedBox(height: 20),
                 Wrap(
@@ -510,29 +510,29 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
                     FilledButton.icon(
                       onPressed: ready && !pending ? _export : null,
                       icon: const Icon(Icons.save_alt),
-                      label: const Text('导出全部数据'),
+                      label: const Text('Export all data'),
                     ),
                     OutlinedButton.icon(
                       onPressed: ready && !pending ? _inspect : null,
                       icon: const Icon(Icons.fact_check_outlined),
-                      label: const Text('从备份恢复'),
+                      label: const Text('Restore from backup'),
                     ),
                     if (widget.canManageFiles)
                       OutlinedButton.icon(
                         onPressed: _busy ? null : _manageFiles,
                         icon: const Icon(Icons.folder_open),
-                        label: const Text('管理应用文件'),
+                        label: const Text('Manage app files'),
                       ),
                     if (files != null)
                       FilledButton.icon(
                         onPressed: ready ? _restore : null,
                         icon: const Icon(Icons.restore),
-                        label: Text('导入已校验的 ${files.length} 个文件'),
+                        label: Text('Import the ${files.length} verified files'),
                       ),
                     if (pending)
                       FilledButton(
                         onPressed: ready ? _resume : null,
-                        child: const Text('完成中断的导入'),
+                        child: const Text('Finish the interrupted import'),
                       ),
                   ],
                 ),
@@ -540,14 +540,14 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
                 if (_busy) ...[
                   LinearProgressIndicator(
                     value: _progress,
-                    semanticsLabel: '当前阶段进度',
+                    semanticsLabel: 'Current stage progress',
                   ),
                   const SizedBox(height: 12),
                 ],
                 SelectableText(_status),
                 if (_busy && _progressDetail != null) ...[
                   const SizedBox(height: 8),
-                  Text(_progressDetail!, semanticsLabel: '当前阶段已完成量与总量'),
+                  Text(_progressDetail!, semanticsLabel: 'Current stage completed and total amounts'),
                 ],
                 if (_error != null) ...[
                   const SizedBox(height: 16),
@@ -566,19 +566,19 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
                     children: [
                       OutlinedButton(
                         onPressed: _open,
-                        child: const Text('重新打开维护会话'),
+                        child: const Text('Reopen the maintenance session'),
                       ),
                       if (widget.canStopNormalProcess)
                         OutlinedButton(
                           onPressed: _stopNormalProcess,
-                          child: const Text('停止正常运行进程后重试'),
+                          child: const Text('Stop the running processes and try again'),
                         ),
                     ],
                   ),
                 if (!_closed && _startup != null)
                   TextButton(
                     onPressed: _busy ? null : _close,
-                    child: const Text('关闭维护会话'),
+                    child: const Text('Close the maintenance session'),
                   ),
               ],
             ),

@@ -168,7 +168,7 @@ class CollapsedDrawerContent extends StatelessWidget {
                     selected: false,
                     appearance: appearance,
                     icon: Icons.add_comment_outlined,
-                    tooltip: '新建对话',
+                    tooltip: 'New chat',
                     onClick: () => unawaited(_createConversation(context)),
                   ),
                 ),
@@ -233,7 +233,7 @@ class CollapsedDrawerContent extends StatelessWidget {
                       icon: darkThemeActive
                           ? Icons.light_mode_outlined
                           : Icons.dark_mode_outlined,
-                      tooltip: darkThemeActive ? '切换白天模式' : '切换黑夜模式',
+                      tooltip: darkThemeActive ? 'Switch to light mode' : 'Switch to dark mode',
                       onClick: () => theme.toggle(buttonContext),
                     ),
                   ),
@@ -328,7 +328,7 @@ class ConversationSearchField extends StatelessWidget {
     super.key,
     required this.controller,
     required this.appearance,
-    this.hintText = '搜索对话',
+    this.hintText = 'Search conversations',
   });
 
   final TextEditingController controller;
@@ -564,13 +564,13 @@ class _ConversationDrawerItemState extends State<ConversationDrawerItem>
                 alignment: AlignmentDirectional.centerStart,
                 color: Theme.of(context).colorScheme.primary,
                 icon: Icons.edit,
-                label: '重命名',
+                label: 'Rename',
               ),
               secondaryBackground: _SwipeActionBackground(
                 alignment: AlignmentDirectional.centerEnd,
                 color: Theme.of(context).colorScheme.error,
                 icon: Icons.delete,
-                label: '删除',
+                label: 'Delete',
               ),
               child: surface,
             ),
@@ -951,29 +951,29 @@ class _ConversationMoreMenuButton extends StatelessWidget {
         const SidebarMenuAction(
           value: _ConversationQuickAction.rename,
           icon: Icons.edit_outlined,
-          label: '编辑标题',
+          label: 'Edit title',
         ),
         const SidebarMenuAction(
           value: _ConversationQuickAction.bindWorkspace,
           icon: Icons.folder_open_outlined,
-          label: '项目绑定',
+          label: 'Project binding',
         ),
         SidebarMenuAction(
           value: _ConversationQuickAction.togglePinned,
           icon: history.pinned
               ? Icons.push_pin_outlined
               : Icons.push_pin_rounded,
-          label: history.pinned ? '取消置顶' : '置顶',
+          label: history.pinned ? 'Unpin' : 'Pin',
         ),
         SidebarMenuAction(
           value: _ConversationQuickAction.toggleLocked,
           icon: history.locked ? Icons.lock_open_rounded : Icons.lock_rounded,
-          label: history.locked ? '解锁' : '锁定',
+          label: history.locked ? 'Unlock' : 'Lock',
         ),
         const SidebarMenuAction(
           value: _ConversationQuickAction.delete,
           icon: Icons.delete_outline_rounded,
-          label: '删除',
+          label: 'Delete',
           dividerBefore: true,
           danger: true,
         ),

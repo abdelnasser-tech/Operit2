@@ -92,7 +92,7 @@ extension _LazyWorkspaceContent on _DrawerContentState {
       if (widget.conversationsOnly) {
         yield _SidebarRow(
           'empty:${section.key}',
-          () => SidebarStatusText(text: '暂无会话', appearance: widget.appearance),
+          () => SidebarStatusText(text: 'No conversations yet', appearance: widget.appearance),
         );
       }
       return;
@@ -201,8 +201,8 @@ extension _LazyWorkspaceContent on _DrawerContentState {
               key: ValueKey('history-limit:${group.key}'),
               icon: expanded ? Icons.expand_less : Icons.expand_more,
               label: expanded
-                  ? '收起'
-                  : '展开更多 ${tree.roots.length - preview.length}',
+                  ? 'Collapse'
+                  : 'Show ${tree.roots.length - preview.length} more',
               workspaceStyle: true,
               flat: widget.conversationsOnly,
               appearance: widget.appearance,
@@ -253,8 +253,8 @@ extension _LazyWorkspaceContent on _DrawerContentState {
           key: const ValueKey('recent-history-limit'),
           icon: expanded ? Icons.expand_less : Icons.expand_more,
           label: expanded
-              ? '收起'
-              : '展开更多 ${histories.length - _DrawerContentState._previewLimit}',
+              ? 'Collapse'
+              : 'Show ${histories.length - _DrawerContentState._previewLimit} more',
           workspaceStyle: true,
           flat: true,
           appearance: widget.appearance,
