@@ -78,6 +78,19 @@ jobs:
         with:
           path: tools/release/work/android-v8
           key: ${{ runner.os }}-${{ runner.arch }}-android-v8-${{ hashFiles('tools/build_scripts/prepare_android_v8.py', 'apps/flutter/native/operit-flutter-bridge/Cargo.lock') }}
+      - name: Install Android SDK CMake 3.22.1
+        shell: pwsh
+        run: |
+          $sdkRoot = $env:ANDROID_HOME
+          if (-not $sdkRoot) { $sdkRoot = $env:ANDROID_SDK_ROOT }
+          if (-not $sdkRoot) { throw "ANDROID_HOME is not set on this runner" }
+          $sdkManager = Join-Path $sdkRoot "cmdline-tools\latest\bin\sdkmanager.bat"
+          if (-not (Test-Path $sdkManager)) { throw "sdkmanager not found at $sdkManager" }
+          $cmakeBin = Join-Path $sdkRoot "cmake\3.22.1\bin\cmake.exe"
+          if (-not (Test-Path $cmakeBin)) {
+            echo y | & $sdkManager "cmake;3.22.1"
+          }
+          if (-not (Test-Path $cmakeBin)) { throw "CMake 3.22.1 was not installed at $cmakeBin" }
       - name: Install Emscripten
         uses: mymindstorm/setup-emsdk@v14
         with:
