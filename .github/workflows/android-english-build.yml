@@ -101,10 +101,25 @@ jobs:
         run: |
           npm install --prefix .ci-tools/typescript --no-audit --no-fund typescript@5.9.3
           corepack enable
+      - name: Generate local release keystore
+        shell: pwsh
+        run: |
+          $secretsDir = "tools/release/secrets"
+          New-Item -ItemType Directory -Force -Path $secretsDir | Out-Null
+          $keystore = Join-Path $secretsDir "operit2-release.keystore"
+          $keytool = Join-Path $env:JAVA_HOME "bin\keytool.exe"
+          if (-not (Test-Path $keytool)) { $keytool = "keytool" }
+          & $keytool -genkeypair -v -keystore $keystore -alias operit2 -keyalg RSA -keysize 2048 -validity 10000 -storepass operit2-local -keypass operit2-local -dname "CN=Operit2 Local, O=Local, C=US"
+          @"
+          RELEASE_STORE_FILE=operit2-release.keystore
+          RELEASE_STORE_PASSWORD=operit2-local
+          RELEASE_KEY_ALIAS=operit2
+          RELEASE_KEY_PASSWORD=operit2-local
+          "@ | Set-Content -Path (Join-Path $secretsDir "android-signing.properties") -Encoding utf8
       - shell: pwsh
         run: |
           $version = (Select-String -Path apps/flutter/app/pubspec.yaml -Pattern '^version:\s*(\d+\.\d+\.\d+)\+(\d+)\s*$').Matches
-          python tools/build_scripts/build_flutter_android.py --build-name $version[0].Groups[1].Value --build-number $version[0].Groups[2].Value --enforce-lockfile --skip-signing
+          python tools/build_scripts/build_flutter_android.py --build-name $version[0].Groups[1].Value --build-number $version[0].Groups[2].Value --enforce-lockfile
       - uses: actions/upload-artifact@v4
         with:
           name: operit2-android-en-${{ github.sha }}
