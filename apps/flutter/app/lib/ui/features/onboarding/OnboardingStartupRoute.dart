@@ -3509,8 +3509,12 @@ class _PermissionTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
     final granted = requirement.status == 'Satisfied';
+    // Shizuku reports 'Unavailable' when its service is not running yet.
+    // Opening its settings is exactly how you start it, so do not block
+    // OpenSystemSettings actions on that status.
     final canRequest =
-        requirement.status != 'Unavailable' &&
+        (requirement.status != 'Unavailable' ||
+            requirement.action == 'OpenSystemSettings') &&
         (requirement.action == 'RuntimePermission' ||
             requirement.action == 'OpenSystemSettings' ||
             requirement.action == 'HostManaged');
@@ -3521,6 +3525,11 @@ class _PermissionTile extends StatelessWidget {
           : colorScheme.surfaceContainerHighest,
       margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(
+        onTap: requesting ||
+                !canRequest ||
+                (granted && requirement.action != 'OpenSystemSettings')
+            ? null
+            : onTap,
         leading: Icon(
           granted ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
           color: granted ? colorScheme.primary : colorScheme.onSurfaceVariant,

@@ -33,9 +33,9 @@ internal class AndroidAccessibilitySetup(private val activity: Activity) : Acces
     /** Begins the install-and-authorize sequence after an explicit grant action. */
     fun request(complete: (Throwable?) -> Unit) {
         if (hasPrivilegedAutomation()) { complete(null); return }
-        check(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) { "UI 自动化需要 Android 8.0 或更新版本。" }
+        check(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) { "UI automation requires Android 8.0 or later." }
         check(activity.packageManager.checkSignatures(activity.packageName, PACKAGE) != PackageManager.SIGNATURE_NO_MATCH) {
-            "已安装的 Operit2 Accessibility 与当前 Operit 签名不一致。请在系统应用管理中卸载 Operit2 Accessibility，再回到这里点击授予。"
+            "The installed Operit2 Accessibility does not match the current Operit signature. Uninstall Operit2 Accessibility in system app settings, then come back here and tap Grant."
         }
         flow.request(complete)
     }

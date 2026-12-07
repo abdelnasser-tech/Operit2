@@ -41,7 +41,7 @@ internal class AccessibilitySetupFlow(private val actions: Actions) {
         advance {
             when (stage) {
                 Stage.InstallPermission -> {
-                    check(actions.canInstallPackages()) { "请允许 Operit 安装应用后重试。" }
+                    check(actions.canInstallPackages()) { "Please allow Operit to install apps, then try again." }
                     launch(Stage.Install)
                 }
                 Stage.Install -> launch(Stage.Accessibility)

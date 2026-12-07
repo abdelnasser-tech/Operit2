@@ -35,7 +35,7 @@ class AndroidRuntimeHost(context: Context) {
     @Volatile
     private var runtimeStartupState = "preparing"
     @Volatile
-    private var runtimeStartupMessage = "正在准备本地运行时"
+    private var runtimeStartupMessage = "Preparing local runtime"
 
     private val documentFileSystem by lazy { AndroidDocumentFileSystem(applicationContext) }
     private val terminalPrivileges by lazy { AndroidTerminalPrivileges.shared(applicationContext) }
@@ -133,7 +133,7 @@ class AndroidRuntimeHost(context: Context) {
                 roots
             }
             val startedAtMillis = System.currentTimeMillis()
-            updateRuntimeStartupStatus("preparingAssets", "正在准备本地运行时资源")
+            updateRuntimeStartupStatus("preparingAssets", "Preparing local runtime resources")
             Log.i(TAG, "native runtime create start")
             try {
                 val leaseResponse = OperitRuntimeNative.dataRescue(
@@ -145,7 +145,7 @@ class AndroidRuntimeHost(context: Context) {
                     throw IllegalStateException("Runtime storage lease was not acquired: $leaseResponse")
                 }
                 val paths = prepareAndroidRuntimePaths(storageRoots.first, storageRoots.second)
-                updateRuntimeStartupStatus("initializingCore", "正在初始化本地核心服务")
+                updateRuntimeStartupStatus("initializingCore", "Initializing local core service")
                 Log.i(
                     TAG,
                     "native runtime assets ready elapsedMs=" +
@@ -166,7 +166,7 @@ class AndroidRuntimeHost(context: Context) {
                     runtimeStarting = false
                     flushPendingRuntimeEventsLocked()
                 }
-                updateRuntimeStartupStatus("ready", "本地运行时已就绪")
+                updateRuntimeStartupStatus("ready", "Local runtime is ready")
                 Log.i(
                     TAG,
                     "native runtime create done elapsedMs=" +
@@ -177,7 +177,7 @@ class AndroidRuntimeHost(context: Context) {
                 synchronized(runtimeLock) {
                     runtimeStarting = false
                 }
-                updateRuntimeStartupStatus("failed", "本地运行时启动失败")
+                updateRuntimeStartupStatus("failed", "Local runtime failed to start")
                 throw error
             }
         }

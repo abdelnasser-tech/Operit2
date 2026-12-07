@@ -63,11 +63,11 @@ internal class AndroidPackageOperations(
             context.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                 Uri.parse("package:${context.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             return result("install_app", info.packageName,
-                "请允许 Operit 安装应用，然后返回点击继续安装。安装包已保留，无需重新下载。")
+                "Please allow Operit to install apps, then return and tap Continue installing. The installer package is kept, no need to download it again.")
                 .put("installState", "permission_required")
         }
         AndroidFileOpener(context).open(file, null, null)
-        return result("install_app", info.packageName, "安装器已打开，请在系统窗口确认安装。")
+        return result("install_app", info.packageName, "The installer is open, please confirm the install in the system window.")
             .put("installState", "installer_opened")
     }
 
