@@ -11,6 +11,7 @@ $items = @(
     @{
         Name = "busybox-1.38.0"
         Url = "https://busybox.net/downloads/busybox-1.38.0.tar.bz2"
+        FallbackUrl = "http://deb.debian.org/debian/pool/main/b/busybox/busybox_1.38.0.orig.tar.bz2"
         Archive = "busybox-1.38.0.tar.bz2"
         Sha256 = "34F9EA6FF8636F2C9241153B9114EEFA9E65674A45318AE1EF95BB5F31C53BB2"
         Extracted = "busybox-1.38.0"
@@ -41,7 +42,19 @@ $items = @(
 foreach ($item in $items) {
     $archivePath = Join-Path $downloadsDir $item.Archive
     Write-Host "Downloading $($item.Name)"
-    Invoke-WebRequest -Uri $item.Url -OutFile $archivePath
+    $downloaded = $false
+    foreach ($url in @($item.Url) + @($item.FallbackUrl | Where-Object { $_ })) {
+        try {
+            Invoke-WebRequest -Uri $url -OutFile $archivePath
+            $downloaded = $true
+            break
+        } catch {
+            Write-Host "Download failed from $url : $($_.Exception.Message)"
+        }
+    }
+    if (-not $downloaded) {
+        throw "Failed to download $($item.Name) from all sources"
+    }
 
     $actualSha256 = (Get-FileHash -Algorithm SHA256 -Path $archivePath).Hash.ToUpperInvariant()
     if ($actualSha256 -ne $item.Sha256) {
