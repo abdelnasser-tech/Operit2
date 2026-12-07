@@ -118,10 +118,34 @@ jobs:
           RELEASE_KEY_ALIAS=operit2
           RELEASE_KEY_PASSWORD=operit2-local
           "@ | Set-Content -Path (Join-Path $secretsDir "android-signing.properties") -Encoding utf8
+      - name: Configure Gradle release signing
+        shell: pwsh
+        run: |
+          $keystore = (Join-Path (Get-Location) "tools/release/secrets/operit2-release.keystore").Replace("\", "/")
+          $props = "apps/flutter/app/android/local.properties"
+          $lines = @()
+          if (Test-Path $props) { $lines = @(Get-Content $props | Where-Object { $_ -notmatch "^RELEASE_" }) }
+          $lines += "RELEASE_STORE_FILE=$keystore"
+          $lines += "RELEASE_STORE_PASSWORD=operit2-local"
+          $lines += "RELEASE_KEY_ALIAS=operit2"
+          $lines += "RELEASE_KEY_PASSWORD=operit2-local"
+          Set-Content -Path $props -Value $lines -Encoding utf8
       - shell: pwsh
         run: |
           $version = (Select-String -Path apps/flutter/app/pubspec.yaml -Pattern '^version:\s*(\d+\.\d+\.\d+)\+(\d+)\s*$').Matches
-          python tools/build_scripts/build_flutter_android.py --build-name $version[0].Groups[1].Value --build-number $version[0].Groups[2].Value --enforce-lockfile
+          python tools/build_scripts/build_flutter_android.py --build-name $version[0].Groups[1].Value --build-number $version[0].Groups[2].Value --enforce-lockfile --skip-signing
+      - name: Show APK signer digests
+        if: always()
+        shell: pwsh
+        run: |
+          $apk = "apps/flutter/app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
+          if (Test-Path $apk) {
+            $bt = Get-ChildItem "$env:ANDROID_HOME\build-tools" -Directory | Sort-Object Name -Descending | Select-Object -First 1
+            & "$($bt.FullName)\apksigner.bat" verify --print-certs $apk
+          } else { Write-Host "APK not found at $apk" }
+          & "$env:JAVA_HOME\bin\keytool.exe" -exportcert -keystore tools/release/secrets/operit2-release.keystore -alias operit2 -storepass operit2-local -file "$env:TEMP\operit-cert.der"
+          Write-Host "Expected signer SHA-256:"
+          (Get-FileHash "$env:TEMP\operit-cert.der" -Algorithm SHA256).Hash
       - uses: actions/upload-artifact@v4
         with:
           name: operit2-android-en-${{ github.sha }}
