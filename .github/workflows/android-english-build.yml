@@ -63,7 +63,9 @@ jobs:
         shell: pwsh
         run: fvm install --skip-pub-get
       - uses: dtolnay/rust-toolchain@master
-        with: {toolchain: ${{ env.RUST_TOOLCHAIN_VERSION }}, targets: aarch64-linux-android}
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN_VERSION }}
+          targets: aarch64-linux-android
       - shell: pwsh
         run: |
           $version = "21.1.8"
