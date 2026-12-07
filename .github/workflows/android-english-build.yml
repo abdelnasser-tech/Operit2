@@ -78,6 +78,9 @@ jobs:
         with:
           path: tools/release/work/android-v8
           key: ${{ runner.os }}-${{ runner.arch }}-android-v8-${{ hashFiles('tools/build_scripts/prepare_android_v8.py', 'apps/flutter/native/operit-flutter-bridge/Cargo.lock') }}
+      - name: Install TypeScript compiler
+        shell: pwsh
+        run: npm install --prefix .ci-tools/typescript --no-audit --no-fund typescript@5.9.3
       - shell: pwsh
         run: |
           $version = (Select-String -Path apps/flutter/app/pubspec.yaml -Pattern '^version:\s*(\d+\.\d+\.\d+)\+(\d+)\s*$').Matches
