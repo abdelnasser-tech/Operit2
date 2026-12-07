@@ -4,11 +4,11 @@
   name: time
 
   display_name: {
-    zh: "时间"
+    zh: "Time"
     en: "Time"
   }
   description: {
-    zh: "提供时间相关功能。实际上，激活本包的同时已经能够获取时间了。"
+    zh: "Provides time-related utilities. In practice, current time is already available once this package is enabled."
     en: "Provides time-related utilities. In practice, current time is already available once this package is enabled."
   }
   enabledByDefault: true
@@ -16,18 +16,18 @@
   tools: [
     {
       name: get_time
-      display: {"label": {"zh": "获取当前时间", "en": "Get current time"}, "icon": "time"}
+      display: {"label": {"zh": "Get current time", "en": "Get current time"}, "icon": "time"}
       description: {
-        zh: "获取当前时间。当使用此包时，AI已经自动获取了当前的时间信息。"
+        zh: "Get the current time. When using this package, the AI may already have the current time context."
         en: "Get the current time. When using this package, the AI may already have the current time context."
       }
       parameters: []
     },
     {
       name: format_time
-      display: {"label": {"zh": "格式化时间", "en": "Format time"}, "icon": "time"}
+      display: {"label": {"zh": "Format time", "en": "Format time"}, "icon": "time"}
       description: {
-        zh: "格式化时间。提供各种时间格式化选项。"
+        zh: "Format time. Provides various time formatting options."
         en: "Format time. Provides various time formatting options."
       }
       parameters: []
@@ -86,6 +86,6 @@ const timePackage = (function () {
   };
 })();
 
-// 逐个导出
+// Export one by one
 exports.get_time = timePackage.get_time;
 exports.format_time = timePackage.format_time;

@@ -574,7 +574,7 @@ class _TopBarTitle extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: StoreSegmentedTabs(
-                    segmentWidth: compact ? 54 : 88,
+                    segmentWidth: compact ? 54 : 112,
                     selectedIndex: tab.value.index,
                     onSelected: (index) => onSelect(PackageTab.values[index]),
                     labels: <Widget>[
@@ -640,7 +640,14 @@ class _TabLabel extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (!compact) ...<Widget>[Icon(icon), const SizedBox(width: 5)],
-        Text(label),
+        // The segment shrinks this whole row to fit (see
+        // StoreSegmentedTabs); the ellipsis is a second line of defence.
+        Text(
+          label,
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
+        ),
         if (count != null) ...<Widget>[
           const SizedBox(width: 4),
           TweenAnimationBuilder<double>(

@@ -708,7 +708,7 @@ async fn bundled_subpackage_toggle_preserves_explicit_state() {
     assert!(manager.isPackageEnabled(child));
     assert!(manager.setToolPkgSubpackageEnabled(child, false), "default-enabled child must accept disablement");
     assert!(!manager.isPackageEnabled(child));
-    assert!(!manager.getToolPkgContainerDetails(container, false).unwrap().subpackages[0].enabled);
+    assert!(!manager.getToolPkgContainerDetails(container, true).unwrap().subpackages[0].enabled);
     drop(manager);
     RuntimePackageManager::reloadRegistry(Arc::clone(&packages)).await.unwrap();
     let mut manager = packages.lock().unwrap();

@@ -40,15 +40,15 @@ export function renderMemoryAttachment(ctx: ComposeDslContext): ComposeNode {
   /** Reads only an existing folder and rejects a changed immutable scope. */
   async function content(folder: string, offset = 0): Promise<void> {
     const value = live.current;
-    if (value.owner === null || value.folders === null || !value.folders.includes(folder)) throw new Error("请选择存在的记忆文件夹");
-    if (input.folderPath !== null && input.folderPath !== folder) throw new Error("不能更改调用方指定的文件夹");
+    if (value.owner === null || value.folders === null || !value.folders.includes(folder)) throw new Error("Please select an existing memory folder");
+    if (input.folderPath !== null && input.folderPath !== folder) throw new Error("Cannot change the folder specified by the caller");
     update({ step: "content", folder, items: null });
     const page = await uiRequest({ action: "memoryPage", ownerKey: value.owner.key, folderPath: folder, offset, limit: 200 }); assertOwner();
     update({ ...page, offset });
   }
   /** Reads real folders and applies the explicitly locked folder when present. */
   async function folders(owner: AttachmentOwner): Promise<void> {
-    if (input.ownerKey !== null && input.ownerKey !== owner.key) throw new Error("不能更改调用方指定的记忆库");
+    if (input.ownerKey !== null && input.ownerKey !== owner.key) throw new Error("Cannot change the memory library specified by the caller");
     update({ step: "folders", owner, folders: null, folder: null, items: null });
     const paths = await uiRequest({ action: "listMemoryFolders", ownerKey: owner.key }); assertOwner();
     update({ folders: [...new Set(["", ...paths])].sort() });
@@ -57,7 +57,7 @@ export function renderMemoryAttachment(ctx: ComposeDslContext): ComposeNode {
   /** Initializes the caller-supplied owner without substituting the active card. */
   async function load(): Promise<void> {
     await act(async () => { const snapshot = await uiRequest({ action: "snapshot" }); assertOwner(); update({ snapshot });
-      if (input.ownerKey !== null) { const owner = memoryAttachmentOwners(snapshot).find(owner => owner.key === input.ownerKey); if (owner === undefined) throw new Error("调用方指定的记忆库不存在"); await folders(owner); }
+      if (input.ownerKey !== null) { const owner = memoryAttachmentOwners(snapshot).find(owner => owner.key === input.ownerKey); if (owner === undefined) throw new Error("The memory library specified by the caller does not exist"); await folders(owner); }
     });
   }
   /** Retries a failed read in its existing scope. */
@@ -77,11 +77,11 @@ export function renderMemoryAttachment(ctx: ComposeDslContext): ComposeNode {
   /** Cancels once without writing selected memory or chat state. */
   function cancel(): ToolPkg.JsonValue { assertOwner(); if (live.current.busy || live.current.finished) return null; update({ finished: true }); return JSON.parse(JSON.stringify(screenSession.cancelScreen())) as ToolPkg.JsonValue; }
   const children: ComposeNode[] = [];
-  if (state.error !== "") children.push(ctx.UI.Text({ key: "attachment-error", text: state.error, color: ctx.MaterialTheme.colorScheme.error }), ui.button("attachment-retry", "重试", retry));
-  else if (state.busy || state.snapshot === null) children.push(ui.text("正在读取记忆库…"));
-  else if (state.step === "owners") { const owners = memoryAttachmentOwners(state.snapshot); children.push(...owners.map(owner => ctx.UI.Row({ key: "attachment-owner:" + owner.key, fillMaxWidth: true, paddingVertical: 12, spacing: 12, verticalAlignment: "center", onClick: () => act(() => folders(owner)) }, [ctx.UI.Icon({ name: owner.key.startsWith("shared:") ? "GroupsOutlined" : "PersonOutline", size: 22 }), ui.text(owner.name)]))); if (owners.length === 0) children.push(ui.text("没有可选的记忆库")); }
+  if (state.error !== "") children.push(ctx.UI.Text({ key: "attachment-error", text: state.error, color: ctx.MaterialTheme.colorScheme.error }), ui.button("attachment-retry", "Retry", retry));
+  else if (state.busy || state.snapshot === null) children.push(ui.text("Loading memory library…"));
+  else if (state.step === "owners") { const owners = memoryAttachmentOwners(state.snapshot); children.push(...owners.map(owner => ctx.UI.Row({ key: "attachment-owner:" + owner.key, fillMaxWidth: true, paddingVertical: 12, spacing: 12, verticalAlignment: "center", onClick: () => act(() => folders(owner)) }, [ctx.UI.Icon({ name: owner.key.startsWith("shared:") ? "GroupsOutlined" : "PersonOutline", size: 22 }), ui.text(owner.name)]))); if (owners.length === 0) children.push(ui.text("No memory library available")); }
   else if (state.step === "folders") children.push(...(state.folders ?? []).map(folder => ctx.UI.Row({ key: "attachment-folder:" + folder, fillMaxWidth: true, paddingVertical: 12, spacing: 12, verticalAlignment: "center", onClick: () => act(() => content(folder)) }, [ctx.UI.Icon({ name: "FolderOutlined", size: 22 }), ui.text(folder === "" ? "/" : folder)])));
-  else if (state.owner !== null && state.folder !== null && state.items !== null) children.push(ui.text(`当前页 ${state.offset + 1}–${state.offset + state.items.length} / ${state.total} · 添加当前页记忆`), ui.actions([ui.button("attachment-previous", "上一页", () => act(() => content(state.folder!, state.offset - 200)), state.offset > 0), ui.button("attachment-next", "下一页", () => act(() => content(state.folder!, state.offset + 200)), state.offset + 200 < state.total)]), ui.text(memoryAttachmentContent(state.owner, state.folder, state.items) || "当前文件夹没有记忆"));
+  else if (state.owner !== null && state.folder !== null && state.items !== null) children.push(ui.text(`Page ${state.offset + 1}–${state.offset + state.items.length} of ${state.total} · Add memories on this page`), ui.actions([ui.button("attachment-previous", "Previous page", () => act(() => content(state.folder!, state.offset - 200)), state.offset > 0), ui.button("attachment-next", "Next page", () => act(() => content(state.folder!, state.offset + 200)), state.offset + 200 < state.total)]), ui.text(memoryAttachmentContent(state.owner, state.folder, state.items) || "No memories in this folder"));
   const canBack = state.step === "folders" ? input.ownerKey === null : state.step === "content" && input.folderPath === null;
-  return ctx.UI.Column({ key: "memory-attachment-root", fillMaxSize: true, onLoad: load }, [ctx.UI.Row({ fillMaxWidth: true, height: 58, paddingHorizontal: 18, spacing: 12, verticalAlignment: "center" }, [...(canBack ? [ui.iconButton("attachment-back", "返回", "ArrowBack", () => { if (state.step === "content") update({ step: "folders", folder: null, items: null, error: "" }); else update({ step: "owners", owner: null, folders: null, error: "" }); })] : []), ctx.UI.Text({ text: state.owner === null ? "记忆附件" : state.owner.name, fontSize: 20, fontWeight: "500" })]), ui.list("attachment-body", children), ctx.UI.Box({ fillMaxWidth: true, padding: 12 }, ui.actions([ui.button("attachment-cancel", "取消", cancel), ...(state.step === "content" && state.items !== null && state.items.length > 0 && state.error === "" ? [ui.button("attachment-confirm", "添加记忆附件", confirm)] : [])]))]);
+  return ctx.UI.Column({ key: "memory-attachment-root", fillMaxSize: true, onLoad: load }, [ctx.UI.Row({ fillMaxWidth: true, height: 58, paddingHorizontal: 18, spacing: 12, verticalAlignment: "center" }, [...(canBack ? [ui.iconButton("attachment-back", "Back", "ArrowBack", () => { if (state.step === "content") update({ step: "folders", folder: null, items: null, error: "" }); else update({ step: "owners", owner: null, folders: null, error: "" }); })] : []), ctx.UI.Text({ text: state.owner === null ? "Memory attachment" : state.owner.name, fontSize: 20, fontWeight: "500" })]), ui.list("attachment-body", children), ctx.UI.Box({ fillMaxWidth: true, padding: 12 }, ui.actions([ui.button("attachment-cancel", "Cancel", cancel), ...(state.step === "content" && state.items !== null && state.items.length > 0 && state.error === "" ? [ui.button("attachment-confirm", "Add memory attachment", confirm)] : [])]))]);
 }

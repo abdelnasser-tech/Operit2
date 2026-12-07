@@ -527,8 +527,8 @@ mod tests {
         ));
         let timeout = std::time::Duration::from_secs(2);
         for (method, args) in [
-            ("getToolPkgNavigationEntries", serde_json::json!({"useEnglish": false})),
-            ("getToolPkgUiRoutes", serde_json::json!({"useEnglish": false, "runtime": "compose_dsl"})),
+            ("getToolPkgNavigationEntries", serde_json::json!({"useEnglish": true})),
+            ("getToolPkgUiRoutes", serde_json::json!({"useEnglish": true, "runtime": "compose_dsl"})),
         ] {
             let request = CoreCallRequest::new(
                 method, package_manager_id, method, operit_link::toCoreValue(args).unwrap(),

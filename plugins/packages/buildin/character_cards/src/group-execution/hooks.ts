@@ -43,10 +43,10 @@ function observe(execution: InputExecution, work: Promise<GroupExecutionOutcome>
   void work.then(
     /** Publishes only the controller's validated result and precise native message locators. */
     outcome => { execution.status = "settled"; execution.outcome = outcome;
-      logCharacterStatus("群聊结束（" + outcome.status + "）", { chatId: execution.input.chatId,
+      logCharacterStatus("Group chat ended (" + outcome.status + ")", { chatId: execution.input.chatId,
         submissionId: execution.input.submissionId }); },
     /** Retains the original rejected error and exposes the background failure through the plugin log. */
-    failure => { execution.status = "failed"; execution.failure = failure; logCharacterFailure("群聊失败", { chatId: execution.input.chatId, submissionId: execution.input.submissionId }, failure); },
+    failure => { execution.status = "failed"; execution.failure = failure; logCharacterFailure("Group chat failed", { chatId: execution.input.chatId, submissionId: execution.input.submissionId }, failure); },
   );
 }
 
@@ -70,7 +70,7 @@ export async function onGroupInputSubmit(event: ToolPkgTypes.ChatInputHookEvent)
     const current = executions.get(chatId);
     if (current !== undefined && current.status === "running") {
       trace.event("block", { reason: "existing_submission", submissionId: current.input.submissionId, status: current.status });
-      return { action: "Block", clearInput: false, message: "上一轮群聊仍在执行，请等待结束或先停止生成", metadata: { submissionId: current.input.submissionId } };
+      return { action: "Block", clearInput: false, message: "The previous group chat round is still running, please wait for it to finish or stop generation first", metadata: { submissionId: current.input.submissionId } };
     }
     if (controller === null) controller = createGroupExecutionController(service, new NativeGroupTurnTransport());
     const work = controller.submit(input);

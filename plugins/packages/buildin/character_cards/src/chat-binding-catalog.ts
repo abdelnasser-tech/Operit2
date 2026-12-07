@@ -7,11 +7,11 @@ export async function listBindableChats(bindings: Pick<CharacterChatBindings, "b
   const result = await Tools.Chat.listAll();
   assertInteger(result.totalCount, "conversation count", 0);
   if (!Array.isArray(result.chats) || result.chats.length !== result.totalCount)
-    throw new Error("对话列表不完整，请刷新后重试");
+    throw new Error("Chat list is incomplete, please refresh and try again");
   const ids = new Set<string>();
   for (const chat of result.chats) {
     requireId(chat.id, "conversation id");
-    if (ids.has(chat.id)) throw new Error("对话列表包含重复记录");
+    if (ids.has(chat.id)) throw new Error("Chat list contains duplicate records");
     ids.add(chat.id);
     assertString(chat.title, "conversation title");
     assertString(chat.updatedAt, "conversation update time");

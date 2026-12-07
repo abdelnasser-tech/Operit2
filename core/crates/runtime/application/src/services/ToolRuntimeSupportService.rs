@@ -601,8 +601,8 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
                 .filter(|(name, _)| !manager.isToolPkgContainer(name))
                 .map(|(name, package)| CatalogToolSource {
                     name,
-                    displayName: package.display_name.resolve(false),
-                    description: package.description.resolve(false),
+                    displayName: package.display_name.resolve(true),
+                    description: package.description.resolve(true),
                 })
                 .collect();
             let (skillPackages, errors) = SkillManager::fromDefaultPaths(

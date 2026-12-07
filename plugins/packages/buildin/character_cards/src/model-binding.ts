@@ -9,7 +9,7 @@ export function characterModelBinding(card: Card, global: ChatModelBinding): Cha
       if (card.chatModelId === null || card.chatModelId.trim() === "") throw new Error("profile.fixedModelId must be nonblank");
       if (card.chatProviderId === null || card.chatProviderId.trim() === "") throw new Error("Fixed model provider must be explicitly selected");
       return { providerId: card.chatProviderId, modelId: card.chatModelId };
-    default: throw new Error("角色卡“" + card.name + "”的模型绑定模式无效，请重新绑定：" + card.chatModelBindingMode);
+    default: throw new Error("Character card “" + card.name + "” has an invalid model binding mode, please rebind: " + card.chatModelBindingMode);
   }
 }
 
@@ -27,15 +27,15 @@ export function sameCharacterModelBinding(left: Card, right: Card): boolean {
 /** Describes the stored binding without changing its mode or selecting a replacement model. */
 export function characterModelBindingStatus(card: Card, models: readonly ModelSummary[]): { needsRebind: boolean; label: string } {
   switch (characterModelBindingMode(card.chatModelBindingMode)) {
-    case "FOLLOW_GLOBAL": return { needsRebind: false, label: "跟随全局模型" };
+    case "FOLLOW_GLOBAL": return { needsRebind: false, label: "Follow global model" };
     case "FIXED_MODEL": {
       const matches = models.filter(
         /** Matches the exact provider and model identities selected by the user. */
         model => model.providerId === card.chatProviderId && model.modelId === card.chatModelId,
       );
-      if (matches.length !== 1) return { needsRebind: true, label: "固定模型绑定无效，请重新绑定" };
+      if (matches.length !== 1) return { needsRebind: true, label: "Fixed model binding is invalid, please rebind" };
       return { needsRebind: false, label: matches[0].providerName + " · " + matches[0].modelId };
     }
-    default: return { needsRebind: true, label: "模型绑定模式无效，请重新绑定" };
+    default: return { needsRebind: true, label: "Model binding mode is invalid, please rebind" };
   }
 }

@@ -41,7 +41,7 @@ export async function embedTexts(texts: readonly string[], settings: MemorySetti
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (settings.cloudEmbeddingApiKey !== "") headers.Authorization = "Bearer " + settings.cloudEmbeddingApiKey;
   const batchSize = settings.cloudEmbeddingBatchSize;
-  assertInteger(batchSize, "Embedding 每批条数", 1);
+  assertInteger(batchSize, "Embedding items per batch", 1);
   let next = 0;
   /** Computes disjoint batches without holding any repository or SQLite transaction. */
   async function worker(): Promise<void> {

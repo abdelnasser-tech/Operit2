@@ -281,26 +281,31 @@ class _ExtensionsPaneState extends State<ExtensionsPane> {
                 sliver: SliverToBoxAdapter(
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: SettingsSegmentedSelector<ExtensionGrouping>(
-                      value: _grouping,
-                      onChanged: _setGrouping,
-                      segments: const <ButtonSegment<ExtensionGrouping>>[
-                        ButtonSegment<ExtensionGrouping>(
-                          value: ExtensionGrouping.kind,
-                          icon: Icon(Icons.category_outlined, size: 16),
-                          label: Text('By type'),
-                        ),
-                        ButtonSegment<ExtensionGrouping>(
-                          value: ExtensionGrouping.location,
-                          icon: Icon(Icons.hub_outlined, size: 16),
-                          label: Text('By location'),
-                        ),
-                        ButtonSegment<ExtensionGrouping>(
-                          value: ExtensionGrouping.status,
-                          icon: Icon(Icons.toggle_on_outlined, size: 16),
-                          label: Text('By status'),
-                        ),
-                      ],
+                    // English labels ("By location") outgrow the row on
+                    // narrow screens; scroll instead of overflowing.
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: SettingsSegmentedSelector<ExtensionGrouping>(
+                        value: _grouping,
+                        onChanged: _setGrouping,
+                        segments: const <ButtonSegment<ExtensionGrouping>>[
+                          ButtonSegment<ExtensionGrouping>(
+                            value: ExtensionGrouping.kind,
+                            icon: Icon(Icons.category_outlined, size: 16),
+                            label: Text('By type'),
+                          ),
+                          ButtonSegment<ExtensionGrouping>(
+                            value: ExtensionGrouping.location,
+                            icon: Icon(Icons.hub_outlined, size: 16),
+                            label: Text('By location'),
+                          ),
+                          ButtonSegment<ExtensionGrouping>(
+                            value: ExtensionGrouping.status,
+                            icon: Icon(Icons.toggle_on_outlined, size: 16),
+                            label: Text('By status'),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

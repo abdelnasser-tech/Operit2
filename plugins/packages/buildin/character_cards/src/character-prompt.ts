@@ -10,8 +10,8 @@ export async function combineCharacterPrompt(
   host: Pick<CharacterRepository, "getTag">,
 ): Promise<string> {
 
-  assertStrings(additionalTagIds, "附加标签");
-  if (promptFunctionType !== "CHAT" && promptFunctionType !== "VOICE") throw new Error("提示词功能类型无效");
+  assertStrings(additionalTagIds, "Additional tags");
+  if (promptFunctionType !== "CHAT" && promptFunctionType !== "VOICE") throw new Error("Invalid prompt function type");
   const parts: string[] = [];
   const setting = card.characterSetting.trim();
   if (setting !== "") parts.push(setting);

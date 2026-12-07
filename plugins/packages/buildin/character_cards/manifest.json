@@ -6,11 +6,11 @@
   "main": "dist/main.js",
   "public_api": "src/api.ts",
   "display_name": {
-    "zh": "角色卡",
+    "zh": "Characters",
     "en": "Characters"
   },
   "description": {
-    "zh": "创建和编辑 AI 角色，或让多个角色一起群聊；每个角色都有自己的记忆库。",
+    "zh": "Create AI characters or put several in a group chat; each keeps its own memory library.",
     "en": "Create AI characters or put several in a group chat; each keeps its own memory library."
   },
   "logo": "package_logo",

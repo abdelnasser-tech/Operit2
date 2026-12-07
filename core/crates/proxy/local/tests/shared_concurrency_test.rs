@@ -1194,10 +1194,10 @@ async fn shared_core_handles_concurrent_application_child_access() {
                     let (method_name, args) = if index % 2 == 0 {
                         (
                             "getToolPkgUiRoutes",
-                            json!({"runtime": "compose_dsl", "useEnglish": false}),
+                            json!({"runtime": "compose_dsl", "useEnglish": true}),
                         )
                     } else {
-                        ("getToolPkgNavigationEntries", json!({"useEnglish": false}))
+                        ("getToolPkgNavigationEntries", json!({"useEnglish": true}))
                     };
                     CoreLinkSharedClient::call(
                         call_proxy.as_ref(),
@@ -1250,7 +1250,7 @@ async fn owned_package_call_releases_locks_while_registry_is_loading() {
     assert!(manager.try_lock().is_ok(), "startup must be able to acquire the canonical manager");
     let unrelated = CoreLinkSharedClient::call(&proxy, CoreCallRequest::new(
         "owned-unrelated", target, "getToolPkgUiRoutes",
-        toCoreValue(json!({"runtime": "compose_dsl", "useEnglish": false})).unwrap()));
+        toCoreValue(json!({"runtime": "compose_dsl", "useEnglish": true})).unwrap()));
     let response = tokio::time::timeout(Duration::from_secs(2), unrelated).await.unwrap();
     assert!(response.result.is_ok(), "another application child call must remain available");
     readiness.fail("original startup error".into());

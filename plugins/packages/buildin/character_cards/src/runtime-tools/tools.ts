@@ -3,11 +3,11 @@
     "api_version": "2.0.0",
   "name": "character_memory",
   "display_name": {
-    "zh": "角色记忆",
+    "zh": "Character Memory",
     "en": "Character Memory"
   },
   "description": {
-    "zh": "通过角色插件的记录数据库读写记忆和关系，通过文件接口读写文档。",
+    "zh": "Read and edit memories and relationships in the character record database, and documents through the file interface.",
     "en": "Read and edit memories and relationships in the character record database, and documents through the file interface."
   },
   "tools": [

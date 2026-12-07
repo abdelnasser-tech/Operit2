@@ -17,7 +17,7 @@ interface ManagementState { snapshot: Snapshot | null; busy: boolean; error: str
 /** Resolves the memory owner selected in the persisted character configuration. */
 export function cardMemoryTarget(card: Card): MemoryTarget {
   if (card.memoryBindingMode === "SHARED") {
-    if (card.sharedMemoryId === null) throw new Error("请先为角色绑定共享记忆库");
+    if (card.sharedMemoryId === null) throw new Error("Please bind a shared memory library to the character first");
     return { ownerKey: "shared:" + card.sharedMemoryId, name: card.name };
   }
   return { ownerKey: "character:" + card.id, name: card.name };
@@ -25,11 +25,11 @@ export function cardMemoryTarget(card: Card): MemoryTarget {
 
 /** Names a persisted chat binding without substituting the current global role. */
 export function chatBindingLabel(selection: string | null, snapshot: Snapshot): string {
-  if (selection === null) return "未绑定角色";
-  if (selection === "model:chat") return "仅使用模型";
+  if (selection === null) return "Unbound character";
+  if (selection === "model:chat") return "Model only";
   for (const card of snapshot.cards) if (selection === "card:" + card.id) return card.name;
-  for (const group of snapshot.groups) if (selection === "group:" + group.id) return "群组 · " + group.name;
-  return "原角色已失效";
+  for (const group of snapshot.groups) if (selection === "group:" + group.id) return "Group · " + group.name;
+  return "Original character no longer valid";
 }
 
 /** Owns both management routes entirely in DSL, reusing the existing entity editor. */
@@ -79,46 +79,46 @@ export function renderManagement(ctx: ComposeDslContext, view: "characters" | "m
     await act(async () => {
       const panel = live.current.panel; if (panel?.type !== "binding") return;
       const draft = panel.draft, selection = draft.selection, snapshot = live.current.snapshot!;
-      if (selection === "") throw new Error("请选择角色卡或群组");
+      if (selection === "") throw new Error("Please select a character card or group");
       requireChatSelection(selection, snapshot.cards, snapshot.groups);
       const ids = draft.selected.filter(id => draft.chats.some(chat => chat.id === id && chat.selection !== selection));
-      if (ids.length === 0) throw new Error("请选择要绑定的对话");
+      if (ids.length === 0) throw new Error("Please select chats to bind");
       const next = { ...draft, chats: draft.chats.map(chat => ({ ...chat })), failures: {} as Record<string, string>, completed: 0, total: ids.length, selected: [...ids] };
       update({ panel: { type: "binding", draft: next } });
       for (const chatId of ids) {
         try {
           const result = await uiRequest({ action: "writeChatBinding", chatId, selection });
-          if (result.chatId !== chatId || result.selection !== selection) throw new Error("绑定结果与请求不一致");
+          if (result.chatId !== chatId || result.selection !== selection) throw new Error("Bind result does not match the request");
           next.chats.find(chat => chat.id === chatId)!.selection = selection;
           next.selected = next.selected.filter(id => id !== chatId);
         } catch (error) { next.failures[chatId] = String(error); }
         next.completed++; update({ panel: { type: "binding", draft: { ...next } } });
       }
-      if (next.selected.length === 0) update({ panel: null, notice: "已绑定 " + ids.length + " 条对话" });
-      else update({ error: "部分对话未完成绑定，已保留失败选择，可重试。" });
+      if (next.selected.length === 0) update({ panel: null, notice: "Bound " + ids.length + " chats" });
+      else update({ error: "Some chats failed to bind; the failed selection was kept so you can retry." });
     });
   }
   /** Renders draft controls without mounting an HTML page behind them. */
   function panelBody(panel: ManagementPanel): ComposeNode[] {
     switch (panel.type) {
-      case "store": return [ui.field("store-name", "名称", panel.store.name, name => update({ panel: { ...panel, store: { ...panel.store, name } } })), ui.primary("store-save", "保存", () => act(async () => { const current = live.current.panel; if (current?.type !== "store") return; update({ snapshot: await uiRequest({ action: "saveStore", store: current.store, create: current.create }), panel: null }); }))];
-      case "delete-store": return [ui.text("删除共享记忆库「" + panel.name + "」？此操作会影响关联角色。"), ui.primary("store-delete-confirm", "确认删除", () => act(async () => update({ snapshot: await uiRequest({ action: "deleteStore", id: panel.id }), panel: null })))];
-      case "import": return [...(panel.entity === "card" ? [ui.choose("import-format", "角色格式", panel.format, [{ id: "operit", label: "Operit JSON" }, { id: "tavern", label: "Tavern JSON" }], format => update({ panel: { ...panel, format: format as "operit" | "tavern" } }))] : []),
-        ui.text(panel.entity === "card" ? "选择角色卡 JSON 文件，支持 Operit 和 Tavern 格式。" : "选择群组导出的 Operit JSON 文件。"),
-        ui.primary("import-submit", "选择 JSON 文件并导入", () => act(async () => { const current = live.current.panel; if (current?.type !== "import") return; const content = await readUiJson(ctx); if (content === null) return; update({ snapshot: await uiRequest(current.entity === "card" ? { action: "importCharacter", format: current.format, content } : { action: "importGroup", content }), panel: null, notice: "导入完成" }); }))];
+      case "store": return [ui.field("store-name", "Name", panel.store.name, name => update({ panel: { ...panel, store: { ...panel.store, name } } })), ui.primary("store-save", "Save", () => act(async () => { const current = live.current.panel; if (current?.type !== "store") return; update({ snapshot: await uiRequest({ action: "saveStore", store: current.store, create: current.create }), panel: null }); }))];
+      case "delete-store": return [ui.text("Delete shared memory library “" + panel.name + "”? This will affect linked characters."), ui.primary("store-delete-confirm", "Confirm deletion", () => act(async () => update({ snapshot: await uiRequest({ action: "deleteStore", id: panel.id }), panel: null })))];
+      case "import": return [...(panel.entity === "card" ? [ui.choose("import-format", "Character format", panel.format, [{ id: "operit", label: "Operit JSON" }, { id: "tavern", label: "Tavern JSON" }], format => update({ panel: { ...panel, format: format as "operit" | "tavern" } }))] : []),
+        ui.text(panel.entity === "card" ? "Select a character card JSON file. Operit and Tavern formats are supported." : "Select an Operit JSON file exported from a group."),
+        ui.primary("import-submit", "Select a JSON file and import", () => act(async () => { const current = live.current.panel; if (current?.type !== "import") return; const content = await readUiJson(ctx); if (content === null) return; update({ snapshot: await uiRequest(current.entity === "card" ? { action: "importCharacter", format: current.format, content } : { action: "importGroup", content }), panel: null, notice: "Import complete" }); }))];
       case "binding": {
         const draft = panel.draft, snapshot = state.snapshot!;
         const query = draft.query.trim().toLocaleLowerCase();
         const visible = draft.chats.filter(chat => (!draft.unbound || chat.selection === null || chat.selection === "model:chat") && (query === "" || [chat.title, chatBindingLabel(chat.selection, snapshot)].some(text => text.toLocaleLowerCase().includes(query))));
         const selectable = visible.filter(chat => chat.selection !== draft.selection);
         const all = selectable.length > 0 && selectable.every(chat => draft.selected.includes(chat.id));
-        return [ui.text("为已有对话指定角色卡或群组", true), ui.text("绑定后，对话将使用所选角色卡或群组继续交流。已有绑定会被替换。"),
-          ui.choose("binding-selection", "绑定到角色卡或群组", draft.selection, [...snapshot.cards.map(card => ({ id: "card:" + card.id, label: "角色卡 · " + card.name })), ...snapshot.groups.map(group => ({ id: "group:" + group.id, label: "群组 · " + group.name }))], selection => bindingChange({ selection, selected: draft.selected.filter(id => draft.chats.some(chat => chat.id === id && chat.selection !== selection)), failures: {} })),
-          ui.field("binding-query", "搜索对话或当前角色", draft.query, query => bindingChange({ query })), ctx.UI.Row({ fillMaxWidth: true, verticalAlignment: "center", spacing: 8 }, [ctx.UI.Box({ weight: 1 }, ui.choices("binding-filter", "", draft.unbound ? "unbound" : "all", [{ id: "all", label: "全部对话" }, { id: "unbound", label: "未绑定" }], value => bindingChange({ unbound: value === "unbound" }))),
-          ui.button("binding-select-visible", all ? "取消全选结果" : "全选结果", () => { const selected = new Set(draft.selected); for (const chat of selectable) { if (all) selected.delete(chat.id); else selected.add(chat.id); } bindingChange({ selected: [...selected] }); }, draft.selection !== "")]),
-          ui.text(state.busy ? `正在绑定 ${draft.completed}/${draft.total}` : `已选择 ${draft.selected.length} 条 · 筛选出 ${visible.length} 条`, false, "binding-status"),
-          ...visible.map(chat => ctx.UI.Row({ key: "binding-chat:" + chat.id, fillMaxWidth: true, verticalAlignment: "center", spacing: 8 }, [ctx.UI.Checkbox({ key: "binding-check:" + chat.id, checked: draft.selected.includes(chat.id), enabled: !state.busy && draft.selection !== "" && chat.selection !== draft.selection, onCheckedChange: checked => bindingChange({ selected: checked ? [...new Set([...draft.selected, chat.id])] : draft.selected.filter(id => id !== chat.id) }) }), ctx.UI.Column({ weight: 1, spacing: 4 }, [ui.text(chat.title + (chat.isCurrent ? " · 当前对话" : ""), true), ui.text(chatBindingLabel(chat.selection, snapshot) + ` · ${chat.messageCount} 条消息`), ...(draft.failures[chat.id] ? [ui.text(draft.failures[chat.id])] : [])])])),
-          ...(visible.length === 0 ? [ui.text("没有符合条件的对话")] : []), ui.primary("binding-submit", state.busy ? "绑定中…" : draft.selected.length > 0 ? `绑定 ${draft.selected.length} 条对话` : "绑定对话", submitBindings, draft.selection !== "" && draft.selected.length > 0)];
+        return [ui.text("Assign a character card or group to existing chats", true), ui.text("After binding, chats will continue with the selected character card or group. Any existing binding will be replaced."),
+          ui.choose("binding-selection", "Bind to a character card or group", draft.selection, [...snapshot.cards.map(card => ({ id: "card:" + card.id, label: "Character card · " + card.name })), ...snapshot.groups.map(group => ({ id: "group:" + group.id, label: "Group · " + group.name }))], selection => bindingChange({ selection, selected: draft.selected.filter(id => draft.chats.some(chat => chat.id === id && chat.selection !== selection)), failures: {} })),
+          ui.field("binding-query", "Search chats or current character", draft.query, query => bindingChange({ query })), ctx.UI.Row({ fillMaxWidth: true, verticalAlignment: "center", spacing: 8 }, [ctx.UI.Box({ weight: 1 }, ui.choices("binding-filter", "", draft.unbound ? "unbound" : "all", [{ id: "all", label: "All chats" }, { id: "unbound", label: "Not bound" }], value => bindingChange({ unbound: value === "unbound" }))),
+          ui.button("binding-select-visible", all ? "Deselect all results" : "Select all results", () => { const selected = new Set(draft.selected); for (const chat of selectable) { if (all) selected.delete(chat.id); else selected.add(chat.id); } bindingChange({ selected: [...selected] }); }, draft.selection !== "")]),
+          ui.text(state.busy ? `Binding ${draft.completed}/${draft.total}` : `Selected ${draft.selected.length} · Filtered to ${visible.length}`, false, "binding-status"),
+          ...visible.map(chat => ctx.UI.Row({ key: "binding-chat:" + chat.id, fillMaxWidth: true, verticalAlignment: "center", spacing: 8 }, [ctx.UI.Checkbox({ key: "binding-check:" + chat.id, checked: draft.selected.includes(chat.id), enabled: !state.busy && draft.selection !== "" && chat.selection !== draft.selection, onCheckedChange: checked => bindingChange({ selected: checked ? [...new Set([...draft.selected, chat.id])] : draft.selected.filter(id => id !== chat.id) }) }), ctx.UI.Column({ weight: 1, spacing: 4 }, [ui.text(chat.title + (chat.isCurrent ? " · Current chat" : ""), true), ui.text(chatBindingLabel(chat.selection, snapshot) + ` · ${chat.messageCount} messages`), ...(draft.failures[chat.id] ? [ui.text(draft.failures[chat.id])] : [])])])),
+          ...(visible.length === 0 ? [ui.text("No matching chats")] : []), ui.primary("binding-submit", state.busy ? "Binding…" : draft.selected.length > 0 ? `Bind ${draft.selected.length} chats` : "Bind chats", submitBindings, draft.selection !== "" && draft.selected.length > 0)];
       }
     }
   }
@@ -130,53 +130,53 @@ export function renderManagement(ctx: ComposeDslContext, view: "characters" | "m
   if (state.notice !== "") children.push(ui.text(state.notice));
   if (snapshot !== null) {
     if (view === "characters") {
-      children.push(ctx.UI.Row({ key: "management-actions", fillMaxWidth: true, paddingBottom: 8, horizontalArrangement: "end", verticalAlignment: "center" }, [ui.sectionAction("bind-chats", "绑定对话", "ChatBubbleOutline", () => bindings(""), snapshot.cards.length + snapshot.groups.length > 0)]));
+      children.push(ctx.UI.Row({ key: "management-actions", fillMaxWidth: true, paddingBottom: 8, horizontalArrangement: "end", verticalAlignment: "center" }, [ui.sectionAction("bind-chats", "Bind chats", "ChatBubbleOutline", () => bindings(""), snapshot.cards.length + snapshot.groups.length > 0)]));
       const cards = snapshot.cards.map(card => {
         const active = "CharacterCard" in snapshot.active && snapshot.active.CharacterCard.id === card.id;
-        return ui.tile("card:" + card.id, card.name, card.description, [card.chatModelBindingMode === "FIXED_MODEL" ? "固定模型配置" : "跟随全局模型", card.memoryBindingMode === "SHARED" ? "共享记忆" : "角色记忆", ...snapshot.tags.filter(tag => card.attachedTagIds.includes(tag.id)).map(tag => tag.name)], [
-          ui.iconButton("card-bind:" + card.id, "绑定对话", "ChatBubbleOutline", () => bindings("card:" + card.id)),
-          ui.iconButton("card-memory:" + card.id, "打开记忆图谱", "AccountTreeOutlined", () => act(async () => memory(cardMemoryTarget(card)))),
-          ui.iconButton("card-user:" + card.id, "编辑用户资料", "AccountBoxOutlined", () => act(async () => memory(cardMemoryTarget(card), "profile"))),
-          active ? ui.activePill() : ui.sectionAction("card-activate:" + card.id, "使用", "", () => act(async () => update({ snapshot: await uiRequest({ action: "activate", type: "card", id: card.id }) }))),
+        return ui.tile("card:" + card.id, card.name, card.description, [card.chatModelBindingMode === "FIXED_MODEL" ? "Fixed model config" : "Follow global model", card.memoryBindingMode === "SHARED" ? "Shared memory" : "Character memory", ...snapshot.tags.filter(tag => card.attachedTagIds.includes(tag.id)).map(tag => tag.name)], [
+          ui.iconButton("card-bind:" + card.id, "Bind chats", "ChatBubbleOutline", () => bindings("card:" + card.id)),
+          ui.iconButton("card-memory:" + card.id, "Open memory graph", "AccountTreeOutlined", () => act(async () => memory(cardMemoryTarget(card)))),
+          ui.iconButton("card-user:" + card.id, "Edit user profile", "AccountBoxOutlined", () => act(async () => memory(cardMemoryTarget(card), "profile"))),
+          active ? ui.activePill() : ui.sectionAction("card-activate:" + card.id, "Use", "", () => act(async () => update({ snapshot: await uiRequest({ action: "activate", type: "card", id: card.id }) }))),
         ], active, () => entity({ mode: "edit", entity: "card", id: card.id }), card.avatarUri ?? state.defaultAvatar);
       });
-      children.push(ui.section("character-section", "角色卡", "BadgeOutlined", [ui.menu("add-card", "添加", "Add", [{ key: "create-card", label: "新建角色卡", name: "Add", action: () => entity({ mode: "create", entity: "card", id: "" }) }, { key: "import-card", label: "导入角色卡", name: "Upload", action: () => update({ panel: { type: "import", entity: "card", format: "operit" } }) }])], cards.length === 0 ? [ui.text("还没有角色卡，点击创建添加角色。")] : cards));
+      children.push(ui.section("character-section", "Character cards", "BadgeOutlined", [ui.menu("add-card", "Add", "Add", [{ key: "create-card", label: "Create character card", name: "Add", action: () => entity({ mode: "create", entity: "card", id: "" }) }, { key: "import-card", label: "Import character card", name: "Upload", action: () => update({ panel: { type: "import", entity: "card", format: "operit" } }) }])], cards.length === 0 ? [ui.text("No character cards yet. Tap Create to add one.")] : cards));
       const groups = snapshot.groups.map(group => {
         const active = "CharacterGroup" in snapshot.active && snapshot.active.CharacterGroup.id === group.id;
-        return ui.tile("group:" + group.id, group.name, group.members.map(member => snapshot.cards.find(card => card.id === member.characterCardId)?.name ?? "已删除角色").join("、"), [`${group.members.length} 个角色`], [ui.iconButton("group-bind:" + group.id, "绑定对话", "ChatBubbleOutline", () => bindings("group:" + group.id)), active ? ui.activePill() : ui.sectionAction("group-activate:" + group.id, "使用", "", () => act(async () => update({ snapshot: await uiRequest({ action: "activate", type: "group", id: group.id }) })))], active, () => entity({ mode: "edit", entity: "group", id: group.id }), null, "GroupsOutlined", renderGroupAvatar(ctx, groupPortrait(group, snapshot.cards), state.defaultAvatar, 32, "management-avatar:" + group.id));
+        return ui.tile("group:" + group.id, group.name, group.members.map(member => snapshot.cards.find(card => card.id === member.characterCardId)?.name ?? "Removed character").join(", "), [`${group.members.length} characters`], [ui.iconButton("group-bind:" + group.id, "Bind chats", "ChatBubbleOutline", () => bindings("group:" + group.id)), active ? ui.activePill() : ui.sectionAction("group-activate:" + group.id, "Use", "", () => act(async () => update({ snapshot: await uiRequest({ action: "activate", type: "group", id: group.id }) })))], active, () => entity({ mode: "edit", entity: "group", id: group.id }), null, "GroupsOutlined", renderGroupAvatar(ctx, groupPortrait(group, snapshot.cards), state.defaultAvatar, 32, "management-avatar:" + group.id));
       });
-      children.push(ui.section("group-section", "群组", "GroupsOutlined", [ui.menu("add-group", "添加", "Add", [{ key: "create-group", label: "新建群组", name: "Add", action: () => entity({ mode: "create", entity: "group", id: "" }) }, { key: "import-group", label: "导入群组", name: "Upload", action: () => update({ panel: { type: "import", entity: "group", format: "operit" } }) }])], groups.length === 0 ? [ui.text("还没有群组，点击添加创建或导入群组。")] : groups));
+      children.push(ui.section("group-section", "Groups", "GroupsOutlined", [ui.menu("add-group", "Add", "Add", [{ key: "create-group", label: "Create group", name: "Add", action: () => entity({ mode: "create", entity: "group", id: "" }) }, { key: "import-group", label: "Import group", name: "Upload", action: () => update({ panel: { type: "import", entity: "group", format: "operit" } }) }])], groups.length === 0 ? [ui.text("No groups yet. Tap Add to create or import one.")] : groups));
     } else {
       const global: ComposeNode[] = [];
-      for (const [key, label, description] of [["userDescriptionEnabled", "向模型提供用户资料", "聊天执行时提供用户资料；关闭不会删除 USER.md 或改写历史记录。"], ["autoUpdateEnabled", "自动更新记忆库", "允许自动候选入队和定时提取；关闭不会取消手动历史重建。"]] as const) global.push(ctx.UI.Row({ fillMaxWidth: true, spacing: 16, paddingVertical: 10, verticalAlignment: "center" }, [ctx.UI.Column({ weight: 1, spacing: 4 }, [ctx.UI.Text({ text: label, fontSize: 14 }), ctx.UI.Text({ text: description, fontSize: 12, color: ctx.MaterialTheme.colorScheme.onSurfaceVariant })]), ctx.UI.Switch({ key: "memory-preference:" + key, checked: snapshot.memoryPreferences[key], enabled: !state.busy, onCheckedChange: value => act(async () => { const memoryPreferences = await uiRequest({ action: "writeGlobalMemoryPreference", key, value }); update({ snapshot: { ...live.current.snapshot!, memoryPreferences } }); }) })]));
-      children.push(ui.section("global-memory-section", "全局记忆设置", "Tune", [], global));
+      for (const [key, label, description] of [["userDescriptionEnabled", "Provide user profile to the model", "User profile is provided when running chats; turning this off will not delete USER.md or rewrite history."], ["autoUpdateEnabled", "Auto-update memory library", "Allows automatic candidates to queue and scheduled extraction; turning this off will not cancel manual history rebuilds."]] as const) global.push(ctx.UI.Row({ fillMaxWidth: true, spacing: 16, paddingVertical: 10, verticalAlignment: "center" }, [ctx.UI.Column({ weight: 1, spacing: 4 }, [ctx.UI.Text({ text: label, fontSize: 14 }), ctx.UI.Text({ text: description, fontSize: 12, color: ctx.MaterialTheme.colorScheme.onSurfaceVariant })]), ctx.UI.Switch({ key: "memory-preference:" + key, checked: snapshot.memoryPreferences[key], enabled: !state.busy, onCheckedChange: value => act(async () => { const memoryPreferences = await uiRequest({ action: "writeGlobalMemoryPreference", key, value }); update({ snapshot: { ...live.current.snapshot!, memoryPreferences } }); }) })]));
+      children.push(ui.section("global-memory-section", "Global memory settings", "Tune", [], global));
       /** Keeps graph, USER.md and settings as three separate original entries. */
       function ownerActions(target: MemoryTarget, scope = ""): ComposeNode[] {
-        if (!snapshot!.memoryOwnerKeys.includes(target.ownerKey)) return [ui.sectionAction("library-create:" + target.ownerKey + scope, target.ownerKey.startsWith("character:") ? "新建角色卡记忆库" : "新建共享记忆库", "Add", () => act(async () => update({ snapshot: await uiRequest({ action: "createMemoryLibrary", ownerKey: target.ownerKey }) })))];
-        return [ui.iconButton("library-open:" + target.ownerKey + scope, "记忆图谱", "AccountTreeOutlined", () => memory(target)), ui.iconButton("library-user:" + target.ownerKey + scope, "用户资料 · USER.md", "AccountBoxOutlined", () => memory(target, "profile")), ui.iconButton("library-settings:" + target.ownerKey + scope, "记忆设置", "Tune", () => memory(target, "settings"))];
+        if (!snapshot!.memoryOwnerKeys.includes(target.ownerKey)) return [ui.sectionAction("library-create:" + target.ownerKey + scope, target.ownerKey.startsWith("character:") ? "Create character card memory library" : "Create shared memory library", "Add", () => act(async () => update({ snapshot: await uiRequest({ action: "createMemoryLibrary", ownerKey: target.ownerKey }) })))];
+        return [ui.iconButton("library-open:" + target.ownerKey + scope, "Memory graph", "AccountTreeOutlined", () => memory(target)), ui.iconButton("library-user:" + target.ownerKey + scope, "User profile · USER.md", "AccountBoxOutlined", () => memory(target, "profile")), ui.iconButton("library-settings:" + target.ownerKey + scope, "Memory settings", "Tune", () => memory(target, "settings"))];
       }
-      const stores = snapshot.stores.map(store => ui.tile("store:" + store.id, store.name, "", [`${snapshot.cards.filter(card => card.memoryBindingMode === "SHARED" && card.sharedMemoryId === store.id).length} 个角色绑定`], [...ownerActions({ ownerKey: "shared:" + store.id, name: store.name }), ui.iconButton("store-edit:" + store.id, "编辑共享记忆库", "EditOutlined", () => update({ panel: { type: "store", create: false, store: { id: store.id, name: store.name } } })), ui.iconButton("store-delete:" + store.id, "删除共享记忆库", "DeleteOutline", () => update({ panel: { type: "delete-store", id: store.id, name: store.name } }))], false, undefined, null, "HubOutlined"));
-      children.push(ui.section("shared-memory-section", "共享记忆库", "HubOutlined", [ui.sectionAction("create-store", "创建", "Add", () => update({ panel: { type: "store", create: true, store: { id: "", name: "" } } }))], stores.length === 0 ? [ui.text("当前还没有共享记忆库，创建后可被多个角色卡挂载共享。")] : stores));
+      const stores = snapshot.stores.map(store => ui.tile("store:" + store.id, store.name, "", [`${snapshot.cards.filter(card => card.memoryBindingMode === "SHARED" && card.sharedMemoryId === store.id).length} characters bound`], [...ownerActions({ ownerKey: "shared:" + store.id, name: store.name }), ui.iconButton("store-edit:" + store.id, "Edit shared memory library", "EditOutlined", () => update({ panel: { type: "store", create: false, store: { id: store.id, name: store.name } } })), ui.iconButton("store-delete:" + store.id, "Delete shared memory library", "DeleteOutline", () => update({ panel: { type: "delete-store", id: store.id, name: store.name } }))], false, undefined, null, "HubOutlined"));
+      children.push(ui.section("shared-memory-section", "Shared memory library", "HubOutlined", [ui.sectionAction("create-store", "Create", "Add", () => update({ panel: { type: "store", create: true, store: { id: "", name: "" } } }))], stores.length === 0 ? [ui.text("No shared memory library yet. Once created, it can be mounted and shared by multiple character cards.")] : stores));
       const cards = snapshot.cards.map(card => {
         const missing = card.memoryBindingMode === "SHARED" && !snapshot.stores.some(store => store.id === card.sharedMemoryId);
         const target = missing ? null : cardMemoryTarget(card);
         const active = "CharacterCard" in snapshot.active && snapshot.active.CharacterCard.id === card.id;
-        return ui.tile("memory-card:" + card.id, card.name, "", [card.memoryBindingMode === "SHARED" ? "共享记忆" : "角色记忆", ...(missing ? ["需要重新绑定记忆库"] : target !== null && !snapshot.memoryOwnerKeys.includes(target.ownerKey) ? ["当前角色无记忆库"] : []), ...(active ? ["当前使用"] : [])], target === null ? [ui.sectionAction("memory-rebind:" + card.id, "重新绑定记忆库", "EditOutlined", () => entity({ mode: "edit", entity: "card", id: card.id }))] : ownerActions(target, card.memoryBindingMode === "SHARED" ? ":card:" + card.id : ""), active, undefined, card.avatarUri ?? state.defaultAvatar);
+        return ui.tile("memory-card:" + card.id, card.name, "", [card.memoryBindingMode === "SHARED" ? "Shared memory" : "Character memory", ...(missing ? ["Memory library needs rebinding"] : target !== null && !snapshot.memoryOwnerKeys.includes(target.ownerKey) ? ["This character has no memory library"] : []), ...(active ? ["Currently in use"] : [])], target === null ? [ui.sectionAction("memory-rebind:" + card.id, "Rebind memory library", "EditOutlined", () => entity({ mode: "edit", entity: "card", id: card.id }))] : ownerActions(target, card.memoryBindingMode === "SHARED" ? ":card:" + card.id : ""), active, undefined, card.avatarUri ?? state.defaultAvatar);
       });
-      children.push(ui.section("character-memory-section", "角色记忆库", "BadgeOutlined", [], cards));
+      children.push(ui.section("character-memory-section", "Character memory library", "BadgeOutlined", [], cards));
     }
-  } else children.push(ui.text(state.busy ? "正在读取…" : "尚未读取成功，请重试"));
+  } else children.push(ui.text(state.busy ? "Loading…" : "Not loaded yet, please retry"));
   const overlays: ComposeNode[] = [];
   if (state.panel !== null) {
     const panel = state.panel, fields = panelBody(panel), submit = fields.pop()!;
     const close = (): void => { if (!live.current.busy) update({ panel: null, error: "" }); };
-    const title = panel.type === "binding" ? "批量绑定对话" : panel.type === "import" ? panel.entity === "card" ? "导入角色卡" : "导入群组" : panel.type === "delete-store" ? "删除共享记忆库" : panel.create ? "创建共享记忆库" : "编辑共享记忆库";
+    const title = panel.type === "binding" ? "Bulk bind chats" : panel.type === "import" ? panel.entity === "card" ? "Import character card" : "Import group" : panel.type === "delete-store" ? "Delete shared memory library" : panel.create ? "Create shared memory library" : "Edit shared memory library";
     const messages = state.error === "" ? [] : [ctx.UI.Text({ text: state.error, color: ctx.MaterialTheme.colorScheme.error })];
     const body = panel.type === "binding" ? ctx.UI.Column({ fillMaxSize: true }, [
       ctx.UI.Column({ fillMaxWidth: true, paddingHorizontal: 18, spacing: 6 }, fields.filter(node => !String(node.props?.key ?? "").startsWith("binding-chat:") && node.props?.key !== "binding-status")),
       ui.list("binding-chat-list", [...messages, ...fields.filter(node => String(node.props?.key ?? "").startsWith("binding-chat:"))]),
     ]) : ui.list("management-form", [...messages, ...fields]);
-    const cancel = ui.button("management-back", "取消", close);
+    const cancel = ui.button("management-back", "Cancel", close);
     const status = fields.find(node => node.props?.key === "binding-status");
     const footer = panel.type !== "binding" ? [cancel, submit] : [ui.size.width <= 600
       ? ctx.UI.Column({ fillMaxWidth: true, spacing: 8 }, [status!, ctx.UI.Row({ fillMaxWidth: true, horizontalArrangement: "end", verticalAlignment: "center", spacing: 8 }, [cancel, submit])])

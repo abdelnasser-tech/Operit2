@@ -250,7 +250,7 @@ impl PackageRegistryScanner {
         let scanned = async {
             let manifest = ToolPkgArchiveParser::readToolPkgManifest(bytes)?;
             packageName = Some(manifest.toolpkgId.clone());
-            displayName = manifest.displayName.resolve(false);
+            displayName = manifest.displayName.resolve(true);
             if !isBuiltIn {
                 if let Some(issue) = activation.shadowedIssue(&manifest.toolpkgId, configScope.as_str(), sourcePath) {
                     result.issues.push(issue);
@@ -337,7 +337,7 @@ impl PackageRegistryScanner {
                     snapshot.toolPkgLoadIssues.push(newToolPkgLoadIssue(
                         result.sourcePath.clone(),
                         Some(packageMetadata.name.clone()),
-                        packageMetadata.display_name.resolve(false),
+                        packageMetadata.display_name.resolve(true),
                         "duplicate_package",
                         format!(
                             "A package with name '{}' is already registered",
@@ -360,7 +360,7 @@ impl PackageRegistryScanner {
                         snapshot.toolPkgLoadIssues.push(newToolPkgLoadIssue(
                             result.sourcePath.clone(),
                             Some(loadResult.containerPackage.name.clone()),
-                            loadResult.containerRuntime.displayName.resolve(false),
+                            loadResult.containerRuntime.displayName.resolve(true),
                             "duplicate_package",
                             error,
                             "toolpkg",
@@ -369,7 +369,7 @@ impl PackageRegistryScanner {
                     }
                 }
                 let packageName = loadResult.containerPackage.name.clone();
-                let displayName = loadResult.containerRuntime.displayName.resolve(false);
+                let displayName = loadResult.containerRuntime.displayName.resolve(true);
                 if !RuntimePackageManager::registerToolPkgInto(
                     loadResult,
                     &mut snapshot.availablePackages,

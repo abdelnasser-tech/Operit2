@@ -21,7 +21,7 @@ export async function migrateCharacterAvatars(storage: CharacterStorage): Promis
     if (target === undefined) {
       const original = await Tools.Files.exists(source);
       if (!original.exists) {
-        console.warn("[character_cards] 旧头像文件缺失，保留原引用；请在保有图片的原设备升级或重新选择头像：" + source);
+        console.warn("[character_cards] Old avatar file is missing; keeping the original reference. Please upgrade on the device that still has the image, or pick the avatar again: " + source);
         continue;
       }
       if (original.isDirectory) throw new Error("Legacy avatar is a directory: " + source);

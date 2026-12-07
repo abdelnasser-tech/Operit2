@@ -17,5 +17,5 @@ export function test_connection(): { passed: boolean } {
 
 /** Never invoke state-changing hooks or fabricate a tool success for a UI-only plugin. */
 export function test_tool_call(): { passed: boolean; message: string } {
-  return { passed: false, message: "此插件仅提供界面或聊天钩子，没有业务工具" };
+  return { passed: false, message: "This plugin only provides UI or chat hooks and has no business tools" };
 }

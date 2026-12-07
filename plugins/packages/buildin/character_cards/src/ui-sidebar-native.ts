@@ -137,7 +137,7 @@ export function renderSidebarScreen(ctx: ComposeDslContext): ComposeNode {
       case "renameChat": await Tools.Chat.updateTitle(staged.id, staged.name); break;
       case "deleteChat": await Tools.Chat.deleteChat(staged.id); break;
       case "create": {
-        const name = staged.name.trim(); if (name === "") throw new Error("分组名称不能为空");
+        const name = staged.name.trim(); if (name === "") throw new Error("Group name cannot be empty");
         const selection = scopeFor(staged.id).ownerSelection;
         const created = await Tools.Chat.createNew({ setAsCurrentChat: false, input: selection === null ? null : createChatInput(selection) });
         await Tools.Chat.updateGroup([created.chatId], name);
@@ -240,14 +240,14 @@ export function renderSidebarScreen(ctx: ComposeDslContext): ComposeNode {
   function menu(kind: "group" | "chat" | "ungrouped", id: string): ComposeNode {
     if (kind === "chat") {
       const chat = chatFor(id);
-      return ctx.UI.PopupMenu({ key: "sidebar-chat-menu-" + id, width: 22, height: 22, tooltip: "对话操作", enabled: !state.busy,
-        items: [ { label: "搜索消息", icon: "Search" },
-          { label: "查看收藏", icon: "StarBorder" },
-          { label: "编辑名称", icon: "Edit" },
-          { label: chat.pinned ? "取消置顶" : "置顶", icon: "PushPin" },
-          { label: chat.locked ? "解锁" : "锁定", icon: chat.locked ? "LockOpen" : "Lock" },
-          ...(chat.parentChatId !== null ? [{ label: "提升为主对话", icon: "VerticalAlignTop" }] : []),
-          { label: "删除", icon: "DeleteOutline", danger: true } ],
+      return ctx.UI.PopupMenu({ key: "sidebar-chat-menu-" + id, width: 22, height: 22, tooltip: "Chat actions", enabled: !state.busy,
+        items: [ { label: "Search messages", icon: "Search" },
+          { label: "View starred", icon: "StarBorder" },
+          { label: "Edit name", icon: "Edit" },
+          { label: chat.pinned ? "Unpin" : "Pin", icon: "PushPin" },
+          { label: chat.locked ? "Unlock" : "Lock", icon: chat.locked ? "LockOpen" : "Lock" },
+          ...(chat.parentChatId !== null ? [{ label: "Promote to main chat", icon: "VerticalAlignTop" }] : []),
+          { label: "Delete", icon: "DeleteOutline", danger: true } ],
         onSelected: async (index: number) => {
           if (index === 0) return lookupMessages(id, false);
           else if (index === 1) return lookupMessages(id, true);
@@ -264,31 +264,31 @@ export function renderSidebarScreen(ctx: ComposeDslContext): ComposeNode {
       const scope = scopeFor(id);
       const pinned = scope.ungrouped.length > 0 && scope.ungrouped.every(chat => chat.pinned);
       return ctx.UI.PopupMenu({ key: "sidebar-ungrouped-menu-" + id, width: 22, height: 22,
-        menuMaxWidth: 138, tooltip: "分组操作", enabled: !state.busy && state.data !== null,
-        items: [{label:"新建对话",icon:"AddCommentOutlined"}, {label:"编辑名称",icon:"EditOutlined"},
-          {label:pinned ? "取消置顶" : "置顶",icon:pinned ? "PushPinOutlined" : "PushPinRounded"},
-          {label:"删除",icon:"DeleteOutlineRounded",danger:true,dividerBefore:true}],
+        menuMaxWidth: 138, tooltip: "Group actions", enabled: !state.busy && state.data !== null,
+        items: [{label:"New chat",icon:"AddCommentOutlined"}, {label:"Edit name",icon:"EditOutlined"},
+          {label:pinned ? "Unpin" : "Pin",icon:pinned ? "PushPinOutlined" : "PushPinRounded"},
+          {label:"Delete",icon:"DeleteOutlineRounded",danger:true,dividerBefore:true}],
         onSelected: async (index: number) => {
           if (index === 0) return createChat(scope.ownerSelection ?? "", null);
-          if (index === 1) dialog("renameUngrouped", id, "未分组");
+          if (index === 1) dialog("renameUngrouped", id, "Ungrouped");
           if (index === 2) await run(async () => {
             for (const chat of scope.ungrouped) await Tools.Chat.updatePinned(chat.id, !pinned);
             await refresh();
           });
-          if (index === 3) dialog("deleteUngrouped", id, "未分组");
+          if (index === 3) dialog("deleteUngrouped", id, "Ungrouped");
           return null;
         },
       }, ctx.UI.Icon({name:"MoreHorizRounded",size:16,tint:colors.onSurfaceVariant.copy({alpha:.78})}));
     }
     const group = scopeFor(id).groups.find(value => value.id === id)!;
     const items = [
-      { label: "新建对话", icon: "AddCommentOutlined" }, { label: "编辑名称", icon: "EditOutlined" },
-      { label: group.pinned ? "取消置顶" : "置顶", icon: group.pinned ? "PushPinOutlined" : "PushPinRounded" },
-      { label: "删除", icon: "DeleteOutlineRounded", danger: true, dividerBefore: true },
+      { label: "New chat", icon: "AddCommentOutlined" }, { label: "Edit name", icon: "EditOutlined" },
+      { label: group.pinned ? "Unpin" : "Pin", icon: group.pinned ? "PushPinOutlined" : "PushPinRounded" },
+      { label: "Delete", icon: "DeleteOutlineRounded", danger: true, dividerBefore: true },
     ];
     return ctx.UI.PopupMenu({ key: "sidebar-group-menu-" + id, width: 22, height: 22,
       menuMaxWidth: 138,
-      tooltip: "分组操作", items, enabled: !state.busy,
+      tooltip: "Group actions", items, enabled: !state.busy,
       onSelected: async (index: number) => {
         if (index === 0) {
           const owner = scopeFor(id).ownerSelection;
@@ -342,7 +342,7 @@ export function renderSidebarScreen(ctx: ComposeDslContext): ComposeNode {
           const active = await callMainDomain("activePrompt.get", {});
           return createChat(encodeSelection(active), null);
         }, spacing: 6 }, [ctx.UI.Icon({ name: "AddRounded", size: 17, tint: colors.onPrimaryContainer }),
-        ctx.UI.Text({ text: "新建对话", fontSize: 13, fontWeight: "600", color: colors.onPrimaryContainer, ...{ letterSpacing: -0.1 } })]),
+        ctx.UI.Text({ text: "New chat", fontSize: 13, fontWeight: "600", color: colors.onPrimaryContainer, ...{ letterSpacing: -0.1 } })]),
       ctx.UI.Box({ width: 1, height: 16, background: colors.onPrimaryContainer.copy({ alpha: 0.16 }) }),
       ctx.UI.Row({ key: "sidebar-new-group", width: 38, height: 34, verticalAlignment: "center", horizontalArrangement: "center",
         onClick: async () => {
@@ -354,12 +354,12 @@ export function renderSidebarScreen(ctx: ComposeDslContext): ComposeNode {
             : catalog.scopes.find(scope => scope.ownerSelection === selection);
           if (scope === undefined) throw new Error("The active owner is absent from the actual sidebar catalog");
           dialog("create", scope.id);
-        } }, ctx.UI.Icon({ name: "CreateNewFolderOutlined", size: 16, tint: colors.onPrimaryContainer, contentDescription: "新建分组" })),
+        } }, ctx.UI.Icon({ name: "CreateNewFolderOutlined", size: 16, tint: colors.onPrimaryContainer, contentDescription: "New group" })),
     ])),
     ctx.UI.Row({ key: "sidebar-search-toggle", width: 34, height: 34, verticalAlignment: "center", horizontalArrangement: "center",
       onClick: () => update({ search: !state.search }), modifier: ctx.Modifier.clip({ cornerRadius: 6 }),
       background: searchActive ? colors.secondaryContainer.copy({ alpha: 0.35 }) : colors.surface.copy({ alpha: 0 }) },
-      ctx.UI.Icon({ name: state.search ? "SearchOffRounded" : "SearchRounded", size: 17, tint: searchActive ? colors.primary : colors.onSurfaceVariant.copy({ alpha: 0.78 }), contentDescription: state.search ? "收起搜索" : "搜索对话" })),
+      ctx.UI.Icon({ name: state.search ? "SearchOffRounded" : "SearchRounded", size: 17, tint: searchActive ? colors.primary : colors.onSurfaceVariant.copy({ alpha: 0.78 }), contentDescription: state.search ? "Collapse search" : "Search chats" })),
   ])];
   rows.push(ctx.UI.Box({ key: "sidebar-search-container", fillMaxWidth: true,
     animation: { durationMillis: 180, curve: "easeOutCubic", animateContentSize: true } },
@@ -367,7 +367,7 @@ export function renderSidebarScreen(ctx: ComposeDslContext): ComposeNode {
       ctx.UI.Card({ key: "sidebar-search-surface", fillMaxWidth: true, themeSurface: "sidebarButton",
         containerColor: colors.surfaceContainerLow.copy({ alpha: 0.72 }), shape: { cornerRadius: 14 } },
       ctx.UI.TextField({ key: "sidebar-search", value: state.query,
-        onValueChange: query => update({ query }), placeholder: "搜索对话", singleLine: true, fillMaxWidth: true,
+        onValueChange: query => update({ query }), placeholder: "Search chats", singleLine: true, fillMaxWidth: true,
         style: { color: colors.onSurface },
         leadingIcon: ctx.UI.Icon({ name: "Search", size: 20, tint: colors.onSurfaceVariant.copy({ alpha: 0.72 }) }),
         decoration: { isDense: true, filled: false,
@@ -390,9 +390,9 @@ export function renderSidebarScreen(ctx: ComposeDslContext): ComposeNode {
     ctx.UI.LoadingIndicator({ size: 24 })));
   const content: ComposeNode[] = [...rows, ...(items?.content ?? [])];
   if (state.dialog !== null) {
-    const staged = state.dialog, body: ComposeNode[] = [ctx.UI.Text({ text: { create: "新建分组", rename: "重命名分组", delete: "删除分组及其对话", renameUngrouped: "重命名分组", deleteUngrouped: "删除分组及其对话", renameChat: "编辑对话名称", deleteChat: "删除对话", chatActions: "聊天记录" }[staged.kind], fontSize: 16, fontWeight: "600" })];
-    if (staged.kind === "create" || staged.kind === "rename" || staged.kind === "renameUngrouped" || staged.kind === "renameChat") body.push(ctx.UI.TextField({ key: "sidebar-group-name", value: staged.name, label: staged.kind === "renameChat" ? "对话名称" : "分组名称", onValueChange: name => update({ dialog: { ...staged, name } }), enabled: !state.busy }));
-    if (staged.kind === "delete" || staged.kind === "deleteUngrouped" || staged.kind === "deleteChat") body.push(ctx.UI.Text({ text: staged.kind === "deleteChat" ? `确认删除对话“${staged.name}”？此操作不可撤销。` : `确认删除“${staged.name}”及其中的全部对话？此操作不可撤销。`, fontSize: 12 }));
+    const staged = state.dialog, body: ComposeNode[] = [ctx.UI.Text({ text: { create: "New group", rename: "Rename group", delete: "Delete group and its chats", renameUngrouped: "Rename group", deleteUngrouped: "Delete group and its chats", renameChat: "Edit chat name", deleteChat: "Delete chat", chatActions: "Chat history" }[staged.kind], fontSize: 16, fontWeight: "600" })];
+    if (staged.kind === "create" || staged.kind === "rename" || staged.kind === "renameUngrouped" || staged.kind === "renameChat") body.push(ctx.UI.TextField({ key: "sidebar-group-name", value: staged.name, label: staged.kind === "renameChat" ? "Chat name" : "Group name", onValueChange: name => update({ dialog: { ...staged, name } }), enabled: !state.busy }));
+    if (staged.kind === "delete" || staged.kind === "deleteUngrouped" || staged.kind === "deleteChat") body.push(ctx.UI.Text({ text: staged.kind === "deleteChat" ? `Delete chat “${staged.name}”? This cannot be undone.` : `Delete “${staged.name}” and all chats in it? This cannot be undone.`, fontSize: 12 }));
     if (staged.kind === "chatActions") {
       const chat = chatFor(staged.id), ids = orderNeighbours(staged.id), index = ids.indexOf(staged.id);
       body.push(ctx.UI.Text({ text: chat.title, fillMaxWidth: true, maxLines: 2, style: "titleMedium", color: colors.onSurfaceVariant }));
@@ -402,21 +402,21 @@ export function renderSidebarScreen(ctx: ComposeDslContext): ComposeNode {
             ctx.UI.Icon({ name: icon, size: 20, tint: danger ? colors.error : colors.onSurfaceVariant }),
             ctx.UI.Text({ text: label, weight: 1, fontSize: 14, color: danger ? colors.error : colors.onSurface }),
           ]));
-      body.push(tile("搜索消息", "Search", () => lookupMessages(chat.id, false)),
-        tile("查看收藏", "StarBorder", () => lookupMessages(chat.id, true)));
-      if (capabilities?.openInWindow === true) body.push(tile("在新窗口打开", "OpenInNew", () => openInWindow(chat.id)));
-      body.push(tile("编辑名称", "Edit", () => renameChat(chat.id)),
-        tile("上移", "KeyboardArrowUp", () => moveRelative(chat.id, -1), index > 0),
-        tile("下移", "KeyboardArrowDown", () => moveRelative(chat.id, 1), index >= 0 && index < ids.length - 1),
-        tile(chat.pinned ? "取消置顶" : "置顶", "PushPin", () => changeFlag(chat.id, true)),
-        tile(chat.locked ? "解锁" : "锁定", chat.locked ? "LockOpen" : "Lock", () => changeFlag(chat.id, false)));
-      if (chat.parentChatId !== null) body.push(tile("提升为主对话", "VerticalAlignTop", () => promoteToRoot(chat.id)));
-      body.push(tile("删除", "DeleteOutline", () => deleteChat(chat.id), true, true));
+      body.push(tile("Search messages", "Search", () => lookupMessages(chat.id, false)),
+        tile("View starred", "StarBorder", () => lookupMessages(chat.id, true)));
+      if (capabilities?.openInWindow === true) body.push(tile("Open in new window", "OpenInNew", () => openInWindow(chat.id)));
+      body.push(tile("Edit name", "Edit", () => renameChat(chat.id)),
+        tile("Move up", "KeyboardArrowUp", () => moveRelative(chat.id, -1), index > 0),
+        tile("Move down", "KeyboardArrowDown", () => moveRelative(chat.id, 1), index >= 0 && index < ids.length - 1),
+        tile(chat.pinned ? "Unpin" : "Pin", "PushPin", () => changeFlag(chat.id, true)),
+        tile(chat.locked ? "Unlock" : "Lock", chat.locked ? "LockOpen" : "Lock", () => changeFlag(chat.id, false)));
+      if (chat.parentChatId !== null) body.push(tile("Promote to main chat", "VerticalAlignTop", () => promoteToRoot(chat.id)));
+      body.push(tile("Delete", "DeleteOutline", () => deleteChat(chat.id), true, true));
     }
-    if (staged.progress !== null) body.push(ctx.UI.Text({ key: "sidebar-delete-result", text: `已删除 ${staged.progress.deletedChatIds.length} 条对话\n` + staged.progress.failedChatIds.map(value => value.chatId + ": " + value.error).join("\n"), fontSize: 11, color: staged.progress.failedChatIds.length === 0 ? colors.onSurface : colors.error }));
+    if (staged.progress !== null) body.push(ctx.UI.Text({ key: "sidebar-delete-result", text: `Deleted ${staged.progress.deletedChatIds.length} chats\n` + staged.progress.failedChatIds.map(value => value.chatId + ": " + value.error).join("\n"), fontSize: 11, color: staged.progress.failedChatIds.length === 0 ? colors.onSurface : colors.error }));
     if (state.error !== "") body.push(ctx.UI.Text({ text: state.error, color: colors.error, fontSize: 11 }));
-    body.push(ctx.UI.Row({ spacing: 8 }, [ctx.UI.TextButton({ text: "取消", enabled: !state.busy, onClick: () => update({ dialog: null }) }),
-      ...(staged.progress === null && staged.kind !== "chatActions" ? [ctx.UI.Button({ text: "确认", enabled: !state.busy, onClick: () => run(submit) })] : [])]));
+    body.push(ctx.UI.Row({ spacing: 8 }, [ctx.UI.TextButton({ text: "Cancel", enabled: !state.busy, onClick: () => update({ dialog: null }) }),
+      ...(staged.progress === null && staged.kind !== "chatActions" ? [ctx.UI.Button({ text: "Confirm", enabled: !state.busy, onClick: () => run(submit) })] : [])]));
     const dialogBody = ctx.UI.Column({ padding: 20, spacing: 12, width: 320 }, body);
     content.push(ctx.UI.Dialog({ key: "sidebar-edit-dialog", closeOnDismissRequest: !state.busy, onDismissRequest: () => { if (!state.busy) update({ dialog: null }); } },
       staged.kind === "chatActions" ? ctx.UI.ScrollArea({ key: "sidebar-chat-actions-scroll" }, dialogBody) : dialogBody));

@@ -19,26 +19,26 @@ export function uiState<T extends object>(ctx: ComposeDslContext, key: string, i
 export async function readUiJson(ctx: ComposeDslContext): Promise<string | null> {
   const result = await ctx.openFilePicker({ picker: "document", allowMultiple: false, mimeTypes: ["application/json"] });
   if (result.cancelled) return null;
-  if (result.files.length !== 1) throw new Error("请选择一个 JSON 文件");
+  if (result.files.length !== 1) throw new Error("Please select a JSON file");
   const file = await Tools.Files.read(result.files[0].path);
   const content = file.content.replace(/^\uFEFF/, "");
-  if (content.trim() === "") throw new Error("所选 JSON 文件为空");
+  if (content.trim() === "") throw new Error("The selected JSON file is empty");
   return content;
 }
 
 /** Validates numeric drafts only on submission so incomplete input remains editable. */
 export function uiNumber(value: string, label: string, min: number, max = Infinity, integer = false): number {
   const number = Number(value);
-  if (value.trim() === "" || !Number.isFinite(number) || number < min || number > max || integer && !Number.isInteger(number)) throw new Error(label + "的范围或格式无效");
+  if (value.trim() === "" || !Number.isFinite(number) || number < min || number > max || integer && !Number.isInteger(number)) throw new Error(label + " is out of range or has an invalid format");
   return number;
 }
 
 /** Converts a date-only draft into an inclusive local-day boundary. */
 export function uiDate(value: string, end: boolean): number | null {
   if (value === "") return null;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error("日期格式应为 YYYY-MM-DD");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error("Date format should be YYYY-MM-DD");
   const [year, month, day] = value.split("-").map(Number), date = new Date(year, month - 1, day);
-  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day || date.getTime() < 0) throw new Error("日期无效");
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day || date.getTime() < 0) throw new Error("Invalid date");
   if (end) { date.setDate(date.getDate() + 1); return date.getTime() - 1; }
   return date.getTime();
 }
@@ -85,12 +85,12 @@ export function nativeUi(ctx: ComposeDslContext, enabled = true) {
   }
   /** Gives metadata and current-selection badges matching dimensions and padding. */
   function badge(label: string): ComposeNode {
-    const active = label === "当前使用", shape = { cornerRadius: 6 };
+    const active = label === "Currently in use", shape = { cornerRadius: 6 };
     const modifier = ctx.Modifier.clip(shape).background((active ? colors.primary : colors.onSurfaceVariant).copy({ alpha: 0.08 }));
     return ctx.UI.Box({ height: 20, paddingHorizontal: 7, contentAlignment: "center", modifier: active ? modifier.border(1, colors.primary.copy({ alpha: 0.32 }), shape) : modifier }, ctx.UI.Text({ text: label, fontSize: 11, fontWeight: active ? "600" : "400", color: active ? colors.primary : colors.onSurfaceVariant, maxLines: 1 }));
   }
   /** Marks the current selection with the same compact badge used in metadata rows. */
-  function activePill(): ComposeNode { return badge("当前使用"); }
+  function activePill(): ComposeNode { return badge("Currently in use"); }
   /** Wraps action controls at narrow phone widths instead of shrinking labels. */
   function actions(children: ComposeNode[]): ComposeNode { return ctx.UI.FlowRow({ fillMaxWidth: true, spacing: 4, runSpacing: 4 }, children); }
   /** Creates a native retained text field with room for its floating label. */
@@ -137,7 +137,7 @@ export function nativeUi(ctx: ComposeDslContext, enabled = true) {
     const width = Math.max(0, Math.min(variant === "compact" ? 500 : variant === "graph" ? 1400 : 760, size.width - margin));
     const height = Math.max(0, Math.min(desiredHeight ?? (variant === "compact" ? 240 : variant === "normal" ? 620 : variant === "large" ? 820 : size.height), size.height - margin));
     return ctx.UI.Dialog({ key, onLoad, closeOnDismissRequest: false, onDismissRequest: () => { if (enabled) close(); }, containerColor: colors.surface.copy({ alpha: 0 }), properties: { fullscreen: true, usePlatformDefaultWidth: false, dismissOnClickOutside: false } }, ctx.UI.Surface({ width, height, color: variant === "graph" ? colors.surface : colors.surfaceContainerHigh, shape: { cornerRadius: phone && variant === "graph" ? 0 : phone ? 20 : 24 } }, ctx.UI.Column({ fillMaxSize: true }, [
-      header ?? ctx.UI.Row({ fillMaxWidth: true, paddingStart: phone ? 18 : 22, paddingTop: phone ? 16 : 18, paddingEnd: 12, paddingBottom: 10, verticalAlignment: "center" }, [ctx.UI.Text({ text: title, fontSize: phone ? 18 : 20, fontWeight: "700", weight: 1 }), iconButton(key + "-close", "关闭", "Close", close)]),
+      header ?? ctx.UI.Row({ fillMaxWidth: true, paddingStart: phone ? 18 : 22, paddingTop: phone ? 16 : 18, paddingEnd: 12, paddingBottom: 10, verticalAlignment: "center" }, [ctx.UI.Text({ text: title, fontSize: phone ? 18 : 20, fontWeight: "700", weight: 1 }), iconButton(key + "-close", "Close", "Close", close)]),
       ...(enabled ? [] : [ctx.UI.LinearProgressIndicator({ fillMaxWidth: true })]),
       ctx.UI.Box({ weight: 1, fillMaxWidth: true }, body),
       ...(footer.length === 0 ? [] : [ctx.UI.FlowRow({ fillMaxWidth: true, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 18, horizontalArrangement: "end", spacing: 8, runSpacing: 8 }, footer)]),

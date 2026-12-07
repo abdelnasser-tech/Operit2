@@ -21,12 +21,12 @@ export interface ModelSelection { participants: { id: string; name: string; bind
 /** Projects the same model binding rules used for actual requests from an explicit selection. */
 export async function modelSelection(selection: string, service: Pick<ChatConfigurationService, "getCharacter" | "getGroup">, global: ChatModelBinding): Promise<ModelSelection> {
   const selected = parseChatSelection(selection);
-  if (selected.kind === "model") return { participants: [{ id: "model:chat", name: "仅使用模型", binding: { ...global }, followsGlobal: true }] };
+  if (selected.kind === "model") return { participants: [{ id: "model:chat", name: "Model only", binding: { ...global }, followsGlobal: true }] };
   let ids: string[];
   if (selected.kind === "card") ids = [selected.id];
   else {
     const group = await service.getGroup(selected.id);
-    if (group.id !== selected.id || group.members.length === 0) throw new Error("群组不存在或没有成员：" + selected.id);
+    if (group.id !== selected.id || group.members.length === 0) throw new Error("Group does not exist or has no members: " + selected.id);
     ids = [...group.members].sort(
       /** Preserves saved sender order without planning an execution. */
       (left, right) => left.orderIndex - right.orderIndex,
@@ -34,12 +34,12 @@ export async function modelSelection(selection: string, service: Pick<ChatConfig
       /** Retains the exact member identity for the role read. */
       member => member.characterCardId,
     );
-    if (new Set(ids).size !== ids.length) throw new Error("群组包含重复成员");
+    if (new Set(ids).size !== ids.length) throw new Error("Group contains duplicate members");
   }
   const participants: ModelSelection["participants"] = [];
   for (const id of ids) {
     const card = await service.getCharacter(id);
-    if (card.id !== id) throw new Error("角色读取返回了不同的标识：" + id);
+    if (card.id !== id) throw new Error("Character read returned a different ID: " + id);
     participants.push({ id, name: card.name, binding: characterModelBinding(card, global), followsGlobal: characterModelBindingMode(card.chatModelBindingMode) === "FOLLOW_GLOBAL" });
   }
   return { participants };
@@ -193,7 +193,7 @@ export function listSections(routeId: string, directory: Snapshot, bindings: rea
     return chatIds.filter(chatId => (byChat.get(chatId) ?? "model:chat") === selection);
   }
   const modelChats = boundChats("model:chat");
-  if (modelChats.length > 0) sections.push({ id: "model:chat", title: "仅使用模型", avatarUri: null, selection: "model:chat", preview: { routeId: chatUiRoutes.selection, input: { mode: "select", chatId: null, kind: "all", selected: { Model: { id: "chat" } } } }, chatIds: modelChats });
+  if (modelChats.length > 0) sections.push({ id: "model:chat", title: "Model only", avatarUri: null, selection: "model:chat", preview: { routeId: chatUiRoutes.selection, input: { mode: "select", chatId: null, kind: "all", selected: { Model: { id: "chat" } } } }, chatIds: modelChats });
   return { sections };
 }
 
@@ -302,7 +302,7 @@ export function createUiScreenSession(presentation: UiPresentation | null): UiSc
           }
           case "memory-attachment": {
             const complete = session.completeScreen(result);
-            completion = { ...complete, value: { type: "text", name: "记忆附件", content: result.content, mediaType: "text/plain" } };
+            completion = { ...complete, value: { type: "text", name: "Memory attachment", content: result.content, mediaType: "text/plain" } };
             break;
           }
           case "preview":

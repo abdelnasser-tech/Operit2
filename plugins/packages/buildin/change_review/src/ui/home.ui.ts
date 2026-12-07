@@ -13,9 +13,9 @@ export default function Home(ctx: ComposeDslContext): ComposeNode {
       UI.Icon({ name: 'difference_outlined', size: 18, tint: c.onSurfaceVariant }),
       UI.Spacer({ width: 10 }),
       UI.Column({ weight: 1, horizontalAlignment: 'start' }, [
-        UI.Text({ text: en ? 'Code changes' : '代码变更', style: 'bodyMedium', fontWeight: '500', color: c.onSurface }),
+        UI.Text({ text: en ? 'Code changes' : 'Code changes', style: 'bodyMedium', fontWeight: '500', color: c.onSurface }),
         UI.Spacer({ height: 4 }),
-        UI.Text({ text: en ? 'Review file changes' : '查看文件改动与对比', style: 'bodySmall', color: c.onSurfaceVariant }),
+        UI.Text({ text: en ? 'Review file changes' : 'Review file changes', style: 'bodySmall', color: c.onSurfaceVariant }),
       ]),
       UI.Spacer({ width: 12 }),
       UI.Icon({ name: 'chevron_right_rounded', size: 16, tint: c.onSurfaceVariant }),

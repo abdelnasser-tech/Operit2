@@ -24,7 +24,7 @@ function menuAvatar(ctx: ComposeDslContext, option: SelectorOption | null, unbou
   const props = { width: 32, height: 32, contentScale: "crop" as const, modifier: ctx.Modifier.clip({ type: "circle" }) };
   if (option === null) {
     if (unboundAvatar === null) return ctx.UI.Box({ width: 32, height: 32, contentAlignment: "center" }, ctx.UI.Icon({ name: "Person", size: 24, tint: ctx.MaterialTheme.colorScheme.onSurfaceVariant }));
-    return ctx.UI.Image({ ...props, path: unboundAvatar, contentDescription: "未绑定" });
+    return ctx.UI.Image({ ...props, path: unboundAvatar, contentDescription: "Not bound" });
   }
   switch (option.avatar.type) {
     case "uri": return ctx.UI.Image({ ...props, uri: option.avatar.uri, contentDescription: option.title });
@@ -85,8 +85,8 @@ export function renderChatInputMenu(ctx: ComposeDslContext): ComposeNode {
   }, [
     menuAvatar(ctx, option, state.unboundAvatar), ctx.UI.Spacer({ width: 10 }),
     ctx.UI.Column({ weight: 1 }, [
-      ctx.UI.Text({ text: "当前角色 / 群组", style: "labelSmall", color: colors.onSurfaceVariant }),
-      ctx.UI.Text({ text: option === null ? "未绑定" : option.title, style: "bodySmall", color: colors.onSurface, fontWeight: "600", maxLines: 1, overflow: "ellipsis" }),
+      ctx.UI.Text({ text: "Current character / group", style: "labelSmall", color: colors.onSurfaceVariant }),
+      ctx.UI.Text({ text: option === null ? "Not bound" : option.title, style: "bodySmall", color: colors.onSurface, fontWeight: "600", maxLines: 1, overflow: "ellipsis" }),
     ]),
     ctx.UI.Icon({ name: "ChevronRight", size: 20, tint: colors.onSurfaceVariant }),
   ]);

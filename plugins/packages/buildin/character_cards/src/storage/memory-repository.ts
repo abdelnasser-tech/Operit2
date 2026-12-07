@@ -206,8 +206,8 @@ export class DatabaseMemoryRepository {
   async readMemoryByTitle(ownerKey: string, title: string): Promise<Memory> {
     await this.owner(ownerKey); const name = requireName(title, "memory title");
     const rows = await this.memoryDatabase.select<Envelope<Memory>>("memories", ownerKey, "json_extract(value,'$.record.title')=?", [name], 2);
-    if (rows.length === 0) throw new Error("记忆不存在：" + name);
-    if (rows.length !== 1) throw new Error("记忆标题不唯一：" + name);
+    if (rows.length === 0) throw new Error("Memory does not exist: " + name);
+    if (rows.length !== 1) throw new Error("Memory title is not unique: " + name);
     return rows[0].value.record;
   }
 

@@ -2,9 +2,9 @@
 {
     "api_version": "2.0.0",
     "name": "extended_file_tools",
-    "display_name": {"zh":"增强文件工具","en":"Extended File Tools"},
+    "display_name": {"zh":"Extended File Tools","en":"Extended File Tools"},
     "description": {
-        "zh": "基于 v2 VFS 的增强文件工具：检查存在、压缩、解压、打开和分享。移动、复制和文件信息由内置文件工具提供。",
+        "zh": "Extended file tools using v2 VFS: existence checks, zip, unzip, open, and share. Move, copy, and file info are provided by the built-in file tools.",
         "en": "Extended file tools using v2 VFS: existence checks, zip, unzip, open, and share. Move, copy, and file info are provided by the built-in file tools."
     },
     "category": "File",
@@ -12,46 +12,46 @@
     "tools": [
         {
             "name": "file_exists",
-            "display": {"label": {"zh": "检查文件", "en": "Check file"}, "icon": "file", "targetParameter": "path"},
-            "description": {"zh":"检查文件或目录是否存在。","en":"Check if a file or directory exists."},
+            "display": {"label": {"zh": "Check file", "en": "Check file"}, "icon": "file", "targetParameter": "path"},
+            "description": {"zh":"Check if a file or directory exists.","en":"Check if a file or directory exists."},
             "parameters": [
-                {"name":"path","description":{"zh":"目标路径（VFS 路径）","en":"Target path (VFS path)"},"type":"string","required":true}
+                {"name":"path","description":{"zh":"Target path (VFS path)","en":"Target path (VFS path)"},"type":"string","required":true}
             ]
         },
         {
             "name": "zip_files",
-            "display": {"label": {"zh": "压缩文件", "en": "Zip files"}, "icon": "package", "targetParameter": "source"},
-            "description": {"zh":"压缩文件/目录。","en":"Zip files/directories."},
+            "display": {"label": {"zh": "Zip files", "en": "Zip files"}, "icon": "package", "targetParameter": "source"},
+            "description": {"zh":"Zip files/directories.","en":"Zip files/directories."},
             "parameters": [
-                {"name":"source","description":{"zh":"源路径（VFS 路径）","en":"Source path (VFS path)"},"type":"string","required":true},
-                {"name":"destination","description":{"zh":"输出 zip 文件路径（VFS 路径）","en":"Destination zip path (VFS path)"},"type":"string","required":true},
-                {"name":"include_root_directory","description":{"zh":"压缩目录时是否保留源目录名作为顶层目录，默认 true","en":"When zipping a directory, keep the source directory name as the top-level folder, default true"},"type":"boolean","required":false}
+                {"name":"source","description":{"zh":"Source path (VFS path)","en":"Source path (VFS path)"},"type":"string","required":true},
+                {"name":"destination","description":{"zh":"Destination zip path (VFS path)","en":"Destination zip path (VFS path)"},"type":"string","required":true},
+                {"name":"include_root_directory","description":{"zh":"When zipping a directory, keep the source directory name as the top-level folder, default true","en":"When zipping a directory, keep the source directory name as the top-level folder, default true"},"type":"boolean","required":false}
             ]
         },
         {
             "name": "unzip_files",
-            "display": {"label": {"zh": "解压文件", "en": "Unzip files"}, "icon": "package", "targetParameter": "source"},
-            "description": {"zh":"解压 zip 文件。","en":"Unzip an archive."},
+            "display": {"label": {"zh": "Unzip files", "en": "Unzip files"}, "icon": "package", "targetParameter": "source"},
+            "description": {"zh":"Unzip an archive.","en":"Unzip an archive."},
             "parameters": [
-                {"name":"source","description":{"zh":"zip 文件路径（VFS 路径）","en":"Zip file path (VFS path)"},"type":"string","required":true},
-                {"name":"destination","description":{"zh":"解压目录（VFS 路径）","en":"Destination directory (VFS path)"},"type":"string","required":true}
+                {"name":"source","description":{"zh":"Zip file path (VFS path)","en":"Zip file path (VFS path)"},"type":"string","required":true},
+                {"name":"destination","description":{"zh":"Destination directory (VFS path)","en":"Destination directory (VFS path)"},"type":"string","required":true}
             ]
         },
         {
             "name": "open_file",
-            "display": {"label": {"zh": "打开文件", "en": "Open file"}, "icon": "file", "targetParameter": "path"},
-            "description": {"zh":"用系统默认应用打开文件。","en":"Open a file with system default app."},
+            "display": {"label": {"zh": "Open file", "en": "Open file"}, "icon": "file", "targetParameter": "path"},
+            "description": {"zh":"Open a file with system default app.","en":"Open a file with system default app."},
             "parameters": [
-                {"name":"path","description":{"zh":"文件路径（VFS 路径）","en":"File path (VFS path)"},"type":"string","required":true}
+                {"name":"path","description":{"zh":"File path (VFS path)","en":"File path (VFS path)"},"type":"string","required":true}
             ]
         },
         {
             "name": "share_file",
-            "display": {"label": {"zh": "分享文件", "en": "Share file"}, "icon": "file", "targetParameter": "path"},
-            "description": {"zh":"分享文件给其他应用。","en":"Share a file with other apps."},
+            "display": {"label": {"zh": "Share file", "en": "Share file"}, "icon": "file", "targetParameter": "path"},
+            "description": {"zh":"Share a file with other apps.","en":"Share a file with other apps."},
             "parameters": [
-                {"name":"path","description":{"zh":"文件路径（VFS 路径）","en":"File path (VFS path)"},"type":"string","required":true},
-                {"name":"title","description":{"zh":"可选：分享标题","en":"Optional: share title"},"type":"string","required":false}
+                {"name":"path","description":{"zh":"File path (VFS path)","en":"File path (VFS path)"},"type":"string","required":true},
+                {"name":"title","description":{"zh":"Optional: share title","en":"Optional: share title"},"type":"string","required":false}
             ]
         }
     ]
@@ -85,7 +85,7 @@ const ExtendedFileTools = (function () {
     /** Checks whether a VFS path exists without treating absence as a tool failure. */
     async function file_exists(params: PathParams): Promise<ToolResponse<FileExistsData>> {
         const result = await Tools.Files.exists(params.path);
-        return { success: true, message: '检查完成', data: result };
+        return { success: true, message: 'Check complete', data: result };
     }
 
     /** Creates a ZIP archive with the requested root directory layout. */
@@ -123,7 +123,7 @@ const ExtendedFileTools = (function () {
 
     /** Reports package availability without performing file operations. */
     async function main(): Promise<void> {
-        complete({ success: true, message: '增强文件工具包已加载' });
+        complete({ success: true, message: 'Extended file tools package loaded' });
     }
 
     return {

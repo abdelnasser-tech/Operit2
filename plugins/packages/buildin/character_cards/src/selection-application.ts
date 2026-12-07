@@ -53,8 +53,8 @@ export interface SelectionApplication {
 /** Copies an explicit reference plan without filling missing fields, inferring participants or changing the active actor. */
 export function copyReferences(references: SelectionReferences): SelectionReferences {
   parseChatSelection(references.selection);
-  if (references.themeConfigId !== null) requireId(references.themeConfigId, "主题配置标识");
-  if (references.ttsConfigId !== null) requireId(references.ttsConfigId, "TTS 配置标识");
+  if (references.themeConfigId !== null) requireId(references.themeConfigId, "Theme config ID");
+  if (references.ttsConfigId !== null) requireId(references.ttsConfigId, "TTS config ID");
   return Object.freeze({ selection: references.selection, themeConfigId: references.themeConfigId, ttsConfigId: references.ttsConfigId });
 }
 
@@ -65,12 +65,12 @@ export async function readSelectionReferences(repository: Pick<CharacterReposito
     case "model": return copyReferences({ selection, themeConfigId: null, ttsConfigId: null });
     case "card": {
       const card = await repository.getCharacter(parsed.id);
-      if (card.id !== parsed.id) throw new Error("角色卡读取结果与选择标识不一致：" + selection);
+      if (card.id !== parsed.id) throw new Error("Character card read result does not match the selected ID: " + selection);
       return copyReferences({ selection, themeConfigId: card.themeConfigId, ttsConfigId: card.ttsConfigId });
     }
     case "group": {
       const group = await repository.getGroup(parsed.id); assertGroup(group);
-      if (group.id !== parsed.id) throw new Error("群组读取结果与选择标识不一致：" + selection);
+      if (group.id !== parsed.id) throw new Error("Group read result does not match the selected ID: " + selection);
       return copyReferences({ selection, themeConfigId: group.themeConfigId, ttsConfigId: null });
     }
   }
@@ -82,12 +82,12 @@ function describeConfirmed(steps: readonly ApplicationStep[]): string {
     /** Distinguishes the selection owner and each independent configuration owner's actual acknowledgement. */
     step => {
       switch (step.type) {
-        case "selection": return "选择已提交（" + step.selection + "）";
-        case "theme": return "主题已确认应用（" + step.id + "）";
-        case "tts": return "TTS 已确认应用（" + step.id + "）";
+        case "selection": return "Selection submitted (" + step.selection + ")";
+        case "theme": return "Theme confirmed applied (" + step.id + ")";
+        case "tts": return "TTS confirmed applied (" + step.id + ")";
       }
     },
-  ).join("；");
+  ).join("; ");
 }
 
 /** Preserves an original application error and genuine partial progress without rollback, retry or atomicity claims. */
@@ -98,8 +98,8 @@ export class SelectionApplicationFailure extends Error {
 
   /** Exposes confirmed progress and the unverified failed write on the same visible selector error. */
   constructor(completed: readonly ApplicationStep[], failedStep: FailedConfigurationStep, cause: unknown) {
-    const label = failedStep.type === "theme" ? "主题" : "TTS";
-    super(describeConfirmed(completed) + "；" + label + "应用失败（" + failedStep.id + "），该配置的实际存储状态待核对。未自动撤销或重试。原始错误：" + String(cause));
+    const label = failedStep.type === "theme" ? "Theme" : "TTS";
+    super(describeConfirmed(completed) + "; " + label + " failed to apply (" + failedStep.id + "). The actual stored state of this config needs to be verified. Nothing was automatically reverted or retried. Original error: " + String(cause));
     this.name = "SelectionApplicationFailure";
     this.cause = cause;
     this.completed = Object.freeze(completed.map(
@@ -225,13 +225,13 @@ export async function domainSelection(operation: SelectionOperation, input: Doma
 
 /** Validates the plugin's one private UI projection without inventing independent SDK fields or substituting rows. */
 export function assertThemeChoices(value: unknown): asserts value is readonly ThemeChoice[] {
-  if (!Array.isArray(value)) throw new Error("主题选择目录必须是数组");
+  if (!Array.isArray(value)) throw new Error("Theme selection catalog must be an array");
   const ids = new Set<string>();
   for (const choice of value) {
-    assertObject(choice, "主题选择项");
-    const id = requireId(choice.id, "主题配置 ID"); assertString(choice.label, "主题配置名称");
-    if (choice.label.trim() === "") throw new Error("主题配置名称无效");
-    if (ids.has(id)) throw new Error("主题配置 ID 重复：" + id);
+    assertObject(choice, "Theme selection item");
+    const id = requireId(choice.id, "Theme config ID"); assertString(choice.label, "Theme config name");
+    if (choice.label.trim() === "") throw new Error("Theme config name is invalid");
+    if (ids.has(id)) throw new Error("Theme config ID already exists: " + id);
     ids.add(id);
   }
 }

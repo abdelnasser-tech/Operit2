@@ -74,10 +74,10 @@ function findRecord<T extends { id: string }>(
   let found: T | undefined;
   for (const value of values) {
     if (value.id !== id) continue;
-    if (found !== undefined) throw new Error(`${label} 标识重复：${id}`);
+    if (found !== undefined) throw new Error(`${label} ID already exists: ${id}`);
     found = value;
   }
-  if (found === undefined) throw new Error(`${label} 不存在：${id}`);
+  if (found === undefined) throw new Error(`${label} does not exist: ${id}`);
   return found;
 }
 
@@ -87,28 +87,28 @@ function prepareTagChanges(
   changes: TagChanges,
   tags: Tag[],
 ): TagPlan {
-  assertStrings(attachedIds, "角色标签");
-  assertObject(changes, "标签修改");
+  assertStrings(attachedIds, "Character tags");
+  assertObject(changes, "Tag changes");
   if (!Array.isArray(changes.created) || !Array.isArray(changes.updated))
-    throw new Error("标签修改格式无效");
-  assertStrings(changes.deleted, "删除标签标识");
+    throw new Error("Invalid tag change format");
+  assertStrings(changes.deleted, "Tag ID to delete");
   const created: TagPlan["created"] = [];
   const updated: Tag[] = [];
   const deleted = new Set<string>();
   const changedIds = new Set<string>();
   const draftIds = new Set<string>();
   for (const id of changes.deleted) {
-    requireId(id, "删除标签标识");
-    findRecord(tags, id, "标签");
-    if (deleted.has(id)) throw new Error("标签删除项重复");
+    requireId(id, "Tag ID to delete");
+    findRecord(tags, id, "Tag");
+    if (deleted.has(id)) throw new Error("Duplicate tag deletion item");
     deleted.add(id);
   }
   for (const draft of changes.created) {
-    assertObject(draft, "新标签");
-    const draftId = requireId(draft.draftId, "新标签草稿标识");
-    if (draftIds.has(draftId)) throw new Error("标签草稿标识重复");
+    assertObject(draft, "New tag");
+    const draftId = requireId(draft.draftId, "New tag draft ID");
+    if (draftIds.has(draftId)) throw new Error("Tag draft ID already exists");
     for (const tag of tags)
-      if (tag.id === draftId) throw new Error("标签草稿标识与已有标签冲突");
+      if (tag.id === draftId) throw new Error("Tag draft ID conflicts with an existing tag");
     assertTagValues(draft.values);
     const values = normalizedTagValues(draft.values);
     draftIds.add(draftId);
@@ -116,10 +116,10 @@ function prepareTagChanges(
   }
   for (const edit of changes.updated) {
     assertTagValues(edit);
-    const id = requireId(edit.id, "修改标签标识");
+    const id = requireId(edit.id, "Tag ID to edit");
     if (changedIds.has(id) || deleted.has(id))
-      throw new Error("同一标签存在冲突修改");
-    const original = findRecord(tags, id, "标签");
+      throw new Error("Conflicting changes for the same tag");
+    const original = findRecord(tags, id, "Tag");
     changedIds.add(id);
     updated.push({ ...original, ...normalizedTagValues(edit) });
   }
@@ -135,20 +135,20 @@ function prepareTagChanges(
   for (const draft of created)
     for (const tag of projected)
       if (tag.id !== draft.draftId && tag.name === draft.values.name)
-        throw new Error(`标签名称已存在：${draft.values.name}`);
+        throw new Error(`Tag name already exists: ${draft.values.name}`);
   for (const update of updated) {
-    const original = findRecord(tags, update.id, "标签");
+    const original = findRecord(tags, update.id, "Tag");
     if (original.name.trim() === update.name) continue;
     for (const tag of projected)
       if (tag.id !== update.id && tag.name === update.name)
-        throw new Error(`标签名称已存在：${update.name}`);
+        throw new Error(`Tag name already exists: ${update.name}`);
   }
   const attached: string[] = [];
   const attachedSet = new Set<string>();
   for (const id of attachedIds) {
-    requireId(id, "角色标签标识");
+    requireId(id, "Character tag ID");
     if (deleted.has(id)) continue;
-    if (!draftIds.has(id)) findRecord(tags, id, "角色标签");
+    if (!draftIds.has(id)) findRecord(tags, id, "Character tags");
     if (attachedSet.has(id)) continue;
     attachedSet.add(id);
     attached.push(id);
@@ -159,7 +159,7 @@ function prepareTagChanges(
 /** Normalizes the editable tag fields without discarding prompt content or tag type. */
 function normalizedTagValues(values: TagValues): TagValues {
   return {
-    name: requireName(values.name, "标签名称"),
+    name: requireName(values.name, "Tag name"),
     description: values.description.trim(),
     promptContent: values.promptContent,
     tagType: values.tagType,
@@ -186,7 +186,7 @@ async function commitTagChanges(
     if (resolved.has(id)) {
       const canonicalId = resolved.get(id);
       if (canonicalId === undefined)
-        throw new Error("新标签没有返回 canonical 标识");
+        throw new Error("New tag did not return a canonical ID");
       ids.push(canonicalId);
     } else ids.push(id);
   }
@@ -197,10 +197,10 @@ async function commitTagChanges(
 function assertCharacterModelBinding(card: Card): void {
   const mode = characterModelBindingMode(card.chatModelBindingMode);
   if (mode !== "FOLLOW_GLOBAL" && mode !== "FIXED_MODEL")
-    throw new Error("聊天模型绑定模式无效，请重新绑定模型");
+    throw new Error("Chat model binding mode is invalid, please rebind the model");
   if (mode === "FIXED_MODEL") {
-    requireId(card.chatProviderId, "固定聊天模型提供商");
-    requireId(card.chatModelId, "固定聊天模型");
+    requireId(card.chatProviderId, "Fixed chat model provider");
+    requireId(card.chatModelId, "Fixed chat model");
   }
 }
 
@@ -210,13 +210,13 @@ function normalizedCharacter(card: Card): Card {
     card.memoryBindingMode !== "CHARACTER" &&
     card.memoryBindingMode !== "SHARED"
   )
-    throw new Error("记忆绑定模式无效");
-  if (card.ttsConfigId !== null) requireId(card.ttsConfigId, "TTS 配置");
-  if (card.themeConfigId !== null) requireId(card.themeConfigId, "主题配置");
+    throw new Error("Invalid memory binding mode");
+  if (card.ttsConfigId !== null) requireId(card.ttsConfigId, "TTS config");
+  if (card.themeConfigId !== null) requireId(card.themeConfigId, "Theme config");
   const mounts = [];
   const mountIds = new Set<string>();
   for (const mount of card.sharedMemoryMounts) {
-    if (mountIds.has(mount.sharedMemoryId)) throw new Error("共享记忆挂载重复");
+    if (mountIds.has(mount.sharedMemoryId)) throw new Error("Duplicate shared memory mount");
     mountIds.add(mount.sharedMemoryId);
     mounts.push({
       sharedMemoryId: mount.sharedMemoryId,
@@ -226,7 +226,7 @@ function normalizedCharacter(card: Card): Card {
   }
   return {
     ...card,
-    name: requireName(card.name, "角色卡名称"),
+    name: requireName(card.name, "Character card name"),
     description: card.description.trim(),
     attachedTagIds: [...card.attachedTagIds],
     sharedMemoryMounts: mounts,
@@ -252,14 +252,14 @@ export async function saveCharacter(
   host: CharacterRepository,
 ): Promise<Card> {
 
-  assertBoolean(create, "角色新建标识");
+  assertBoolean(create, "Character creation flag");
   let value = normalizedCharacter(readCharacter(card));
   let validateMemoryBinding = create;
   if (create) {
     assertCharacterModelBinding(value);
     value = { ...value, id: "", createdAt: 0, updatedAt: 0 };
   } else {
-    const id = requireId(value.id, "角色卡标识");
+    const id = requireId(value.id, "Character card ID");
     const original = await host.getCharacter(id);
 
     if (!sameCharacterModelBinding(original, value)) assertCharacterModelBinding(value);
@@ -283,26 +283,26 @@ export async function saveCharacter(
   if (!retainedName)
     for (const existing of cards)
       if (existing.id !== value.id && existing.name.trim() === value.name)
-        throw new Error(`角色卡名称已存在：${value.name}`);
+        throw new Error(`Character card name already exists: ${value.name}`);
   if (value.ttsConfigId !== null) {
     const configs = await host.listTtsConfigs();
-    findRecord(configs, value.ttsConfigId, "TTS 配置");
+    findRecord(configs, value.ttsConfigId, "TTS config");
   }
   const plan = prepareTagChanges(value.attachedTagIds, tagChanges, tags);
   if (validateMemoryBinding && value.memoryBindingMode === "SHARED")
     findRecord(
       stores,
-      requireId(value.sharedMemoryId, "共享记忆库标识"),
-      "共享记忆库",
+      requireId(value.sharedMemoryId, "Shared memory library ID"),
+      "Shared memory library",
     );
   for (const mount of value.sharedMemoryMounts)
-    findRecord(stores, mount.sharedMemoryId, "共享记忆库");
+    findRecord(stores, mount.sharedMemoryId, "Shared memory library");
   value = { ...value, attachedTagIds: await commitTagChanges(plan, host) };
   const saved = create
     ? await host.createCharacter(value)
     : await host.updateCharacter(value);
 
-  requireId(saved.id, "保存的角色卡标识");
+  requireId(saved.id, "Saved character card ID");
   return saved;
 }
 
@@ -313,12 +313,12 @@ export async function saveGroup(
   host: CharacterRepository,
 ): Promise<Group> {
   assertGroupValues(group);
-  assertBoolean(create, "群组新建标识");
-  const name = requireName(group.name, "角色组名称");
+  assertBoolean(create, "Group creation flag");
+  const name = requireName(group.name, "Character group name");
   const cards = await host.listCharacters();
   const members = [];
   for (const member of group.members) {
-    findRecord(cards, member.characterCardId, "群组角色");
+    findRecord(cards, member.characterCardId, "Group character");
     members.push({
       characterCardId: member.characterCardId,
       orderIndex: member.orderIndex,
@@ -337,7 +337,7 @@ export async function saveGroup(
       updatedAt: 0,
     };
   else {
-    const original = await host.getGroup(requireId(group.id, "群组标识"));
+    const original = await host.getGroup(requireId(group.id, "Group ID"));
     assertGroup(original);
     value = {
       ...original,
@@ -361,13 +361,13 @@ export async function saveTag(
   host: CharacterRepository,
 ): Promise<Tag> {
   assertTagValues(tag);
-  assertBoolean(create, "标签新建标识");
+  assertBoolean(create, "Tag creation flag");
   const values = normalizedTagValues(tag);
   let saved: Tag;
   if (create) saved = await host.createTag(values);
   else {
     const tags = await host.listTags();
-    const original = findRecord(tags, requireId(tag.id, "标签标识"), "标签");
+    const original = findRecord(tags, requireId(tag.id, "Tag ID"), "Tag");
     saved = await host.updateTag({ ...original, ...values });
   }
   assertTag(saved);
@@ -380,17 +380,17 @@ export async function saveStore(
   create: boolean,
   host: CharacterRepository,
 ): Promise<Store> {
-  assertObject(store, "共享记忆库");
-  assertBoolean(create, "记忆库新建标识");
-  const name = requireName(store.name, "共享记忆库名称");
+  assertObject(store, "Shared memory library");
+  assertBoolean(create, "Memory library creation flag");
+  const name = requireName(store.name, "Shared memory library name");
   let saved: Store;
   if (create) saved = await host.createStore(name);
   else {
-    const id = requireId(store.id, "共享记忆库标识");
+    const id = requireId(store.id, "Shared memory library ID");
     findRecord(
       await host.listStores(),
       id,
-      "共享记忆库",
+      "Shared memory library",
     );
     saved = await host.renameStore(id, name);
   }
@@ -403,25 +403,25 @@ export async function activate(
   id: string,
   host: CharacterRepository,
 ): Promise<void> {
-  requireId(id, "当前提示词标识");
+  requireId(id, "Current prompt ID");
   if (type === "card") {
     await host.getCharacter(id);
     await host.writeActive({ CharacterCard: { id } });
   } else if (type === "group") {
     assertGroup(await host.getGroup(id));
     await host.writeActive({ CharacterGroup: { id } });
-  } else throw new Error("当前提示词类型无效");
+  } else throw new Error("Invalid current prompt type");
 }
 
 /** Parses the exact Rust character/shared memory namespace without guessing strings. */
 export function parseOwner(ownerKey: string): MemoryOwner {
-  assertString(ownerKey, "记忆库标识");
+  assertString(ownerKey, "Memory library ID");
   const parts = ownerKey.split(":");
   if (parts.length !== 2 || !/^[^:\s]+$/.test(parts[1]))
-    throw new Error("记忆库标识格式无效");
+    throw new Error("Invalid memory library ID format");
   if (parts[0] === "character") return { kind: "CHARACTER", id: parts[1] };
   if (parts[0] === "shared") return { kind: "SHARED", id: parts[1] };
-  throw new Error("记忆库命名空间无效");
+  throw new Error("Invalid memory library namespace");
 }
 
 /** Resolves memory only from an explicitly bound character without assuming an installation card. */
@@ -449,7 +449,7 @@ export async function requireOwner(
     findRecord(
       await host.listStores(),
       owner.id,
-      "共享记忆库",
+      "Shared memory library",
     );
   return owner;
 }
@@ -459,13 +459,13 @@ export async function resolveMemoryOwner(
   characterId: string,
   host: Pick<CharacterRepository, "getCharacter" | "listStores">,
 ): Promise<string> {
-  const card = await host.getCharacter(requireId(characterId, "角色卡标识"));
+  const card = await host.getCharacter(requireId(characterId, "Character card ID"));
 
   let ownerKey: string;
   if (card.memoryBindingMode === "CHARACTER") ownerKey = `character:${card.id}`;
   else if (card.memoryBindingMode === "SHARED")
-    ownerKey = `shared:${requireId(card.sharedMemoryId, "共享记忆库绑定")}`;
-  else throw new Error("记忆绑定模式无效");
+    ownerKey = `shared:${requireId(card.sharedMemoryId, "Shared memory library binding")}`;
+  else throw new Error("Invalid memory binding mode");
   await requireOwner(ownerKey, host);
   return ownerKey;
 }
@@ -512,7 +512,7 @@ export async function combinePrompts(
   promptFunctionType: "CHAT" | "VOICE",
   host: Pick<CharacterRepository, "getCharacter" | "getTag">,
 ): Promise<string> {
-  const card = await host.getCharacter(requireId(characterId, "角色卡标识"));
+  const card = await host.getCharacter(requireId(characterId, "Character card ID"));
   return combineCharacterPrompt(card, additionalTagIds, promptFunctionType, host);
 }
 
@@ -551,7 +551,7 @@ export async function dispatch(
   request: Request,
   host: CharacterRepository,
 ): Promise<RequestOutput> {
-  assertObject(request, "角色卡请求");
+  assertObject(request, "Character card request");
   switch (request.action) {
     case "snapshot":
       return snapshot(host);
@@ -614,7 +614,7 @@ export async function dispatch(
     case "listCharacters":
       return host.listCharacters();
     case "getCharacter":
-      return host.getCharacter(requireId(request.id, "角色卡标识"));
+      return host.getCharacter(requireId(request.id, "Character card ID"));
     case "saveCharacter":
       await saveCharacter(
         request.card,
@@ -657,7 +657,7 @@ export async function dispatch(
     case "listGroups":
       return host.listGroups();
     case "getGroup": {
-      const group = await host.getGroup(requireId(request.id, "群组标识"));
+      const group = await host.getGroup(requireId(request.id, "Group ID"));
       assertGroup(group);
       return group;
     }
@@ -665,14 +665,14 @@ export async function dispatch(
       await saveGroup(request.group, request.create, host);
       return snapshot(host);
     case "deleteGroup":
-      await host.deleteGroup(requireId(request.id, "群组标识"));
+      await host.deleteGroup(requireId(request.id, "Group ID"));
       return snapshot(host);
     case "listTags":
       return host.listTags();
     case "saveTag":
       return saveTag(request.tag, request.create, host);
     case "deleteTag":
-      await host.deleteTag(requireId(request.id, "标签标识"));
+      await host.deleteTag(requireId(request.id, "Tag ID"));
       return snapshot(host);
     case "listStores":
       return host.listStores();
@@ -680,7 +680,7 @@ export async function dispatch(
       await saveStore(request.store, request.create, host);
       return snapshot(host);
     case "deleteStore":
-      await host.deleteStore(requireId(request.id, "共享记忆库标识"));
+      await host.deleteStore(requireId(request.id, "Shared memory library ID"));
       return snapshot(host);
     case "listModels":
       return host.listModels();
@@ -780,7 +780,7 @@ export async function dispatch(
       return snapshot(host);
     }
     case "exportCharacter": {
-      const card = await host.getCharacter(requireId(request.id, "角色卡标识"));
+      const card = await host.getCharacter(requireId(request.id, "Character card ID"));
       const tags = await host.listTags();
       return encodeCharacterExport(card, request.format, tags);
     }
@@ -788,7 +788,7 @@ export async function dispatch(
       await saveGroup(decodeGroupImport(request.content), true, host);
       return snapshot(host);
     case "exportGroup": {
-      const group = await host.getGroup(requireId(request.id, "群组标识"));
+      const group = await host.getGroup(requireId(request.id, "Group ID"));
       assertGroup(group);
       return JSON.stringify(group, null, 2);
     }
@@ -852,7 +852,7 @@ export async function dispatch(
       return executeDomain("memory.import", { ownerKey: request.ownerKey, content: request.content, strategy: request.strategy }, host);
     default: {
       const action: never = request;
-      throw new Error(`未知角色卡请求：${JSON.stringify(action)}`);
+      throw new Error(`Unknown character card request: ${JSON.stringify(action)}`);
     }
   }
 }
@@ -870,7 +870,7 @@ export function isRepositoryDomainOperation<K extends DomainOperation>(operation
 
 /** Converts canonical deletion lifecycle completion to the public activation-independent result. */
 async function deleteCharacter(id: string, host: CharacterRepository): Promise<{ id: string; deleted: boolean }> {
-  await host.deleteCharacter(requireId(id, "角色卡标识")); return { id, deleted: true };
+  await host.deleteCharacter(requireId(id, "Character card ID")); return { id, deleted: true };
 }
 
 /** Applies a complete relationship edit to its existing canonical scope and identity. */
@@ -878,8 +878,8 @@ async function updateLink(input: DomainInput<"memory.link.update">, host: Charac
   await requireOwner(input.ownerKey, host);
   const original = await host.readMemoryLink(input.ownerKey, input.linkId);
   const changes: { type_?: string; weight?: number; description?: string } = {};
-  if (Object.prototype.hasOwnProperty.call(input.changes, "linkType")) changes.type_ = requireName(input.changes.linkType, "关系类型");
-  if (Object.prototype.hasOwnProperty.call(input.changes, "weight")) { assertNumber(input.changes.weight, "关系强度", 0, 1); changes.weight = input.changes.weight; }
+  if (Object.prototype.hasOwnProperty.call(input.changes, "linkType")) changes.type_ = requireName(input.changes.linkType, "Link type");
+  if (Object.prototype.hasOwnProperty.call(input.changes, "weight")) { assertNumber(input.changes.weight, "Link strength", 0, 1); changes.weight = input.changes.weight; }
   if (Object.prototype.hasOwnProperty.call(input.changes, "description")) changes.description = input.changes.description;
   const value = { ...original, ...changes };
   const link = await host.updateLink(input.ownerKey, original.id, { type_: value.type_, weight: value.weight, description: value.description });
@@ -893,8 +893,8 @@ async function activateForChat(input: DomainInput<"activePrompt.activateForChat"
   else if (input.characterCardName !== null && input.characterCardName.trim() !== "") {
     const name = input.characterCardName.trim(), cards = await host.listCharacters();
     let target: Card | undefined;
-    for (const card of cards) if (card.name === name) { if (target !== undefined) throw new Error("聊天角色名称不唯一"); target = card; }
-    if (target === undefined) throw new Error(`聊天角色不存在：${name}`);
+    for (const card of cards) if (card.name === name) { if (target !== undefined) throw new Error("Chat character name is not unique"); target = card; }
+    if (target === undefined) throw new Error(`Chat character does not exist: ${name}`);
     await activate("card", target.id, host);
   } else throw new Error("Chat activation requires an explicit character or group selection");
   return { characterCardName: input.characterCardName, characterGroupId: input.characterGroupId, updated: true };
@@ -978,7 +978,7 @@ const handlers: DomainHandlers = {
   /** Activates the selected real group. */
   "group.setActive": async (input, host) => { await activate("group", input.id, host); return { type: "character_group", id: input.id, active: true }; },
   /** Copies the full canonical group's editable state into an intentional new group. */
-  "group.duplicate": async (input, host) => { const group = await host.getGroup(input.id); const options = { newName: group.name, ...input }; return saveGroup({ ...group, id: "", name: requireName(options.newName, "新群组名称") }, true, host); },
+  "group.duplicate": async (input, host) => { const group = await host.getGroup(input.id); const options = { newName: group.name, ...input }; return saveGroup({ ...group, id: "", name: requireName(options.newName, "New group name") }, true, host); },
   /** Exports the complete canonical group serde record. */
   "group.export": async (input, host) => { const group = await host.getGroup(input.id); assertGroup(group); return { id: input.id, content: JSON.stringify(group, null, 2) }; },
   /** Parses and validates a full imported group before canonical creation. */
@@ -1075,9 +1075,9 @@ const handlers: DomainHandlers = {
     const values = { id: "", uuid: "", contentType: "text", source: "", credibility: 0.5, importance: 0.5,
       documentPath: null, isDocumentNode: false, chunkIndexFilePath: null, folderPath: null, createdAt: 0, updatedAt: 0,
       lastAccessedAt: 0, tags: [] as string[], properties: [], ...input.values };
-    assertStrings(values.tags, "记忆标签");
+    assertStrings(values.tags, "Memory tags");
     const tags = []; for (const name of normalizeNames(values.tags)) tags.push({ id: uuid(), name });
-    const memory = { ...values, id: "", uuid: "", title: requireName(values.title, "记忆标题"), tags };
+    const memory = { ...values, id: "", uuid: "", title: requireName(values.title, "Memory title"), tags };
     const item = await host.saveMemory(input.ownerKey, memory); assertMemory(item);
     return { ownerKey: input.ownerKey, item, created: true };
   },
@@ -1087,7 +1087,7 @@ const handlers: DomainHandlers = {
     if (input.expectedId !== undefined && input.expectedId !== original.id) throw new Error("Memory identity changed since editing began");
     const changes = { ...input.changes };
     const tags = [];
-    if (Object.prototype.hasOwnProperty.call(changes, "tags")) { assertStrings(changes.tags, "记忆标签"); for (const name of normalizeNames(changes.tags)) tags.push({ id: uuid(), name }); }
+    if (Object.prototype.hasOwnProperty.call(changes, "tags")) { assertStrings(changes.tags, "Memory tags"); for (const name of normalizeNames(changes.tags)) tags.push({ id: uuid(), name }); }
     else for (const tag of original.tags) tags.push(tag);
     const memory = { ...original, ...changes, id: original.id, tags };
     assertMemory(memory);
@@ -1107,8 +1107,8 @@ const handlers: DomainHandlers = {
   "memory.link.create": async (input, host) => {
     await requireOwner(input.ownerKey, host);
     const source = await host.readMemoryByTitle(input.ownerKey, input.sourceTitle), target = await host.readMemoryByTitle(input.ownerKey, input.targetTitle);
-    if (source.id === target.id) throw new Error("不能创建记忆自身关系");
-    const link = await host.createLink(input.ownerKey, { sourceMemoryId: source.id, targetMemoryId: target.id, type_: requireName(input.linkType, "关系类型"), weight: input.weight, description: input.description });
+    if (source.id === target.id) throw new Error("Cannot create a link from a memory to itself");
+    const link = await host.createLink(input.ownerKey, { sourceMemoryId: source.id, targetMemoryId: target.id, type_: requireName(input.linkType, "Link type"), weight: input.weight, description: input.description });
     return { ownerKey: input.ownerKey, link };
   },
   /** Applies a full canonical relationship edit to the selected id. */

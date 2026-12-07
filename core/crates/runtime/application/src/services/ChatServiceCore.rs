@@ -3056,7 +3056,7 @@ impl ChatServiceCore {
                 available: plugin.dependencyIssues.is_empty() &&
                     manager.getRegisteredToolPkgMainScript(&plugin.packageName).is_some(),
                 id: plugin.packageName,
-                name: pluginDisplayText(&plugin.displayName.resolve(false), 42),
+                name: pluginDisplayText(&plugin.displayName.resolve(true), 42),
             }).collect(),
         }
     }
@@ -3082,7 +3082,7 @@ impl ChatServiceCore {
         let offset = toolOffset.min(total.saturating_sub(1) / 3 * 3);
         ChatPluginDetails {
             id: plugin.packageName,
-            description: pluginDisplayText(&plugin.description.resolve(false), 192),
+            description: pluginDisplayText(&plugin.description.resolve(true), 192),
             tools: tools.into_iter().skip(offset as usize).take(3).collect(),
             toolOffset: offset, toolTotal: total, error: String::new(),
         }

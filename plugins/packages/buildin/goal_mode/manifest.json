@@ -5,11 +5,11 @@
   "api_version": "2.0.0",
   "main": "dist/main.js",
   "display_name": {
-    "zh": "目标模式",
+    "zh": "Goal Mode",
     "en": "Goal Mode"
   },
   "description": {
-    "zh": "给对话定一个目标，AI 会持续推进直到真正完成，状态显示在输入框上方。",
+    "zh": "Give a chat a goal; the AI keeps at it until it is truly done, with status above the input.",
     "en": "Give a chat a goal; the AI keeps at it until it is truly done, with status above the input."
   },
   "logo": "package_logo",

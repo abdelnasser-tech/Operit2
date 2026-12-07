@@ -17,7 +17,7 @@ interface TavernData {
 
 /** Applies the Rust TavernCharacterData serde schema's declared initial values. */
 function decodeTavernData(value: unknown): TavernData {
-  assertObject(value, "酒馆角色数据");
+  assertObject(value, "Tavern character data");
   const data = {
     name: "", description: "", personality: "", first_mes: "", avatar: "", mes_example: "",
     scenario: "", creator_notes: "", system_prompt: "", post_history_instructions: "",
@@ -25,10 +25,10 @@ function decodeTavernData(value: unknown): TavernData {
     extensions: null, character_book: null, ...value,
   };
   for (const field of ["name", "description", "personality", "first_mes", "avatar", "mes_example", "scenario", "creator_notes", "system_prompt", "post_history_instructions", "creator", "character_version"] as const) assertString(data[field], `data.${field}`);
-  assertStrings(data.alternate_greetings, "备用开场白");
-  assertStrings(data.tags, "酒馆标签");
-  if (data.extensions !== null) assertObject(data.extensions, "酒馆扩展");
-  if (data.character_book !== null) assertObject(data.character_book, "酒馆世界书");
+  assertStrings(data.alternate_greetings, "Alternate greetings");
+  assertStrings(data.tags, "Tavern tags");
+  if (data.extensions !== null) assertObject(data.extensions, "Tavern extension");
+  if (data.character_book !== null) assertObject(data.character_book, "Tavern lorebook");
   return data as TavernData;
 }
 
@@ -52,30 +52,30 @@ function stageImportedTag(values: TagValues, tags: Tag[], changes: TagChanges): 
   for (const tag of tags) if (tag.promptContent.trim() === prompt) return tag.id;
   for (const draft of changes.created) if (draft.values.promptContent.trim() === prompt) return draft.draftId;
   const draftId = `import-tag:${changes.created.length}`;
-  changes.created.push({ draftId, values: { ...values, name: requireName(values.name, "导入标签名称") } });
+  changes.created.push({ draftId, values: { ...values, name: requireName(values.name, "Imported tag name") } });
   return draftId;
 }
 
 /** Requires referenced tags to exist instead of silently dropping imported prompt content. */
 function canonicalTag(tags: Tag[], id: string): Tag {
-  requireId(id, "角色标签标识");
+  requireId(id, "Character tag ID");
   for (const tag of tags) if (tag.id === id) return tag;
-  throw new Error(`导入角色引用的标签不存在：${id}`);
+  throw new Error(`Tag referenced by the imported character does not exist: ${id}`);
 }
 
 /** Converts the schema-declared Operit extension to a full, staged character record. */
 function decodeOperitExtension(value: unknown, tags: Tag[], changes: TagChanges): Card {
-  assertObject(value, "Operit 酒馆扩展");
+  assertObject(value, "Operit tavern extension");
   const extension: Record<string, unknown> = { schema: "operit_character_card_v1", ...value };
-  assertString(extension.schema, "Operit 扩展 schema");
-  assertObject(extension.character_card, "Operit 扩展角色卡");
+  assertString(extension.schema, "Operit extension schema");
+  assertObject(extension.character_card, "Operit extension character card");
   const payload: Record<string, unknown> = { ...createCharacterDraft(), attachedTags: [], ...extension.character_card };
-  assertStrings(payload.attachedTagIds, "扩展角色标签标识");
-  if (!Array.isArray(payload.attachedTags)) throw new Error("扩展角色标签必须是数组");
+  assertStrings(payload.attachedTagIds, "Extension character tag IDs");
+  if (!Array.isArray(payload.attachedTags)) throw new Error("Extension character tags must be an array");
   const attachedIds: string[] = [];
   if (payload.attachedTags.length !== 0) {
     for (const value of payload.attachedTags) {
-      assertObject(value, "扩展标签");
+      assertObject(value, "Extension tag");
       const tag = { id: "", name: "", description: "", promptContent: "", tagType: "CUSTOM", ...value };
       assertTagValues(tag);
       if (tag.promptContent.trim() === "") continue;
@@ -92,60 +92,60 @@ function decodeOperitExtension(value: unknown, tags: Tag[], changes: TagChanges)
 function stageWorldBook(data: TavernData, tags: Tag[], changes: TagChanges): string | null {
   if (data.character_book === null) return null;
   const book: Record<string, unknown> = { entries: [], ...data.character_book };
-  if (!Array.isArray(book.entries)) throw new Error("世界书 entries 必须是数组");
+  if (!Array.isArray(book.entries)) throw new Error("Lorebook entries must be an array");
   const parts: string[] = [];
   for (const value of book.entries) {
-    assertObject(value, "世界书条目");
+    assertObject(value, "Lorebook entry");
     const entry = { name: "", content: "", ...value };
-    assertString(entry.name, "世界书条目名称"); assertString(entry.content, "世界书条目内容");
+    assertString(entry.name, "Lorebook entry name"); assertString(entry.content, "Lorebook entry content");
     if (entry.content.trim() !== "") parts.push(`[${entry.name}]\n${entry.content}`);
   }
   const content = parts.join("\n\n").trim();
   if (content === "") return null;
-  return stageImportedTag({ name: `世界书: ${data.name}`, description: `为角色'${data.name}'自动生成的世界书。`, promptContent: content, tagType: "FUNCTION" }, tags, changes);
+  return stageImportedTag({ name: `Lorebook: ${data.name}`, description: `Lorebook auto-generated for character '${data.name}'.`, promptContent: content, tagType: "FUNCTION" }, tags, changes);
 }
 
 /** Converts standard Tavern fields using the canonical Chinese prompt and provenance labels. */
 function convertStandardTavern(data: TavernData, spec: string, version: string): Card {
   const card = createCharacterDraft();
   card.name = data.name;
-  if (data.tags.length !== 0) card.description = `标签：${data.tags.slice(0, 5).join(", ")}${data.tags.length > 5 ? `等${data.tags.length}` : ""}`;
+  if (data.tags.length !== 0) card.description = `Tags: ${data.tags.slice(0, 5).join(", ")}${data.tags.length > 5 ? `, etc. (${data.tags.length} total)` : ""}`;
   card.characterSetting = joinBlocks([
-    labeledBlock("角色描述：", data.description), labeledBlock("性格特征：", data.personality), labeledBlock("场景设定：", data.scenario),
+    labeledBlock("Character description: ", data.description), labeledBlock("Personality traits: ", data.personality), labeledBlock("Scenario: ", data.scenario),
   ]);
   let greetings = "";
   if (data.alternate_greetings.length !== 0) {
-    greetings = "备用问候语：\n";
+    greetings = "Alternate greetings:\n";
     for (let index = 0; index < data.alternate_greetings.length; index += 1) greetings += `${index + 1}. ${data.alternate_greetings[index]}\n`;
   }
   card.otherContentChat = joinBlocks([
-    labeledBlock("对话示例：", data.mes_example), labeledBlock("系统提示词：", data.system_prompt),
-    labeledBlock("历史指令：", data.post_history_instructions), greetings,
+    labeledBlock("Example dialogue: ", data.mes_example), labeledBlock("System prompt: ", data.system_prompt),
+    labeledBlock("Post-history instructions: ", data.post_history_instructions), greetings,
   ]);
   if (data.extensions !== null) {
     const extensions: Record<string, unknown> = { depth_prompt: null, ...data.extensions };
     if (extensions.depth_prompt !== null) {
-      assertObject(extensions.depth_prompt, "深度提示词");
+      assertObject(extensions.depth_prompt, "Depth prompt");
       const depth = { prompt: "", ...extensions.depth_prompt };
-      assertString(depth.prompt, "深度提示词内容");
-      card.advancedCustomPrompt = labeledBlock("深度提示词：", depth.prompt);
+      assertString(depth.prompt, "Depth prompt content");
+      card.advancedCustomPrompt = labeledBlock("Depth prompt: ", depth.prompt);
     }
   }
   card.openingStatement = data.first_mes;
   if (data.avatar.trim() !== "") card.avatarUri = data.avatar;
-  let marks = "来源：酒馆角色卡\n";
-  if (data.creator.trim() !== "") marks += `作者：${data.creator}\n`;
-  if (data.creator_notes.trim() !== "") marks += `作者备注：\n\n${data.creator_notes}\n\n`;
-  if (data.character_version.trim() !== "") marks += `版本：${data.character_version}\n`;
-  if (data.tags.length !== 0) marks += `原始标签：${data.tags.join(", ")}\n`;
-  if (spec.trim() !== "") marks += `格式：${spec}${version.trim() !== "" ? ` v${version}` : ""}\n`;
+  let marks = "Source: Tavern character card\n";
+  if (data.creator.trim() !== "") marks += `Author: ${data.creator}\n`;
+  if (data.creator_notes.trim() !== "") marks += `Author notes:\n\n${data.creator_notes}\n\n`;
+  if (data.character_version.trim() !== "") marks += `Version: ${data.character_version}\n`;
+  if (data.tags.length !== 0) marks += `Original tags: ${data.tags.join(", ")}\n`;
+  if (spec.trim() !== "") marks += `Format: ${spec}${version.trim() !== "" ? ` v${version}` : ""}\n`;
   card.marks = marks.trim();
   return card;
 }
 
 /** Parses the explicitly selected interchange format without switching transport or input interpretation on error. */
 export function decodeCharacterImport(content: string, format: "operit" | "tavern", tags: Tag[]): CharacterImportPlan {
-  assertString(content, "角色卡导入内容");
+  assertString(content, "Character card import content");
   const document: unknown = JSON.parse(content);
   const tagChanges: TagChanges = { created: [], updated: [], deleted: [] };
   if (format === "operit") {
@@ -153,12 +153,12 @@ export function decodeCharacterImport(content: string, format: "operit" | "taver
     for (const id of card.attachedTagIds) canonicalTag(tags, id);
     return { card: { ...card, id: "", createdAt: 0, updatedAt: 0 }, tagChanges };
   }
-  if (format !== "tavern") throw new Error("角色卡导入格式无效");
-  assertObject(document, "酒馆角色卡");
+  if (format !== "tavern") throw new Error("Invalid character card import format");
+  assertObject(document, "Tavern character card");
   const envelope: Record<string, unknown> = { spec: "", spec_version: "", ...document };
-  assertString(envelope.spec, "酒馆 spec"); assertString(envelope.spec_version, "酒馆 spec_version");
+  assertString(envelope.spec, "Tavern spec"); assertString(envelope.spec_version, "Tavern spec_version");
   const data = decodeTavernData(envelope.data);
-  requireName(data.name, "角色卡名称");
+  requireName(data.name, "Character card name");
   let card: Card;
   if (data.extensions !== null && Object.prototype.hasOwnProperty.call(data.extensions, "operit") && data.extensions.operit !== null) card = decodeOperitExtension(data.extensions.operit, tags, tagChanges);
   else card = convertStandardTavern(data, envelope.spec, envelope.spec_version);
@@ -170,7 +170,7 @@ export function decodeCharacterImport(content: string, format: "operit" | "taver
 /** Exports all character fields and attached tag content in the explicitly selected format. */
 export function encodeCharacterExport(card: Card, format: "operit" | "tavern", tags: Tag[]): string {
   if (format === "operit") return JSON.stringify(card, null, 2);
-  if (format !== "tavern") throw new Error("角色卡导出格式无效");
+  if (format !== "tavern") throw new Error("Invalid character card export format");
   const attachedTags: { id: string; name: string; description: string; promptContent: string; tagType: string }[] = [];
   const tagNames: string[] = [];
   for (const id of card.attachedTagIds) {
@@ -210,7 +210,7 @@ export function encodeCharacterExport(card: Card, format: "operit" | "tavern", t
 
 /** Imports one complete canonical group record while treating its identity as a new group. */
 export function decodeGroupImport(content: string): Group {
-  assertString(content, "群组导入内容");
+  assertString(content, "Group import content");
   const document: unknown = JSON.parse(content);
   assertGroup(document);
   return { ...document, id: "", createdAt: 0, updatedAt: 0 };

@@ -65,7 +65,7 @@ window.updateMemoryGraph = function updateMemoryGraph(value: MemoryGraphDisplay)
   for (const edge of value.data.graph.edges) {
     const source = graphEntry(scene.positions, edge.sourceId), target = graphEntry(scene.positions, edge.targetId);
     const line = svg("line", { x1: String(source.x), y1: String(source.y), x2: String(target.x), y2: String(target.y), class: "edge" + (value.selectedEdge === edge.id ? " selected" : ""), "stroke-width": String(Math.max(0.7, Math.min(4, edge.weight * (edge.isCrossFolderLink ? 1.6 : 2.4)))), ...(edge.isCrossFolderLink ? { "stroke-dasharray": "8 6" } : {}) });
-    const hit = svg("line", { x1: String(source.x), y1: String(source.y), x2: String(target.x), y2: String(target.y), class: "edge-hit", "data-edge": edge.id, tabindex: "0", role: "button", "aria-label": "关系 " + (edge.label ?? "") });
+    const hit = svg("line", { x1: String(source.x), y1: String(source.y), x2: String(target.x), y2: String(target.y), class: "edge-hit", "data-edge": edge.id, tabindex: "0", role: "button", "aria-label": "Link " + (edge.label ?? "") });
     group.append(line, hit);
     for (const id of new Set([edge.sourceId, edge.targetId])) {
       const links = incidentEdges.get(id) ?? []; links.push(edge); incidentEdges.set(id, links);
@@ -82,7 +82,7 @@ window.updateMemoryGraph = function updateMemoryGraph(value: MemoryGraphDisplay)
   }
   surface.replaceChildren(group);
   selectedNode = value.selected; selectedEdge = value.selectedEdge;
-  const status = document.getElementById("status"); if (status !== null) status.textContent = value.data.items.length === 0 ? "暂无记忆" : "";
+  const status = document.getElementById("status"); if (status !== null) status.textContent = value.data.items.length === 0 ? "No memories yet" : "";
   if (changed) fit(); else paintCamera();
 };
 /** Changes selection styling without recreating geometry or losing keyboard focus. */

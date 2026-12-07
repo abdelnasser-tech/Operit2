@@ -24,7 +24,7 @@ export function createTagDraft(): TagValues {
 
 /** Reads old or imported cards once, using the same defaults as a new card. */
 export function readCharacter(value: unknown, id = ""): Card {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) throw new Error("角色卡必须是对象");
+  if (value === null || typeof value !== "object" || Array.isArray(value)) throw new Error("Character card must be an object");
   const source = value as Record<string, unknown>, defaults = createCharacterDraft();
   const card = { ...source } as unknown as Card;
   for (const [field, fallback] of Object.entries(defaults)) {

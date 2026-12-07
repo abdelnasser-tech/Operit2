@@ -3,11 +3,11 @@
     "api_version": "2.0.0",
   "name": "daily_life",
   "display_name": {
-    "zh": "日常生活工具包",
+    "zh": "Daily Life Toolkit",
     "en": "Daily Life Toolkit"
   },
   "description": {
-    "zh": "插件内日常生活工具：日期时间、设备状态、网页天气查询、持久化通知提醒、提醒查询与取消，以及截图。提醒由已有 Host 定时事件触发，不操作系统提醒应用。",
+    "zh": "In-plugin daily life tools: date and time, device status, web weather lookup, persistent notification reminders, reminder lookup and cancellation, and screenshots. Reminders are triggered by existing host scheduled events and do not use the system reminder app.",
     "en": "Plugin-owned daily utilities: date/time, device status, web-based weather lookup, persistent notification reminders, reminder listing/cancellation, and screenshots. Reminders use existing Host events, not the system reminder app."
   },
   "enabledByDefault": true,
@@ -15,34 +15,34 @@
   "tools": [
     {
       "name": "get_current_date",
-      "display": {"label": {"zh": "获取日期时间", "en": "Get date and time"}, "icon": "time"},
+      "display": {"label": {"zh": "Get date and time", "en": "Get date and time"}, "icon": "time"},
       "description": {
-        "zh": "获取当前日期和时间。",
+        "zh": "Get the current date and time.",
         "en": "Get the current date and time."
       },
       "parameters": []
     },
     {
       "name": "device_status",
-      "display": {"label": {"zh": "查看设备状态", "en": "Read device status"}},
+      "display": {"label": {"zh": "Read device status", "en": "Read device status"}},
       "description": {
-        "zh": "获取设备、电量、内存、存储和网络状态。",
+        "zh": "Get device, battery, memory, storage, and network status.",
         "en": "Get device, battery, memory, storage, and network status."
       },
       "parameters": []
     },
     {
       "name": "search_weather",
-      "display": {"label": {"zh": "查询天气", "en": "Look up weather"}, "icon": "web", "targetParameter": "location"},
+      "display": {"label": {"zh": "Look up weather", "en": "Look up weather"}, "icon": "web", "targetParameter": "location"},
       "description": {
-        "zh": "查询指定地点的当前天气。",
+        "zh": "Look up the current weather for a specified location.",
         "en": "Look up current weather for a location."
       },
       "parameters": [
         {
           "name": "location",
           "description": {
-            "zh": "城市或地点名称。",
+            "zh": "City or place name.",
             "en": "City or place name."
           },
           "type": "string",
@@ -52,16 +52,16 @@
     },
     {
       "name": "set_reminder",
-      "display": {"label": {"zh": "创建提醒", "en": "Create reminder"}, "icon": "notification", "targetParameter": "title"},
+      "display": {"label": {"zh": "Create reminder", "en": "Create reminder"}, "icon": "notification", "targetParameter": "title"},
       "description": {
-        "zh": "创建持久化的应用内通知提醒。插件启用且宿主定时事件运行期间，每分钟检查到期提醒；不是系统闹钟或系统提醒应用中的记录。",
+        "zh": "Create a persistent in-app notification reminder. While the plugin is enabled and host scheduled events are running, due reminders are checked every minute; this is not a system alarm or an entry in the system reminder app.",
         "en": "Create a persistent in-app notification reminder, checked once per minute while the plugin and Host events are active. Does not create a system alarm or a system reminder-app entry."
       },
       "parameters": [
         {
           "name": "title",
           "description": {
-            "zh": "提醒标题。",
+            "zh": "Reminder title.",
             "en": "Reminder title."
           },
           "type": "string",
@@ -70,7 +70,7 @@
         {
           "name": "description",
           "description": {
-            "zh": "提醒详情。",
+            "zh": "Reminder details.",
             "en": "Reminder details."
           },
           "type": "string",
@@ -79,7 +79,7 @@
         {
           "name": "due_date",
           "description": {
-            "zh": "未来的到期时间，使用带 Z 或明确 UTC 偏移量的 ISO 8601 日期时间。",
+            "zh": "A future due time, as an ISO 8601 date-time with Z or an explicit UTC offset.",
             "en": "Future due time in ISO 8601 format with Z or an explicit UTC offset."
           },
           "type": "string",
@@ -89,34 +89,34 @@
     },
     {
       "name": "take_screenshot",
-      "display": {"label": {"zh": "截取屏幕", "en": "Take screenshot"}},
+      "display": {"label": {"zh": "Take screenshot", "en": "Take screenshot"}},
       "description": {
-        "zh": "截取当前屏幕。",
+        "zh": "Take a screenshot of the current screen.",
         "en": "Capture the current screen."
       },
       "parameters": []
     },
     {
       "name": "list_reminders",
-      "display": {"label": {"zh": "查看提醒", "en": "List reminders"}, "icon": "notification"},
+      "display": {"label": {"zh": "List reminders", "en": "List reminders"}, "icon": "notification"},
       "description": {
-        "zh": "查询插件内提醒及其待触发、已发送、取消或失败状态。",
+        "zh": "List in-plugin reminders and their pending, sent, cancelled, or failed status.",
         "en": "List plugin reminders and their pending, delivered, cancelled, or failed states."
       },
       "parameters": []
     },
     {
       "name": "cancel_reminder",
-      "display": {"label": {"zh": "取消提醒", "en": "Cancel reminder"}, "icon": "notification", "targetParameter": "id"},
+      "display": {"label": {"zh": "Cancel reminder", "en": "Cancel reminder"}, "icon": "notification", "targetParameter": "id"},
       "description": {
-        "zh": "按提醒 ID 取消尚未开始投递的通知提醒。",
+        "zh": "Cancel a notification reminder that has not started delivery, by reminder ID.",
         "en": "Cancel a notification reminder by ID before delivery starts."
       },
       "parameters": [
         {
           "required": true,
           "description": {
-            "zh": "set_reminder 返回的提醒 ID。",
+            "zh": "The reminder ID returned by set_reminder.",
             "en": "Reminder ID returned by set_reminder."
           },
           "type": "string",

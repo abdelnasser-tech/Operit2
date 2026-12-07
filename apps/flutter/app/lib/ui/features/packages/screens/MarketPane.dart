@@ -159,7 +159,7 @@ class _MarketPaneState extends State<MarketPane> {
       debugPrint('Failed to load market home: $error\n$stackTrace');
       if (!mounted || generation != _homeGeneration) return;
       setState(() {
-        _homeError = error.toString();
+        _homeError = marketListErrorMessage(error);
         _homeLoading = false;
       });
     }
@@ -190,7 +190,7 @@ class _MarketPaneState extends State<MarketPane> {
       debugPrint('Failed to load market for search: $error\n$stackTrace');
       if (!mounted) return;
       setState(() {
-        _searchError = error.toString();
+        _searchError = marketListErrorMessage(error);
         _searchLoading = false;
       });
     }
@@ -223,13 +223,17 @@ class _MarketPaneState extends State<MarketPane> {
       body = _buildSearch(context, query.toLowerCase());
       bodyKey = 'search';
     } else if (kind != null) {
-      body = StoreMarketListing(
-        clients: _clients,
-        sort: _kindFilters.sort,
-        timeRange: _kindFilters.timeRange,
-        categoryId: _kindFilters.categoryId,
-        type: kind.marketType,
-      );
+      // The market publishes no A2A list (its endpoint answers HTTP 404),
+      // so the tab shows an empty state instead of requesting it.
+      body = identical(kind, StoreKind.a2a)
+          ? _buildA2aEmptyState(context)
+          : StoreMarketListing(
+              clients: _clients,
+              sort: _kindFilters.sort,
+              timeRange: _kindFilters.timeRange,
+              categoryId: _kindFilters.categoryId,
+              type: kind.marketType,
+            );
       bodyKey = 'kind:${kind.id}';
     } else {
       body = _buildHome(context);
@@ -319,6 +323,44 @@ class _MarketPaneState extends State<MarketPane> {
           ),
         );
       },
+    );
+  }
+
+  /// Empty state for the A2A market tab. The server publishes no A2A list,
+  /// so this tab never requests one; A2A stays available in installed
+  /// extensions and in import.
+  Widget _buildA2aEmptyState(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(
+              Icons.hub_outlined,
+              size: 40,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'No A2A entries in the market yet',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'The market does not list A2A agents yet. You can still import one from the Extensions tab.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

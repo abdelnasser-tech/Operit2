@@ -87,6 +87,42 @@ int marketPageCount(MarketListPage page) => page.pageSize <= 0
     ? page.page
     : ((page.total + page.pageSize - 1) ~/ page.pageSize).clamp(1, 1 << 31);
 
+/// Market types the server publishes no type list for, so their tab must
+/// never request one. The live manifest lists only script, package, skill
+/// and mcp; `lists/type/a2a/...` answers HTTP 404 with a Cloudflare page.
+const Set<String> marketTypesWithoutList = <String>{'a2a'};
+
+/// True when the server publishes a paginated list for [type].
+bool marketTypeHasList(String type) => !marketTypesWithoutList.contains(type);
+
+/// True when [error] is a missing static market list (HTTP 404).
+bool marketListIsNotFound(Object error) =>
+    error.toString().contains('HTTP 404');
+
+/// Plain message for a failed static market list. A missing list answers
+/// HTTP 404 with a Cloudflare HTML page, which must never reach the UI.
+String marketListErrorMessage(Object error) {
+  final text = error.toString();
+  if (marketListIsNotFound(error) ||
+      text.contains('<html') ||
+      text.contains('<!DOCTYPE')) {
+    return 'This market section is not available yet.';
+  }
+  return text;
+}
+
+/// Empty page for a type the server publishes no list for, so no caller
+/// ever requests its 404 endpoint.
+MarketListPage marketEmptyPage({required String sort, required int page}) =>
+    MarketListPage(
+      generatedAt: null,
+      sort: sort,
+      page: page,
+      pageSize: 0,
+      total: 0,
+      items: const <MarketEntrySummary>[],
+    );
+
 /// Keeps the server's ranking order and checks every page, including pages
 /// containing no matches. Static feeds currently have no period-count endpoint.
 Future<List<MarketEntrySummary>> loadMarketPeriodEntries(
@@ -123,6 +159,11 @@ Future<MarketListPage> loadMarketPage(
 }) {
   final categoryId = filters.categoryId;
   final sort = marketSortId(filters.sort);
+  // A type with no published list must never reach the server: its endpoint
+  // answers HTTP 404. Callers show their own empty state for it.
+  if (type != null && !marketTypeHasList(type)) {
+    return Future.value(marketEmptyPage(sort: sort, page: page));
+  }
   if (type != null && categoryId != null) {
     return market.getTypeCategoryPage(
       type: type,

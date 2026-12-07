@@ -44,5 +44,5 @@ export async function test_tool_call(): Promise<{ passed: boolean; message?: str
   const result = await toolCall("daily_life:get_current_date", {});
   const value = typeof result === "string" ? JSON.parse(result) : result;
   return { passed: !!value && typeof value.iso === "string" && typeof value.timestamp === "number",
-    message: "日期工具未返回有效结果" };
+    message: "The date tool returned no valid result" };
 }

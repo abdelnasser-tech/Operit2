@@ -5,28 +5,28 @@ import type {
 
 /** Requires an object before inspecting untrusted UI, import, or host data. */
 export function assertObject(value: unknown, label: string): asserts value is Record<string, unknown> {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) throw new Error(`${label} 必须是对象`);
+  if (value === null || typeof value !== "object" || Array.isArray(value)) throw new Error(`${label} must be an object`);
 }
 
 /** Requires a string without converting an unrelated value into domain text. */
 export function assertString(value: unknown, label: string): asserts value is string {
-  if (typeof value !== "string") throw new Error(`${label} 必须是字符串`);
+  if (typeof value !== "string") throw new Error(`${label} must be a string`);
 }
 
 /** Requires an explicit boolean rather than treating truthy values as configuration. */
 export function assertBoolean(value: unknown, label: string): asserts value is boolean {
-  if (typeof value !== "boolean") throw new Error(`${label} 必须是布尔值`);
+  if (typeof value !== "boolean") throw new Error(`${label} must be a boolean`);
 }
 
 /** Requires a finite number inside the explicitly supplied domain interval. */
 export function assertNumber(value: unknown, label: string, min: number, max: number): asserts value is number {
-  if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) throw new Error(`${label} 必须在 ${min} 到 ${max} 之间`);
+  if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) throw new Error(`${label} must be between ${min} and ${max}`);
 }
 
 /** Requires an integer that can cross the JavaScript host boundary without losing precision. */
 export function assertInteger(value: unknown, label: string, min: number): asserts value is number {
   assertNumber(value, label, min, Number.MAX_SAFE_INTEGER);
-  if (!Number.isSafeInteger(value)) throw new Error(`${label} 必须是安全整数`);
+  if (!Number.isSafeInteger(value)) throw new Error(`${label} must be a safe integer`);
 }
 
 /** Requires an explicit nullable string matching Rust Option<String> serde. */
@@ -36,14 +36,14 @@ export function assertNullableString(value: unknown, label: string): asserts val
 
 /** Requires an ordered array of strings. */
 export function assertStrings(value: unknown, label: string): asserts value is string[] {
-  if (!Array.isArray(value)) throw new Error(`${label} 必须是字符串数组`);
+  if (!Array.isArray(value)) throw new Error(`${label} must be a string array`);
   for (const item of value) assertString(item, label);
 }
 
 /** Requires a nonempty stable identity without silently modifying it. */
 export function requireId(value: unknown, label: string): string {
   assertString(value, label);
-  if (value.trim() === "" || value !== value.trim()) throw new Error(`${label} 无效`);
+  if (value.trim() === "" || value !== value.trim()) throw new Error(`${label} is invalid`);
   return value;
 }
 
@@ -51,7 +51,7 @@ export function requireId(value: unknown, label: string): string {
 export function requireName(value: unknown, label: string): string {
   assertString(value, label);
   const name = value.trim();
-  if (name === "") throw new Error(`${label} 不能为空`);
+  if (name === "") throw new Error(`${label} cannot be empty`);
   return name;
 }
 
@@ -102,78 +102,78 @@ export function assertConversationGroups(value: unknown): asserts value is Conve
 
 /** Validates all editable group fields without inventing canonical timestamps for UI drafts. */
 export function assertGroupValues(value: unknown): asserts value is GroupValues {
-  assertObject(value, "角色群组");
-  if (value.avatarUri !== undefined && value.avatarUri !== null) requireId(value.avatarUri, "群组头像");
+  assertObject(value, "Character group");
+  if (value.avatarUri !== undefined && value.avatarUri !== null) requireId(value.avatarUri, "Group avatar");
   for (const field of ["id", "name", "description"] as const) assertString(value[field], field);
   assertNullableString(value.themeConfigId, "group.themeConfigId");
-  if (value.themeConfigId !== null) requireId(value.themeConfigId, "群组主题配置");
-  if (!Array.isArray(value.members)) throw new Error("群组成员必须是数组");
+  if (value.themeConfigId !== null) requireId(value.themeConfigId, "Group theme config");
+  if (!Array.isArray(value.members)) throw new Error("Group members must be an array");
   for (const member of value.members) {
-    assertObject(member, "群组成员");
-    requireId(member.characterCardId, "群组角色标识");
-    assertInteger(member.orderIndex, "群组成员顺序", -2147483648);
-    if (member.orderIndex > 2147483647) throw new Error("群组成员顺序超出 i32 范围");
+    assertObject(member, "Group member");
+    requireId(member.characterCardId, "Group character ID");
+    assertInteger(member.orderIndex, "Group member order", -2147483648);
+    if (member.orderIndex > 2147483647) throw new Error("Group member order exceeds the i32 range");
   }
 }
 
 /** Validates a complete plugin role group, including its own required nullable independent theme reference. */
 export function assertGroup(value: unknown): asserts value is Group {
-  assertObject(value, "角色群组");
+  assertObject(value, "Character group");
   const record: Record<string, unknown> = value;
   assertGroupValues(value);
-  assertInteger(record.createdAt, "群组创建时间", 0);
-  assertInteger(record.updatedAt, "群组修改时间", 0);
+  assertInteger(record.createdAt, "Group created time", 0);
+  assertInteger(record.updatedAt, "Group updated time", 0);
 }
 
 /** Validates the four editable prompt tag fields using the real Rust TagType enum. */
 export function assertTagValues(value: unknown): asserts value is TagValues {
-  assertObject(value, "标签");
+  assertObject(value, "Tag");
   for (const field of ["name", "description", "promptContent"] as const) assertString(value[field], field);
-  if (value.tagType !== "TONE" && value.tagType !== "CHARACTER" && value.tagType !== "FUNCTION" && value.tagType !== "CUSTOM") throw new Error("标签类型无效");
+  if (value.tagType !== "TONE" && value.tagType !== "CHARACTER" && value.tagType !== "FUNCTION" && value.tagType !== "CUSTOM") throw new Error("Invalid tag type");
 }
 
 /** Validates a complete canonical Rust PromptTag serde record. */
 export function assertTag(value: unknown): asserts value is Tag {
-  assertObject(value, "标签");
+  assertObject(value, "Tag");
   const record: Record<string, unknown> = value;
   assertTagValues(value);
-  requireId(record.id, "标签标识");
-  assertInteger(record.createdAt, "标签创建时间", 0);
-  assertInteger(record.updatedAt, "标签修改时间", 0);
+  requireId(record.id, "Tag ID");
+  assertInteger(record.createdAt, "Tag created time", 0);
+  assertInteger(record.updatedAt, "Tag updated time", 0);
 }
 
 /** Validates all editable memory fields, including scores on creation. */
 export function assertMemoryValues(value: unknown): asserts value is MemoryValues {
-  assertObject(value, "记忆");
+  assertObject(value, "Memory");
   for (const field of ["title", "content", "contentType", "source"] as const) assertString(value[field], field);
-  assertNumber(value.credibility, "可信度", 0, 1);
-  assertNumber(value.importance, "重要性", 0, 1);
-  assertNullableString(value.folderPath, "记忆文件夹");
-  assertStrings(value.tags, "记忆标签");
+  assertNumber(value.credibility, "Credibility", 0, 1);
+  assertNumber(value.importance, "Importance", 0, 1);
+  assertNullableString(value.folderPath, "Memory folder");
+  assertStrings(value.tags, "Memory tags");
 }
 
 /** Validates full repository memories rather than accepting a lossy MemoryInfo projection. */
 export function assertMemory(value: unknown): asserts value is Memory {
-  assertObject(value, "记忆记录");
-  requireId(value.id, "记忆数据库标识");
-  requireId(value.uuid, "记忆 UUID");
+  assertObject(value, "Memory record");
+  requireId(value.id, "Memory database ID");
+  requireId(value.uuid, "Memory UUID");
   for (const field of ["title", "content", "contentType", "source"] as const) assertString(value[field], field);
-  assertNumber(value.credibility, "可信度", 0, 1);
-  assertNumber(value.importance, "重要性", 0, 1);
+  assertNumber(value.credibility, "Credibility", 0, 1);
+  assertNumber(value.importance, "Importance", 0, 1);
   for (const field of ["documentPath", "chunkIndexFilePath", "folderPath"] as const) assertNullableString(value[field], field);
-  assertBoolean(value.isDocumentNode, "文档节点标识");
+  assertBoolean(value.isDocumentNode, "Document node flag");
   for (const field of ["createdAt", "updatedAt", "lastAccessedAt"] as const) assertInteger(value[field], field, 0);
-  if (!Array.isArray(value.tags) || !Array.isArray(value.properties)) throw new Error("记忆标签和属性必须是数组");
+  if (!Array.isArray(value.tags) || !Array.isArray(value.properties)) throw new Error("Memory tags and properties must be arrays");
   for (const tag of value.tags) {
-    assertObject(tag, "记忆标签");
-    requireId(tag.id, "记忆标签标识");
-    assertString(tag.name, "记忆标签名称");
+    assertObject(tag, "Memory tags");
+    requireId(tag.id, "Memory tag ID");
+    assertString(tag.name, "Memory tag name");
   }
   for (const property of value.properties) {
-    assertObject(property, "记忆属性");
-    requireId(property.id, "记忆属性标识");
-    assertString(property.key, "记忆属性键");
-    assertString(property.value, "记忆属性值");
+    assertObject(property, "Memory property");
+    requireId(property.id, "Memory property ID");
+    assertString(property.key, "Memory property key");
+    assertString(property.value, "Memory property value");
   }
 }
 
@@ -187,44 +187,44 @@ export function assertMemoryChatMessage(value: unknown): asserts value is Memory
 
 /** Validates graph records without fabricating nodes from query results. */
 export function assertGraph(value: unknown): asserts value is MemoryGraph {
-  assertObject(value, "记忆图谱");
-  if (!Array.isArray(value.nodes) || !Array.isArray(value.edges)) throw new Error("记忆图谱节点和关系必须是数组");
+  assertObject(value, "Memory graph");
+  if (!Array.isArray(value.nodes) || !Array.isArray(value.edges)) throw new Error("Memory graph nodes and links must be arrays");
   for (const node of value.nodes) {
-    assertObject(node, "记忆图谱节点");
-    requireId(node.id, "图谱节点 UUID");
-    assertString(node.label, "图谱节点标题");
-    assertInteger(node.color, "图谱节点颜色", 0);
+    assertObject(node, "Memory graph node");
+    requireId(node.id, "Graph node UUID");
+    assertString(node.label, "Graph node title");
+    assertInteger(node.color, "Graph node color", 0);
     assertMetadata(node.metadata);
   }
   for (const edge of value.edges) {
-    assertObject(edge, "记忆图谱关系");
-    requireId(edge.id, "图谱关系标识");
-    requireId(edge.sourceId, "图谱源节点 UUID");
-    requireId(edge.targetId, "图谱目标节点 UUID");
-    assertNullableString(edge.label, "图谱关系标题");
-    assertNumber(edge.weight, "关系强度", 0, 1);
-    assertBoolean(edge.isCrossFolderLink, "跨文件夹关系标识");
+    assertObject(edge, "Memory graph link");
+    requireId(edge.id, "Graph link ID");
+    requireId(edge.sourceId, "Graph source node UUID");
+    requireId(edge.targetId, "Graph target node UUID");
+    assertNullableString(edge.label, "Graph link title");
+    assertNumber(edge.weight, "Link strength", 0, 1);
+    assertBoolean(edge.isCrossFolderLink, "Cross-folder link flag");
     assertMetadata(edge.metadata);
   }
 }
 
 /** Validates the exact string map used by Rust graph metadata. */
 function assertMetadata(value: unknown): asserts value is Record<string, string> {
-  assertObject(value, "图谱元数据");
-  for (const item of Object.values(value)) assertString(item, "图谱元数据值");
+  assertObject(value, "Graph metadata");
+  for (const item of Object.values(value)) assertString(item, "Graph metadata value");
 }
 
 /** Validates explicit search filters before passing them to the scoped repository. */
 export function assertSearchOptions(value: unknown): asserts value is MemorySearchOptions {
-  assertObject(value, "记忆搜索参数");
+  assertObject(value, "Memory search parameters");
   if (value.limit !== undefined) { assertInteger(value.limit, "search limit", 1); if (value.limit > 1000) throw new Error("Memory search limit exceeds 1000"); }
   if (value.excludeIds !== undefined) assertStrings(value.excludeIds, "excluded memory ids");
-  assertString(value.ownerKey, "记忆库标识");
-  assertString(value.query, "搜索文本");
-  assertNullableString(value.folderPath, "搜索文件夹");
-  assertNumber(value.relevanceThreshold, "搜索阈值", 0, Number.MAX_VALUE);
+  assertString(value.ownerKey, "Memory library ID");
+  assertString(value.query, "Search text");
+  assertNullableString(value.folderPath, "Search folder");
+  assertNumber(value.relevanceThreshold, "Search threshold", 0, Number.MAX_VALUE);
   for (const field of ["createdAtStartMs", "createdAtEndMs"] as const) if (value[field] !== null) assertInteger(value[field], field, 0);
-  if (typeof value.createdAtStartMs === "number" && typeof value.createdAtEndMs === "number" && value.createdAtStartMs > value.createdAtEndMs) throw new Error("搜索起始时间不能晚于结束时间");
+  if (typeof value.createdAtStartMs === "number" && typeof value.createdAtEndMs === "number" && value.createdAtStartMs > value.createdAtEndMs) throw new Error("Search start time cannot be later than end time");
 }
 
 export const MEMORY_SETTINGS_DEFAULTS = { cloudEmbeddingBatchSize: 20, rebuildWindowMessageCount: 32 } as const;
@@ -232,7 +232,7 @@ export const MEMORY_REBUILD_WINDOW_RANGE = { min: 8, max: 48 } as const;
 
 /** Supplies only fields absent from settings written before batching and window preferences. */
 export function normalizeMemorySettings(value: unknown): MemorySettings {
-  assertObject(value, "记忆设置");
+  assertObject(value, "Memory settings");
   const settings = {
     ...value,
     cloudEmbeddingBatchSize: value.cloudEmbeddingBatchSize === undefined ? MEMORY_SETTINGS_DEFAULTS.cloudEmbeddingBatchSize : value.cloudEmbeddingBatchSize,
@@ -244,21 +244,21 @@ export function normalizeMemorySettings(value: unknown): MemorySettings {
 
 /** Validates all owner-scoped settings without replacing scheduler or embedding values. */
 export function assertMemorySettings(value: unknown): asserts value is MemorySettings {
-  assertObject(value, "记忆设置");
-  assertInteger(value.autoSaveIntervalMinutes, "自动保存间隔", 1);
-  if (value.autoSaveIntervalMinutes > 30) throw new Error("自动保存间隔必须在 1 到 30 分钟之间");
-  assertInteger(value.nextAutoSaveRunAtMs, "下次自动保存时间", 0);
-  assertInteger(value.cloudEmbeddingBatchSize, "Embedding 每批条数", 1);
-  assertInteger(value.rebuildWindowMessageCount, "窗口消息数", MEMORY_REBUILD_WINDOW_RANGE.min);
-  if (value.rebuildWindowMessageCount > MEMORY_REBUILD_WINDOW_RANGE.max) throw new Error("窗口消息数必须在 8 到 48 之间");
+  assertObject(value, "Memory settings");
+  assertInteger(value.autoSaveIntervalMinutes, "Auto-save interval", 1);
+  if (value.autoSaveIntervalMinutes > 30) throw new Error("Auto-save interval must be between 1 and 30 minutes");
+  assertInteger(value.nextAutoSaveRunAtMs, "Next auto-save time", 0);
+  assertInteger(value.cloudEmbeddingBatchSize, "Embedding items per batch", 1);
+  assertInteger(value.rebuildWindowMessageCount, "Window message count", MEMORY_REBUILD_WINDOW_RANGE.min);
+  if (value.rebuildWindowMessageCount > MEMORY_REBUILD_WINDOW_RANGE.max) throw new Error("Window message count must be between 8 and 48");
   for (const field of ["memoryExtractionCustomRules", "cloudEmbeddingEndpoint", "cloudEmbeddingApiKey", "cloudEmbeddingModel"] as const) assertString(value[field], field);
   for (const field of ["profileAutoUpdateEnabled", "profileAutoUpdateLocked", "cloudEmbeddingEnabled"] as const) assertBoolean(value[field], field);
 }
 
 /** Validates every canonical search weight and the actual Rust score-mode enum. */
 export function assertSearchConfig(value: unknown): asserts value is MemorySearchConfig {
-  assertObject(value, "记忆搜索设置");
-  if (value.scoreMode !== "BALANCED" && value.scoreMode !== "KEYWORD_FIRST" && value.scoreMode !== "SEMANTIC_FIRST") throw new Error("记忆评分模式无效");
+  assertObject(value, "Memory search settings");
+  if (value.scoreMode !== "BALANCED" && value.scoreMode !== "KEYWORD_FIRST" && value.scoreMode !== "SEMANTIC_FIRST") throw new Error("Invalid memory score mode");
   for (const field of ["keywordWeight", "tagWeight", "vectorWeight", "edgeWeight"] as const) assertNumber(value[field], field, 0, Number.MAX_VALUE);
 }
 

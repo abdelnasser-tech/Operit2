@@ -1954,7 +1954,7 @@ impl JsExecutionHost for AIToolHandler {
                     .find(|plugin| &plugin.packageName == owner).ok_or("Floating window owner is disabled or removed")?;
                 if operation == "open" || (operation == "set" && request.get("visible") == Some(&serde_json::Value::Bool(true))) {
                     let route_id = request.get("route").and_then(|value| value.as_str()).ok_or("Window route is required")?;
-                    if !registry.getToolPkgUiRoutes("compose_dsl", false).iter()
+                    if !registry.getToolPkgUiRoutes("compose_dsl", true).iter()
                         .any(|route| &route.containerPackageName == owner && route.routeId == route_id) {
                         return Err("Floating window route must belong to the executing enabled package".into());
                     }

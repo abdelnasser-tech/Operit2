@@ -469,13 +469,18 @@ class _CapabilityTags extends StatelessWidget {
     }
     return SizedBox(
       height: 22,
-      child: Row(
-        children: <Widget>[
-          for (final (icon, label) in tags) ...<Widget>[
-            StoreBadge(label: label, icon: icon),
-            const SizedBox(width: 6),
+      // Long tag sets (Subpackages + UI + Sidebar) scroll instead of
+      // overflowing a narrow card.
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: <Widget>[
+            for (final (icon, label) in tags) ...<Widget>[
+              StoreBadge(label: label, icon: icon),
+              const SizedBox(width: 6),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

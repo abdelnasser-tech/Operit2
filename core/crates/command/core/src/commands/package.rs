@@ -173,7 +173,7 @@ fn list_packages(
     let mut subpackage_enabled = BTreeMap::new();
     for (name, _) in &packages {
         if guard.isToolPkgContainer(name) {
-            if let Some(details) = guard.getToolPkgContainerDetails(name, false) {
+            if let Some(details) = guard.getToolPkgContainerDetails(name, true) {
                 for subpackage in &details.subpackages {
                     subpackage_enabled
                         .insert(subpackage.packageName.clone(), subpackage.enabled);
@@ -201,7 +201,7 @@ fn list_packages(
             .get(&name)
             .copied()
             .unwrap_or_else(|| enabled.contains(&name));
-        let description = package.description.resolve(false);
+        let description = package.description.resolve(true);
         let kind_suffix = match container {
             Some(details) => format!(" [container: {} subpackages]", details.subpackages.len()),
             None if kind == "toolpkg-subpackage" => " [subpackage]".to_string(),
@@ -221,7 +221,7 @@ fn list_packages(
         ));
         items.push(serde_json::json!({
             "name": name,
-            "displayName": package.display_name.resolve(false),
+            "displayName": package.display_name.resolve(true),
             "description": description,
             "category": package.category,
             "enabled": isEnabled,
@@ -271,18 +271,18 @@ fn show_package(
         .ok_or_else(|| format!("package not found: {name}"))?;
     if guard.isToolPkgContainer(name) {
         let details = guard
-            .getToolPkgContainerDetails(name, false)
+            .getToolPkgContainerDetails(name, true)
             .ok_or_else(|| format!("container details unavailable: {name}"))?;
         return show_toolpkg_container(&package, &details, output);
     }
     output.push_stdout_line(format!("Package: {}", package.name));
     output.push_stdout_line(format!(
         "Display name: {}",
-        package.display_name.resolve(false)
+        package.display_name.resolve(true)
     ));
     output.push_stdout_line(format!(
         "Description: {}",
-        package.description.resolve(false)
+        package.description.resolve(true)
     ));
     output.push_stdout_line(format!("Category: {}", package.category));
     output.push_stdout_line(format!(
@@ -297,7 +297,7 @@ fn show_package(
             "- {} — advice: {} — {}",
             tool.name,
             tool.advice,
-            tool.description.resolve(false)
+            tool.description.resolve(true)
         ));
         let mut parameters = Vec::new();
         for parameter in &tool.parameters {
@@ -306,26 +306,26 @@ fn show_package(
                 parameter.name,
                 parameter.parameter_type,
                 parameter.required,
-                parameter.description.resolve(false)
+                parameter.description.resolve(true)
             ));
             parameters.push(serde_json::json!({
                 "name": parameter.name,
-                "description": parameter.description.resolve(false),
+                "description": parameter.description.resolve(true),
                 "parameterType": parameter.parameter_type,
                 "required": parameter.required,
             }));
         }
         tools.push(serde_json::json!({
             "name": tool.name,
-            "description": tool.description.resolve(false),
+            "description": tool.description.resolve(true),
             "advice": tool.advice,
             "parameters": parameters,
         }));
     }
     output.setJsonStdout(serde_json::json!({
         "name": package.name,
-        "displayName": package.display_name.resolve(false),
-        "description": package.description.resolve(false),
+        "displayName": package.display_name.resolve(true),
+        "description": package.description.resolve(true),
         "category": package.category,
         "enabledByDefault": package.enabled_by_default,
         "isBuiltIn": package.is_built_in,
@@ -344,11 +344,11 @@ fn show_toolpkg_container(
     output.push_stdout_line(format!("Package: {}", package.name));
     output.push_stdout_line(format!(
         "Display name: {}",
-        package.display_name.resolve(false)
+        package.display_name.resolve(true)
     ));
     output.push_stdout_line(format!(
         "Description: {}",
-        package.description.resolve(false)
+        package.description.resolve(true)
     ));
     output.push_stdout_line(format!("Category: {}", package.category));
     output.push_stdout_line(format!(
@@ -375,8 +375,8 @@ fn show_toolpkg_container(
     }
     output.setJsonStdout(serde_json::json!({
         "name": package.name,
-        "displayName": package.display_name.resolve(false),
-        "description": package.description.resolve(false),
+        "displayName": package.display_name.resolve(true),
+        "description": package.description.resolve(true),
         "category": package.category,
         "enabledByDefault": package.enabled_by_default,
         "isBuiltIn": package.is_built_in,
@@ -531,7 +531,7 @@ fn format_bundled_external_candidate(candidate: &BundledExternalPackageCandidate
         candidate.packageKind,
         candidate.toolCount,
         candidate.subpackageCount,
-        candidate.description.resolve(false)
+        candidate.description.resolve(true)
     )
 }
 
@@ -543,7 +543,7 @@ fn bundled_external_candidate_json(
         "name": candidate.packageName,
         "type": candidate.packageKind,
         "loaded": false,
-        "description": candidate.description.resolve(false),
+        "description": candidate.description.resolve(true),
         "tools": candidate.toolCount,
         "subpackages": candidate.subpackageCount,
         "requiredInstallationScope": candidate.requiredInstallationScope,

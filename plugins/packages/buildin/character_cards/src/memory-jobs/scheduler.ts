@@ -213,10 +213,10 @@ async function processCandidates(ownerKey: string, candidates: MemoryCandidate[]
               /** Resolves only the queued revision rather than substituting another message. */
               message => message.timestamp === candidate.triggerMessageTimestamp && message.variantIndex === candidate.triggerVariantIndex,
             );
-            if (source.length === 0) throw new Error("源消息已删除或所选版本已变化，已跳过该候选：" + candidate.id);
-            if (source.length !== 1) throw new Error("源消息无法唯一定位，已跳过该候选：" + candidate.id);
+            if (source.length === 0) throw new Error("Source message was deleted or the selected version changed, candidate skipped: " + candidate.id);
+            if (source.length !== 1) throw new Error("Source message cannot be uniquely located, candidate skipped: " + candidate.id);
             const sender = source[0].sender;
-            if (candidate.sourceType === "selected_user_message" ? sender !== "user" : sender !== "ai" && sender !== "assistant") throw new Error("源消息的发送者已变化，已跳过该候选：" + candidate.id);
+            if (candidate.sourceType === "selected_user_message" ? sender !== "user" : sender !== "ai" && sender !== "assistant") throw new Error("Source message sender changed, candidate skipped: " + candidate.id);
             if (candidate.sourceType === "reply_finalized_auto") await requireMessageOwner(chatId, source[0], ownerKey, repository);
             else await requireChatOwner(chatId, ownerKey, repository);
             valid.push(candidate);

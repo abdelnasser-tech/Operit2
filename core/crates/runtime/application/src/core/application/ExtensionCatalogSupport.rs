@@ -183,8 +183,8 @@ pub(super) fn snapshot(tools: &AIToolHandler) -> Result<ExtensionCatalogSnapshot
         bundled_available.push(ExtensionCatalogCandidate {
             id: candidate.packageName.clone(),
             kind: if candidate.isToolPkg { "toolpkg" } else { "script" }.into(),
-            display_name: candidate.displayName.resolve(false),
-            description: candidate.description.resolve(false),
+            display_name: candidate.displayName.resolve(true),
+            description: candidate.description.resolve(true),
             version: candidate.version.clone(),
             authors: candidate.author.clone(),
             category: candidate.category.clone(),
@@ -214,8 +214,8 @@ pub(super) fn snapshot(tools: &AIToolHandler) -> Result<ExtensionCatalogSnapshot
         let enabled = enabled_names.contains(&runtime.packageName);
         installed.push(ExtensionCatalogEntry {
             source: source.into(),
-            display_name: runtime.displayName.resolve(false),
-            description: runtime.description.resolve(false),
+            display_name: runtime.displayName.resolve(true),
+            description: runtime.description.resolve(true),
             version: runtime.version.clone(),
             authors: runtime.author.clone(),
             category: "ToolPkg".into(),
@@ -264,7 +264,7 @@ pub(super) fn snapshot(tools: &AIToolHandler) -> Result<ExtensionCatalogSnapshot
             "manual"
         };
         let enabled = enabled_names.contains(&package.name);
-        let display_name = package.display_name.resolve(false);
+        let display_name = package.display_name.resolve(true);
         installed.push(ExtensionCatalogEntry {
             source: source.into(),
             display_name: if display_name.trim().is_empty() {
@@ -272,7 +272,7 @@ pub(super) fn snapshot(tools: &AIToolHandler) -> Result<ExtensionCatalogSnapshot
             } else {
                 display_name
             },
-            description: package.description.resolve(false),
+            description: package.description.resolve(true),
             // Standalone scripts have no declared version; container versions come from runtimes.
             version: String::new(),
             authors: package.author.clone(),

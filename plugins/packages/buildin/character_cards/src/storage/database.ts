@@ -227,7 +227,7 @@ export class DatabaseCharacterRepository implements CharacterRepositoryOwner {
 
   /** Reads one character by its exact document identity. */
   getCharacter(id: string): Promise<Card> {
-    requireId(id, "角色卡标识");
+    requireId(id, "Character card ID");
     return this.readConsistent(async () => {
       const value = document<Card>(await this.storage.configuration.cards.data(), id);
       if (value === undefined) throw new Error("Character not found: " + id);
@@ -237,7 +237,7 @@ export class DatabaseCharacterRepository implements CharacterRepositoryOwner {
 
   /** Reads one group by its exact document identity. */
   getGroup(id: string): Promise<Group> {
-    requireId(id, "群组标识");
+    requireId(id, "Group ID");
     return this.readConsistent(async () => {
       const value = document<Group>(await this.storage.configuration.groups.data(), id);
       if (value === undefined) throw new Error("Group not found: " + id);
@@ -248,7 +248,7 @@ export class DatabaseCharacterRepository implements CharacterRepositoryOwner {
 
   /** Reads one attached prompt tag without scanning the tag directory. */
   getTag(id: string): Promise<Tag> {
-    requireId(id, "标签标识");
+    requireId(id, "Tag ID");
     return this.readConsistent(async () => {
       const value = document<Tag>(await this.storage.configuration.tags.data(), id);
       if (value === undefined) throw new Error("Tag not found: " + id);
@@ -259,15 +259,15 @@ export class DatabaseCharacterRepository implements CharacterRepositoryOwner {
 
   /** Reads one referenced shared library without scanning unrelated stores. */
   getStore(id: string): Promise<Store> {
-    requireId(id, "共享记忆库标识");
+    requireId(id, "Shared memory library ID");
     return this.readConsistent(async () => {
       const value = document<Store>(await this.storage.configuration.stores.data(), id);
       if (value === undefined) throw new Error("Shared memory not found: " + id);
-      assertObject(value, "共享记忆库");
-      requireId(value.id, "共享记忆库标识");
-      assertString(value.name, "共享记忆库名称");
-      assertInteger(value.createdAt, "记忆库创建时间", 0);
-      assertInteger(value.updatedAt, "记忆库修改时间", 0);
+      assertObject(value, "Shared memory library");
+      requireId(value.id, "Shared memory library ID");
+      assertString(value.name, "Shared memory library name");
+      assertInteger(value.createdAt, "Memory library created time", 0);
+      assertInteger(value.updatedAt, "Memory library updated time", 0);
       return value;
     });
   }

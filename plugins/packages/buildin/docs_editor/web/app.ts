@@ -54,9 +54,9 @@ function showError(error: unknown) {
 
 function sync() {
   const dirty = revision !== saved;
-  status.textContent = saving ? phrase('Saving…', '保存中…')
-    : quoteNoticeTimer !== undefined ? phrase('No text selected', '未选中文本')
-    : dirty ? phrase('Unsaved', '未保存') : phrase('Saved', '已保存');
+  status.textContent = saving ? phrase('Saving…', 'Saving…')
+    : quoteNoticeTimer !== undefined ? phrase('No text selected', 'No text selected')
+    : dirty ? phrase('Unsaved', 'Unsaved') : phrase('Saved', 'Saved');
   save.disabled = !editor || saving || running || !dirty;
   quote.disabled = !editor || quoting;
   if (dirty !== lastDirty) {
@@ -71,18 +71,18 @@ function changed() {
 }
 
 async function saveBytes(getBytes: () => Promise<Bytes>) {
-  if (saving) throw new Error(phrase('A save is already running', '正在保存'));
+  if (saving) throw new Error(phrase('A save is already running', 'A save is already running'));
   const version = revision;
   saving = true;
   sync();
   try {
     const bytes = await getBytes();
-    if (!bytes.length || bytes.length > maxBytes) throw new Error(phrase('File is empty or exceeds the 128 MiB save limit', '文件为空或超过 128 MiB 保存限制'));
-    if (revision !== version) throw new Error(phrase('The file changed while preparing the save. Try again.', '生成保存内容时文档发生了变化，请重试。'));
+    if (!bytes.length || bytes.length > maxBytes) throw new Error(phrase('File is empty or exceeds the 128 MiB save limit', 'File is empty or exceeds the 128 MiB save limit'));
+    if (revision !== version) throw new Error(phrase('The file changed while preparing the save. Try again.', 'The file changed while preparing the save. Try again.'));
     const encoded = base64(bytes);
     await host.beginSave(encoded.length);
     for (let offset = 0; offset < encoded.length; offset += chunkSize) await host.appendSave(encoded.slice(offset, offset + chunkSize));
-    if (!await host.commitSave()) throw new Error(phrase('Could not save', '保存失败'));
+    if (!await host.commitSave()) throw new Error(phrase('Could not save', 'Could not save'));
     saved = version;
   } finally {
     saving = false;
@@ -129,12 +129,12 @@ async function bootstrap() {
   document.documentElement.lang = chinese ? 'zh' : 'en';
   document.body.dataset.format = info.format;
   document.title = info.name;
-  for (const [button, label] of [[save, phrase('Save', '保存')], [quote, phrase('Quote selection in chat', '引用选区到聊天')]] as const) {
+  for (const [button, label] of [[save, phrase('Save', 'Save')], [quote, phrase('Quote selection in chat', 'Quote selection in chat')]] as const) {
     button.title = label;
     button.setAttribute('aria-label', label);
   }
   createIcons({ icons: { Save, MessageSquareQuote } });
-  status.textContent = phrase('Opening…', '正在打开…');
+  status.textContent = phrase('Opening…', 'Opening…');
   const chunks: Bytes[] = [];
   let length = 0;
   for (let offset = 0; offset < init.length; offset += chunkSize) {

@@ -48,19 +48,19 @@ export class CharacterTrace {
 
   constructor(private readonly operation: string, fields: DiagnosticFields) {
     this.details = { ...fields };
-    if (operation === "group.input.submit") logCharacterStatus("检查发送", this.details);
-    if (operation === "group.native.send") logCharacterStatus(fields.turn === "record_only" ? "保存群聊消息" : "请求角色回复", this.details);
+    if (operation === "group.input.submit") logCharacterStatus("Checking send", this.details);
+    if (operation === "group.native.send") logCharacterStatus(fields.turn === "record_only" ? "Saving group chat message" : "Requesting character reply", this.details);
   }
 
   event(stage: string, fields: DiagnosticFields = {}): void {
     Object.assign(this.details, fields);
-    if (stage === "input.admission.wait") logCharacterStatus("群聊接管，等待保存", this.details);
+    if (stage === "input.admission.wait") logCharacterStatus("Group chat taken over, waiting to save", this.details);
     if (stage !== "end") return;
     const elapsedMs = Date.now() - this.startedAt;
     if (this.operation === "group.input.submit") {
-      logCharacterStatus(this.details.reason === "existing_submission" ? "群聊任务未结束，阻止重复提交" : this.details.type ? "群聊已接管" : "放行", this.details, elapsedMs);
+      logCharacterStatus(this.details.reason === "existing_submission" ? "Group chat task not finished, blocking duplicate submission" : this.details.type ? "Group chat taken over" : "Allowed through", this.details, elapsedMs);
     } else if (elapsedMs >= 1000) {
-      logCharacterStatus(this.operation + " 完成", this.details, elapsedMs);
+      logCharacterStatus(this.operation + " completed", this.details, elapsedMs);
     }
   }
 
@@ -72,7 +72,7 @@ export class CharacterTrace {
   }
 
   fail(error: unknown): void {
-    logCharacterFailure(this.operation + (this.stage ? "/" + this.stage : "") + " 失败", this.details, error, Date.now() - this.startedAt);
+    logCharacterFailure(this.operation + (this.stage ? "/" + this.stage : "") + " failed", this.details, error, Date.now() - this.startedAt);
   }
 }
 

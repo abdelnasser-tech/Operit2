@@ -9,7 +9,7 @@ async function imageBytes(uri: string): Promise<string> {
   if (inline !== null) return inline[1];
   if (/^https?:\/\//i.test(uri)) {
     const response = await Tools.Net.http({ url: uri, method: "GET", responseType: "arraybuffer", validateStatus: true });
-    if (typeof response.contentBase64 !== "string") throw new Error("头像请求未返回图片内容：" + uri);
+    if (typeof response.contentBase64 !== "string") throw new Error("Avatar request did not return image content: " + uri);
     return response.contentBase64;
   }
   return (await Tools.Files.readBinary(uri)).contentBase64;

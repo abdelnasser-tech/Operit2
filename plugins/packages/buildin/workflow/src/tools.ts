@@ -4,14 +4,14 @@ import { object, parseWorkflow } from "./validation";
 {
     "api_version": "2.0.0",
   "name": "workflow",
-  "display_name": {"zh":"工作流","en":"Workflow"},
-  "description": {"zh":"管理和执行可视化工作流。工作流保存在当前插件中。","en":"Manage and execute plugin-owned visual workflows."},
+  "display_name": {"zh":"Workflow","en":"Workflow"},
+  "description": {"zh":"Manage and execute visual workflows. Workflows are stored in this plugin.","en":"Manage and execute plugin-owned visual workflows."},
   "tools": [
-    {"name":"list","display":{"label": {"zh": "查看工作流", "en": "List workflows"}, "icon": "package"},"description":"列出工作流和最近执行记录","parameters":[]},
-    {"name":"import_workflow","display":{"label": {"zh": "导入工作流", "en": "Import workflow"}, "icon": "package"},"description":"导入工作流 JSON；生成新 ID，初始停用，返回导入结果。","parameters":[{"name":"json","type":"string","required":true,"description":"Workflow JSON"}]},
-    {"name":"run","display":{"label": {"zh": "运行工作流", "en": "Run workflow"}, "icon": "package", "targetParameter": "id"},"description":"运行已启用的工作流；工具调用使用宿主权限。","parameters":[{"name":"id","type":"string","required":true,"description":"工作流 ID"},{"name":"triggerId","type":"string","required":false,"description":"指定触发节点 ID"}]},
-    {"name":"save","display":{"label": {"zh": "保存工作流", "en": "Save workflow"}, "icon": "edit"},"description":"更新工作流；必须保留 list 返回的 revision，用于防止覆盖其他编辑。","parameters":[{"name":"json","type":"string","required":true,"description":"包含 revision 的完整 Workflow JSON"}]},
-    {"name":"cancel","display":{"label": {"zh": "取消工作流执行", "en": "Cancel workflow"}, "icon": "package", "targetParameter": "id"},"description":"请求在当前节点结束后取消后续执行","parameters":[{"name":"id","type":"string","required":true,"description":"工作流 ID"}]}
+    {"name":"list","display":{"label": {"zh": "List workflows", "en": "List workflows"}, "icon": "package"},"description":"List workflows and recent run records","parameters":[]},
+    {"name":"import_workflow","display":{"label": {"zh": "Import workflow", "en": "Import workflow"}, "icon": "package"},"description":"Import workflow JSON; generates a new ID, starts disabled, and returns the import result.","parameters":[{"name":"json","type":"string","required":true,"description":"Workflow JSON"}]},
+    {"name":"run","display":{"label": {"zh": "Run workflow", "en": "Run workflow"}, "icon": "package", "targetParameter": "id"},"description":"Run an enabled workflow; tool calls use host permissions.","parameters":[{"name":"id","type":"string","required":true,"description":"Workflow ID"},{"name":"triggerId","type":"string","required":false,"description":"Specified trigger node ID"}]},
+    {"name":"save","display":{"label": {"zh": "Save workflow", "en": "Save workflow"}, "icon": "edit"},"description":"Update a workflow; keep the revision returned by list to avoid overwriting other edits.","parameters":[{"name":"json","type":"string","required":true,"description":"Complete Workflow JSON including revision"}]},
+    {"name":"cancel","display":{"label": {"zh": "Cancel workflow run", "en": "Cancel workflow"}, "icon": "package", "targetParameter": "id"},"description":"Request cancellation of the remaining run after the current node finishes","parameters":[{"name":"id","type":"string","required":true,"description":"Workflow ID"}]}
   ]
 }
 */
@@ -35,9 +35,9 @@ export async function run(params: { id: string; triggerId?: string }): Promise<S
 
 /** Updates an existing graph using the caller's exact saved revision. */
 export async function save(params: { json: string }): Promise<Snapshot> {
-  const raw = object(JSON.parse(params.json), "工作流");
+  const raw = object(JSON.parse(params.json), "Workflow");
   const workflow: Workflow = parseWorkflow(raw);
-  if (typeof raw.revision !== "number" || !Number.isSafeInteger(raw.revision)) throw new Error("revision 必须是整数");
+  if (typeof raw.revision !== "number" || !Number.isSafeInteger(raw.revision)) throw new Error("revision must be an integer");
   workflow.revision = raw.revision;
   return call({ action: "save", workflow });
 }

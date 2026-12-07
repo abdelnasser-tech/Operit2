@@ -532,6 +532,8 @@ class StoreListRow extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                       fontFamily: monospaceTitle

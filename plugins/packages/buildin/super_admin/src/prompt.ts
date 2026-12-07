@@ -10,20 +10,20 @@ export async function onEnvironmentPrompt(event: ToolPkg.SystemPromptComposeHook
     if (!defaultProfile) throw new Error("Default terminal profile is missing from the Host catalog");
     const english = payload.useEnglish === true;
     const lines = [
-        (english ? "Terminal environment (Core): " : "终端环境（Core）：") + terminal.platform,
-        (english ? "Default: " : "默认：") + describeProfile(defaultProfile),
+        (english ? "Terminal environment (Core): " : "Terminal environment (Core): ") + terminal.platform,
+        (english ? "Default: " : "Default: ") + describeProfile(defaultProfile),
     ];
     for (const profile of terminal.profiles) {
         if (profile.id !== terminal.defaultProfileId) {
-            lines.push((english ? "Other: " : "其他：") + describeProfile(profile));
+            lines.push((english ? "Other: " : "Other: ") + describeProfile(profile));
         }
     }
     const workspace = payload.metadata?.workspacePath;
     const output = payload.metadata?.outputPath;
     if (typeof workspace === "string" && workspace !== "") {
-        lines.push((english ? "Directory (VFS): " : "目录（VFS）：") + workspace);
+        lines.push((english ? "Directory (VFS): " : "Directory (VFS): ") + workspace);
     } else if (typeof output === "string" && output !== "") {
-        lines.push((english ? "Directory (VFS): " : "目录（VFS）：") + output);
+        lines.push((english ? "Directory (VFS): " : "Directory (VFS): ") + output);
     }
     return { systemPrompt: payload.systemPrompt + "\n\n" + lines.join("\n") };
 }

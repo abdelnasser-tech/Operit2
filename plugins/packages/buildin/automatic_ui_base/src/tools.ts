@@ -3,11 +3,11 @@
     "api_version": "2.0.0",
     "name": "Automatic_ui_base",
     "display_name": {
-        "zh": "自动化基础工具",
+        "zh": "Automation Base Tools",
         "en": "Automation Base Tools"
     },
     "description": {
-        "zh": "操作设备系统界面和其他应用的基础 UI 自动化工具。默认关闭；需要平台提供整机自动化权限。",
+        "zh": "Basic UI automation for the device system interface and other apps. Disabled by default; requires a whole-device platform provider.",
         "en": "Basic UI automation for the device system interface and other apps. Disabled by default; requires a whole-device platform provider."
     },
     "category": "Automatic",
@@ -16,14 +16,14 @@
         {
             "name": "usage_advice",
             "description": {
-                "zh": "先用 list_windows 发现系统窗口，再用 focus_window(window_id) 聚焦并选择目标。选择后 UI 树、截图和输入统一使用窗口左上角 (0,0) 坐标；Android 小窗使用其原始虚拟屏幕，窗口列表 bounds 只表示物理预览位置。不传 ID 的 get_page_info 保持当前选择，传入 ID 会选择该窗口但不激活它。focus_window 不传 window_id 可取消选择，恢复主屏幕截图和屏幕坐标。app_launch 按设备配置打开原生小窗属于正常工作模式。树保留屏外节点；不可见或只露出边缘的元素须先滚动进入视口并重新读取，disabled 元素不能点击。根据文本、资源标识、内容描述或边界定位元素；用 index 选择同名元素，partialMatch 显式启用部分匹配。操作后读取页面确认实际变化。失效窗口、未授权或平台不支持时报告实际错误。UI 悬浮提示会穿透点击。完成或放弃操作后，调用 complete_ui_operation 关闭宿主小窗、释放屏幕和提示后再回复用户。",
+                "zh": "Discover windows with list_windows and select one with focus_window(window_id). Trees, screenshots and input then share window-local coordinates with (0,0) at the top left; Android floating windows use their original virtual display. Window-list bounds only locate the physical preview. get_page_info without an ID retains selection; an explicit ID selects that window without activating it. Omit window_id from focus_window to clear selection and restore desktop capture and screen coordinates. Native floating app launches are normal. Scroll invisible or edge-clipped nodes into view and refresh the tree; disabled controls cannot be clicked. Select by text, ID, description or bounds; use index for duplicates and partialMatch for substrings. Inspect the page after input to confirm its effect. Report stale windows, permission and unsupported-platform errors. The indicator passes through input. Call complete_ui_operation after completing or abandoning UI operations, before replying.",
                 "en": "Discover windows with list_windows and select one with focus_window(window_id). Trees, screenshots and input then share window-local coordinates with (0,0) at the top left; Android floating windows use their original virtual display. Window-list bounds only locate the physical preview. get_page_info without an ID retains selection; an explicit ID selects that window without activating it. Omit window_id from focus_window to clear selection and restore desktop capture and screen coordinates. Native floating app launches are normal. Scroll invisible or edge-clipped nodes into view and refresh the tree; disabled controls cannot be clicked. Select by text, ID, description or bounds; use index for duplicates and partialMatch for substrings. Inspect the page after input to confirm its effect. Report stale windows, permission and unsupported-platform errors. The indicator passes through input. Call complete_ui_operation after completing or abandoning UI operations, before replying."
             },
             "parameters": [],
             "advice": true,
             "display": {
                 "label": {
-                    "zh": "查看自动化使用建议",
+                    "zh": "Read automation guidance",
                     "en": "Read automation guidance"
                 },
                 "icon": "info"
@@ -32,23 +32,23 @@
         {
             "name": "complete_ui_operation",
             "description": {
-                "zh": "结束当前对话的 UI 自动化操作；最后一个操作结束时关闭宿主小窗、释放屏幕、取消窗口选择并关闭提示。完成或放弃 UI 操作后、回复用户前调用，等待关闭完成；重复调用安全。其他对话仍在操作时延后释放。",
+                "zh": "Finish this chat's UI automation. After the last active operation, close hosted windows, release screens, clear selection and dismiss the overlay. Await completion before replying to the user. Safe to repeat. Release is deferred while another chat is operating.",
                 "en": "Finish this chat's UI automation. After the last active operation, close hosted windows, release screens, clear selection and dismiss the overlay. Await completion before replying to the user. Safe to repeat. Release is deferred while another chat is operating."
             },
             "parameters": [],
-            "display": { "label": { "zh": "完成 UI 操作", "en": "Complete UI operation" }, "icon": "check" }
+            "display": { "label": { "zh": "Complete UI operation", "en": "Complete UI operation" }, "icon": "check" }
         },
         {
             "name": "app_launch",
             "description": {
-                "zh": "根据设备应用标识启动应用，按设备配置使用原生小窗或主屏；小窗是正常工作模式。启动后用 list_windows、focus_window 和 get_page_info 选择并检查新窗口。失败时返回实际错误。",
+                "zh": "Launch an app by its device identifier using the configured native window or primary screen. A floating window is a normal mode. Discover, focus and inspect its window after launch. Report the actual failure.",
                 "en": "Launch an app by its device identifier using the configured native window or primary screen. A floating window is a normal mode. Discover, focus and inspect its window after launch. Report the actual failure."
             },
             "parameters": [
                 {
                     "name": "package_name",
                     "description": {
-                        "zh": "系统应用列表返回的应用标识，例如安卓包名。",
+                        "zh": "Application identifier from the system app list, such as an Android package name.",
                         "en": "Application identifier from the system app list, such as an Android package name."
                     },
                     "type": "string",
@@ -57,7 +57,7 @@
             ],
             "display": {
                 "label": {
-                    "zh": "启动应用",
+                    "zh": "Launch app",
                     "en": "Launch app"
                 },
                 "icon": "package",
@@ -67,33 +67,33 @@
         {
             "name": "list_windows",
             "description": {
-                "zh": "列出系统原生窗口，包含 windowId、标题、应用、边界、活动、焦点和最小化状态。",
+                "zh": "List native system windows with windowId, title, application, bounds, active, focused and minimized state.",
                 "en": "List native system windows with windowId, title, application, bounds, active, focused and minimized state."
             },
             "parameters": [],
-            "display": { "label": { "zh": "列出系统窗口", "en": "List system windows" }, "icon": "screen" }
+            "display": { "label": { "zh": "List system windows", "en": "List system windows" }, "icon": "screen" }
         },
         {
             "name": "focus_window",
             "description": {
-                "zh": "传入 list_windows 返回的 windowId 选择操作目标。Android 始终操作对应的原始虚拟屏幕，预览小窗最小化或缩放不影响读取、截图和输入，选择目标不会恢复或放大预览。Windows/macOS/Linux X11 在宿主预览小窗中显示原窗口，不抢占用户的前台工作。后续 UI 树、截图和输入共用窗口左上角 (0,0) 坐标。省略 window_id 可取消选择，恢复主屏幕截图和屏幕坐标。窗口失效时返回错误。",
+                "zh": "Select a native windowId. Android operates on its original virtual display: minimizing or resizing the preview does not affect trees, screenshots or input, and selection preserves the preview size. Windows/macOS/Linux X11 show a host-owned preview without bringing the source in front of the user. Trees, screenshots and input then share window-local coordinates with (0,0) at the top left. Omit window_id to clear selection and return to desktop capture and screen coordinates. Stale targets fail.",
                 "en": "Select a native windowId. Android operates on its original virtual display: minimizing or resizing the preview does not affect trees, screenshots or input, and selection preserves the preview size. Windows/macOS/Linux X11 show a host-owned preview without bringing the source in front of the user. Trees, screenshots and input then share window-local coordinates with (0,0) at the top left. Omit window_id to clear selection and return to desktop capture and screen coordinates. Stale targets fail."
             },
             "parameters": [{ "name": "window_id", "type": "string", "required": false,
-                "description": { "zh": "系统窗口 ID；省略可取消窗口选择。", "en": "Native window ID; omit to clear selection." } }],
-            "display": { "label": { "zh": "聚焦系统窗口", "en": "Focus system window" }, "icon": "screen", "targetParameter": "window_id" }
+                "description": { "zh": "Native window ID; omit to clear selection.", "en": "Native window ID; omit to clear selection." } }],
+            "display": { "label": { "zh": "Focus system window", "en": "Focus system window" }, "icon": "screen", "targetParameter": "window_id" }
         },
         {
             "name": "get_page_info",
             "description": {
-                "zh": "读取完整无障碍树并返回有长度预算的精简摘要。传入 window_id 选择窗口，后续 UI 树、截图和输入共用窗口坐标；省略则保持选择，未选择时读取主屏活动界面并使用屏幕坐标。",
+                "zh": "Read the complete accessibility tree and return a bounded summary. An explicit window_id selects that window for local tree, screenshot and input coordinates. Omit it to retain selection, or inspect the active main surface in screen coordinates when no window is selected.",
                 "en": "Read the complete accessibility tree and return a bounded summary. An explicit window_id selects that window for local tree, screenshot and input coordinates. Omit it to retain selection, or inspect the active main surface in screen coordinates when no window is selected."
             },
             "parameters": [{ "name": "window_id", "type": "string", "required": false,
-                "description": { "zh": "系统窗口 ID；省略则保持当前选择。", "en": "Native window ID; omit to retain the current selection." } }],
+                "description": { "zh": "Native window ID; omit to retain the current selection.", "en": "Native window ID; omit to retain the current selection." } }],
             "display": {
                 "label": {
-                    "zh": "读取窗口 UI 树",
+                    "zh": "Read window UI tree",
                     "en": "Read window UI tree"
                 },
                 "icon": "search"
@@ -102,13 +102,13 @@
         {
             "name": "get_page_screenshot_image",
             "description": {
-                "zh": "截取当前选中窗口，截图像素与 UI 树、输入共用窗口左上角 (0,0) 坐标。未选择窗口时截取主屏幕。返回 VFS 文件路径和已注册图片链接。",
+                "zh": "Capture the selected window with screenshot pixels matching its tree and input coordinates from (0,0). Capture the main surface when selection is cleared. Return a VFS path and registered image link.",
                 "en": "Capture the selected window with screenshot pixels matching its tree and input coordinates from (0,0). Capture the main surface when selection is cleared. Return a VFS path and registered image link."
             },
             "parameters": [],
             "display": {
                 "label": {
-                    "zh": "截取设备屏幕",
+                    "zh": "Capture device screen",
                     "en": "Capture device screen"
                 },
                 "icon": "screen"
@@ -117,14 +117,14 @@
         {
             "name": "tap",
             "description": {
-                "zh": "在特定坐标模拟点击。",
+                "zh": "Simulate a tap at the specified coordinates.",
                 "en": "Simulate a tap at the specified coordinates."
             },
             "parameters": [
                 {
                     "name": "x",
                     "description": {
-                        "zh": "X坐标",
+                        "zh": "X coordinate.",
                         "en": "X coordinate."
                     },
                     "type": "number",
@@ -133,7 +133,7 @@
                 {
                     "name": "y",
                     "description": {
-                        "zh": "Y坐标",
+                        "zh": "Y coordinate.",
                         "en": "Y coordinate."
                     },
                     "type": "number",
@@ -142,7 +142,7 @@
             ],
             "display": {
                 "label": {
-                    "zh": "点击屏幕",
+                    "zh": "Tap screen",
                     "en": "Tap screen"
                 },
                 "icon": "tap"
@@ -151,14 +151,14 @@
         {
             "name": "double_tap",
             "description": {
-                "zh": "在特定坐标模拟双击（快速连续点击两次）。",
+                "zh": "Simulate a double tap at the specified coordinates (two quick taps).",
                 "en": "Simulate a double tap at the specified coordinates (two quick taps)."
             },
             "parameters": [
                 {
                     "name": "x",
                     "description": {
-                        "zh": "X坐标",
+                        "zh": "X coordinate.",
                         "en": "X coordinate."
                     },
                     "type": "number",
@@ -167,7 +167,7 @@
                 {
                     "name": "y",
                     "description": {
-                        "zh": "Y坐标",
+                        "zh": "Y coordinate.",
                         "en": "Y coordinate."
                     },
                     "type": "number",
@@ -176,7 +176,7 @@
             ],
             "display": {
                 "label": {
-                    "zh": "双击屏幕",
+                    "zh": "Double tap screen",
                     "en": "Double tap screen"
                 },
                 "icon": "double_tap"
@@ -185,14 +185,14 @@
         {
             "name": "long_press",
             "description": {
-                "zh": "在特定坐标模拟长按操作。适用于呼出上下文菜单、拖拽前的按住等场景。",
+                "zh": "Simulate a long press at the specified coordinates. Useful for context menus or starting a drag.",
                 "en": "Simulate a long press at the specified coordinates. Useful for context menus or starting a drag."
             },
             "parameters": [
                 {
                     "name": "x",
                     "description": {
-                        "zh": "X坐标",
+                        "zh": "X coordinate.",
                         "en": "X coordinate."
                     },
                     "type": "number",
@@ -201,7 +201,7 @@
                 {
                     "name": "y",
                     "description": {
-                        "zh": "Y坐标",
+                        "zh": "Y coordinate.",
                         "en": "Y coordinate."
                     },
                     "type": "number",
@@ -210,7 +210,7 @@
             ],
             "display": {
                 "label": {
-                    "zh": "长按屏幕",
+                    "zh": "Long press screen",
                     "en": "Long press screen"
                 },
                 "icon": "long_press"
@@ -219,14 +219,14 @@
         {
             "name": "click_element",
             "description": {
-                "zh": "按文本、资源标识、类名、内容描述或边界点击系统界面元素，至少提供一个定位条件。",
+                "zh": "Click a system UI element by text, resource ID, class, content description or bounds; supply at least one criterion.",
                 "en": "Click a system UI element by text, resource ID, class, content description or bounds; supply at least one criterion."
             },
             "parameters": [
                 {
                     "name": "resourceId",
                     "description": {
-                        "zh": "元素资源ID",
+                        "zh": "Element resourceId.",
                         "en": "Element resourceId."
                     },
                     "type": "string",
@@ -235,7 +235,7 @@
                 {
                     "name": "text",
                     "description": {
-                        "zh": "元素文本。",
+                        "zh": "Element text.",
                         "en": "Element text."
                     },
                     "type": "string",
@@ -244,7 +244,7 @@
                 {
                     "name": "className",
                     "description": {
-                        "zh": "元素类名",
+                        "zh": "Element class name.",
                         "en": "Element class name."
                     },
                     "type": "string",
@@ -253,7 +253,7 @@
                 {
                     "name": "contentDesc",
                     "description": {
-                        "zh": "无障碍内容描述。",
+                        "zh": "Accessibility content description.",
                         "en": "Accessibility content description."
                     },
                     "type": "string",
@@ -262,7 +262,7 @@
                 {
                     "name": "index",
                     "description": {
-                        "zh": "要点击的匹配元素，从0开始计数，默认0",
+                        "zh": "Index of the matched element to click (0-based, default: 0).",
                         "en": "Index of the matched element to click (0-based, default: 0)."
                     },
                     "type": "number",
@@ -271,7 +271,7 @@
                 {
                     "name": "partialMatch",
                     "description": {
-                        "zh": "是否启用部分匹配，默认false",
+                        "zh": "Enable partial match (default: false).",
                         "en": "Enable partial match (default: false)."
                     },
                     "type": "boolean",
@@ -280,7 +280,7 @@
                 {
                     "name": "bounds",
                     "description": {
-                        "zh": "元素边界，格式为'[left,top][right,bottom]'",
+                        "zh": "Element bounds in format '[left,top][right,bottom]'.",
                         "en": "Element bounds in format '[left,top][right,bottom]'."
                     },
                     "type": "string",
@@ -289,7 +289,7 @@
             ],
             "display": {
                 "label": {
-                    "zh": "点击界面元素",
+                    "zh": "Click UI element",
                     "en": "Click UI element"
                 },
                 "icon": "tap"
@@ -298,14 +298,14 @@
         {
             "name": "set_input_text",
             "description": {
-                "zh": "设置当前焦点输入框或指定唯一资源标识的输入框文本；空字符串用于清空。",
+                "zh": "Set the focused field or a field with a unique resource ID; an empty string clears it.",
                 "en": "Set the focused field or a field with a unique resource ID; an empty string clears it."
             },
             "parameters": [
                 {
                     "name": "text",
                     "description": {
-                        "zh": "要输入的文本",
+                        "zh": "Text to input.",
                         "en": "Text to input."
                     },
                     "type": "string",
@@ -314,7 +314,7 @@
                 {
                     "name": "resource_id",
                     "description": {
-                        "zh": "可选，唯一输入框资源标识。",
+                        "zh": "Optional unique input resource ID.",
                         "en": "Optional unique input resource ID."
                     },
                     "type": "string",
@@ -323,7 +323,7 @@
             ],
             "display": {
                 "label": {
-                    "zh": "输入文本",
+                    "zh": "Set input text",
                     "en": "Set input text"
                 },
                 "icon": "edit"
@@ -332,14 +332,14 @@
         {
             "name": "press_key",
             "description": {
-                "zh": "模拟按键。",
+                "zh": "Simulate a key press.",
                 "en": "Simulate a key press."
             },
             "parameters": [
                 {
                     "name": "key_code",
                     "description": {
-                        "zh": "平台支持的命名按键。桌面如 ENTER、TAB、ESCAPE；安卓如 BACK、HOME、RECENTS。",
+                        "zh": "Provider-supported named key: e.g. ENTER, TAB, ESCAPE on desktop or BACK, HOME, RECENTS on Android.",
                         "en": "Provider-supported named key: e.g. ENTER, TAB, ESCAPE on desktop or BACK, HOME, RECENTS on Android."
                     },
                     "type": "string",
@@ -348,7 +348,7 @@
             ],
             "display": {
                 "label": {
-                    "zh": "按下按键",
+                    "zh": "Press key",
                     "en": "Press key"
                 },
                 "targetParameter": "key_code",
@@ -358,14 +358,14 @@
         {
             "name": "swipe",
             "description": {
-                "zh": "模拟滑动手势。",
+                "zh": "Simulate a swipe gesture.",
                 "en": "Simulate a swipe gesture."
             },
             "parameters": [
                 {
                     "name": "start_x",
                     "description": {
-                        "zh": "起始X坐标",
+                        "zh": "Start X coordinate.",
                         "en": "Start X coordinate."
                     },
                     "type": "number",
@@ -374,7 +374,7 @@
                 {
                     "name": "start_y",
                     "description": {
-                        "zh": "起始Y坐标",
+                        "zh": "Start Y coordinate.",
                         "en": "Start Y coordinate."
                     },
                     "type": "number",
@@ -383,7 +383,7 @@
                 {
                     "name": "end_x",
                     "description": {
-                        "zh": "结束X坐标",
+                        "zh": "End X coordinate.",
                         "en": "End X coordinate."
                     },
                     "type": "number",
@@ -392,7 +392,7 @@
                 {
                     "name": "end_y",
                     "description": {
-                        "zh": "结束Y坐标",
+                        "zh": "End Y coordinate.",
                         "en": "End Y coordinate."
                     },
                     "type": "number",
@@ -401,7 +401,7 @@
                 {
                     "name": "duration",
                     "description": {
-                        "zh": "持续时间，1–60000 毫秒，默认 300。",
+                        "zh": "Duration from 1 to 60000 milliseconds; defaults to 300.",
                         "en": "Duration from 1 to 60000 milliseconds; defaults to 300."
                     },
                     "type": "number",
@@ -410,7 +410,7 @@
             ],
             "display": {
                 "label": {
-                    "zh": "滑动屏幕",
+                    "zh": "Swipe screen",
                     "en": "Swipe screen"
                 },
                 "icon": "swipe"
@@ -448,14 +448,14 @@ const UIAutomationTools = (() => {
 
     /** Discovers native windows before selecting a target for automation. */
     async function list_windows(): Promise<ToolResponse> {
-        return { success: true, message: '成功获取系统窗口列表', data: await Tools.UI.listWindows() };
+        return { success: true, message: 'Successfully retrieved the system window list', data: await Tools.UI.listWindows() };
     }
 
     /** Selects the caller's native target or clears it through the owning host. */
     async function focus_window(params: { window_id?: string }): Promise<ToolResponse> {
         const data = await Tools.UI.focusWindow(params.window_id);
         await markTarget(params.window_id);
-        return { success: true, message: params.window_id ? '成功选择系统窗口' : '已取消窗口选择，回到主屏幕', data };
+        return { success: true, message: params.window_id ? 'Successfully selected the system window' : 'Window selection cleared; returned to the main screen', data };
     }
 
     /** Returns the complete accessibility tree of the selected native window. */
@@ -463,7 +463,7 @@ const UIAutomationTools = (() => {
         const page = await Tools.UI.getPageInfo(params.window_id);
         if (page.scope === 'window' && page.windowId) await markTarget(page.windowId);
         return {
-            success: true, message: '成功获取窗口 UI 摘要',
+            success: true, message: 'Successfully retrieved the window UI summary',
             data: {
                 windowId: page.windowId, packageName: page.packageName, activityName: page.activityName,
                 scope: page.scope, truncated: page.truncated, summary: page.summary,
@@ -480,7 +480,7 @@ const UIAutomationTools = (() => {
         const image = await Tools.Media.registerFromPath({ type: 'image', path });
         return {
             success: true,
-            message: '成功截取设备屏幕',
+            message: 'Successfully captured the device screen',
             data: { file_path: path, image_link: image.link },
         };
     }
@@ -488,7 +488,7 @@ const UIAutomationTools = (() => {
     /** Taps the requested position in the provider's screen coordinate space. */
     async function tap(params: PointParams): Promise<ToolResponse> {
         const result = await Tools.UI.tap(params.x, params.y);
-        return { success: true, message: '点击操作成功', data: result };
+        return { success: true, message: 'Tap succeeded', data: result };
     }
 
     /** Performs the original two-tap sequence with a short explicit interval. */
@@ -496,31 +496,31 @@ const UIAutomationTools = (() => {
         const first = await Tools.UI.tap(params.x, params.y);
         await Tools.System.sleep(120);
         const second = await Tools.UI.tap(params.x, params.y);
-        return { success: true, message: '双击操作成功', data: { first, second } };
+        return { success: true, message: 'Double tap succeeded', data: { first, second } };
     }
 
     /** Long-presses the requested system screen position. */
     async function long_press(params: PointParams): Promise<ToolResponse> {
         const result = await Tools.UI.longPress(params.x, params.y);
-        return { success: true, message: '长按操作成功', data: result };
+        return { success: true, message: 'Long press succeeded', data: result };
     }
 
     /** Passes explicit element criteria to the common system UI selector. */
     async function click_element(params: ElementParams): Promise<ToolResponse> {
         const result = await Tools.UI.clickElement(params);
-        return { success: true, message: '点击元素操作成功', data: result };
+        return { success: true, message: 'Element tap succeeded', data: result };
     }
 
     /** Sets or clears the focused field or an explicitly addressed input element. */
     async function set_input_text(params: { text: string; resource_id?: string }): Promise<ToolResponse> {
         const result = await Tools.UI.setText(params.text, params.resource_id);
-        return { success: true, message: '输入文本操作成功', data: result };
+        return { success: true, message: 'Text input succeeded', data: result };
     }
 
     /** Sends a named key supported by the device's system provider. */
     async function press_key(params: { key_code: string }): Promise<ToolResponse> {
         const result = await Tools.UI.pressKey(params.key_code);
-        return { success: true, message: '按键操作成功', data: result };
+        return { success: true, message: 'Key press succeeded', data: result };
     }
 
     /** Preserves the caller's swipe duration when forwarding the gesture. */
@@ -528,12 +528,12 @@ const UIAutomationTools = (() => {
         const result = await Tools.UI.swipe(
             params.start_x, params.start_y, params.end_x, params.end_y, params.duration,
         );
-        return { success: true, message: '滑动操作成功', data: result };
+        return { success: true, message: 'Swipe succeeded', data: result };
     }
 
     /** Launches exactly the requested app and preserves the platform operation outcome. */
     async function app_launch(params: { package_name: string }): Promise<ToolResponse> {
-        if (!params.package_name?.trim()) throw new Error('必须提供 package_name 参数');
+        if (!params.package_name?.trim()) throw new Error('The package_name parameter is required');
         const operation = await Tools.System.startApp(params.package_name);
         return {
             success: operation.success,
@@ -568,14 +568,14 @@ const UIAutomationTools = (() => {
     /** Awaits the owning main runtime instead of changing isolated tool-runtime state. */
     async function complete_ui_operation(): Promise<ToolResponse> {
         const chatId = getChatId();
-        if (!chatId) throw new Error('当前调用没有对话上下文，无法结束 UI 操作');
+        if (!chatId) throw new Error('The current call has no chat context, so the UI operation cannot be finished');
         await ToolPkg.ipc.call("ui_automation.complete", { chatId, closeWindows: true }, { targetRuntime: "main" });
-        return { success: true, message: '当前对话的 UI 操作已完成；最后一个操作结束时已关闭宿主小窗、释放屏幕并取消选择，其他对话仍在操作时延后释放' };
+        return { success: true, message: 'The UI operation for this chat is complete; the hosted floating window was closed, the screen released, and the selection cleared when the last operation ended. Release is deferred while another chat is still operating.' };
     }
 
     /** Reports package readiness without performing any device input. */
     async function main(): Promise<void> {
-        complete({ success: true, message: '自动化基础工具包已加载' });
+        complete({ success: true, message: 'Automation base tools package loaded' });
     }
 
     return {

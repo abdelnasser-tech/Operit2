@@ -118,6 +118,10 @@ class _StoreMarketListingState extends State<StoreMarketListing> {
   bool _loading = true;
   bool _loadingMore = false;
   String? _error;
+
+  /// True when the requested list does not exist on the server (HTTP 404),
+  /// shown as a plain not-available state instead of the raw error.
+  bool _unavailable = false;
   int _generation = 0;
   final Set<String> _revealed = <String>{};
 
@@ -172,6 +176,7 @@ class _StoreMarketListingState extends State<StoreMarketListing> {
       _revealed.clear();
       _loading = true;
       _error = null;
+      _unavailable = false;
     });
     try {
       final filters = widget.filters;
@@ -202,7 +207,10 @@ class _StoreMarketListingState extends State<StoreMarketListing> {
       debugPrint('Failed to load market listing: $error\n$stackTrace');
       if (!mounted || generation != _generation) return;
       setState(() {
-        _error = error.toString();
+        // A missing static list (HTTP 404, Cloudflare HTML page) is a
+        // plain not-available state, never the raw error body.
+        _unavailable = marketListIsNotFound(error);
+        _error = _unavailable ? null : error.toString();
         _loading = false;
       });
     }
@@ -224,7 +232,10 @@ class _StoreMarketListingState extends State<StoreMarketListing> {
       debugPrint('Failed to load more market entries: $error\n$stackTrace');
       if (!mounted || generation != _generation) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
+        SnackBar(
+          content: Text(marketListErrorMessage(error)),
+          behavior: SnackBarBehavior.floating,
+        ),
       );
     } finally {
       if (mounted && generation == _generation) {
@@ -308,6 +319,21 @@ class _StoreMarketListingState extends State<StoreMarketListing> {
                 SliverPadding(
                   padding: padding,
                   sliver: const SliverToBoxAdapter(child: StoreListSkeleton()),
+                )
+              else if (_unavailable)
+                SliverPadding(
+                  padding: padding,
+                  sliver: SliverToBoxAdapter(
+                    child: StoreNoticeCard(
+                      icon: Icons.cloud_off_rounded,
+                      tone: StoreNoticeTone.info,
+                      title: 'This market section is not available yet',
+                      action: TextButton(
+                        onPressed: _reload,
+                        child: const Text('Retry'),
+                      ),
+                    ),
+                  ),
                 )
               else if (_error != null)
                 SliverPadding(

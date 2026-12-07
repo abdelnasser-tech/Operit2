@@ -110,7 +110,7 @@ fn list_plugins(tool_handler: AIToolHandler, output: &mut CoreCommandOutput) -> 
     output.push_stdout_line(format!("Plugins: {}", plugins.len()));
     for plugin in plugins {
         let isEnabled = enabled.contains(&plugin.packageName);
-        let description = plugin.description.resolve(false);
+        let description = plugin.description.resolve(true);
         output.push_stdout_line(format!(
             "- {} — {} subpackages — {}{}",
             plugin.packageName,
@@ -124,7 +124,7 @@ fn list_plugins(tool_handler: AIToolHandler, output: &mut CoreCommandOutput) -> 
         ));
         items.push(serde_json::json!({
             "name": plugin.packageName,
-            "displayName": plugin.displayName.resolve(false),
+            "displayName": plugin.displayName.resolve(true),
             "description": description,
             "version": plugin.version,
             "author": plugin.author,
@@ -176,11 +176,11 @@ fn show_plugin(
     output.push_stdout_line(format!("Plugin: {}", plugin.packageName));
     output.push_stdout_line(format!(
         "Display name: {}",
-        plugin.displayName.resolve(false)
+        plugin.displayName.resolve(true)
     ));
     output.push_stdout_line(format!(
         "Description: {}",
-        plugin.description.resolve(false)
+        plugin.description.resolve(true)
     ));
     output.push_stdout_line(format!("Version: {}", plugin.version));
     output.push_stdout_line(format!("Author: {}", plugin.author.join(", ")));
@@ -242,8 +242,8 @@ fn show_plugin(
     ));
     output.setJsonStdout(serde_json::json!({
         "name": plugin.packageName,
-        "displayName": plugin.displayName.resolve(false),
-        "description": plugin.description.resolve(false),
+        "displayName": plugin.displayName.resolve(true),
+        "description": plugin.description.resolve(true),
         "version": plugin.version,
         "author": plugin.author,
         "enabled": isEnabled,
@@ -303,7 +303,7 @@ fn format_bundled_external_candidate(candidate: &BundledExternalPackageCandidate
         candidate.packageKind,
         candidate.toolCount,
         candidate.subpackageCount,
-        candidate.description.resolve(false)
+        candidate.description.resolve(true)
     )
 }
 
@@ -315,7 +315,7 @@ fn bundled_external_candidate_json(
         "name": candidate.packageName,
         "type": candidate.packageKind,
         "loaded": false,
-        "description": candidate.description.resolve(false),
+        "description": candidate.description.resolve(true),
         "tools": candidate.toolCount,
         "subpackages": candidate.subpackageCount,
     })

@@ -33,7 +33,7 @@ export function normalizeMemoryRecallSettings(value: unknown): import("../model"
   assertBoolean(value.enabled, "memory recall enabled");
   if (value.limit !== undefined) {
     assertInteger(value.limit, "memory recall limit", MEMORY_RECALL_LIMIT_RANGE.min);
-    if (value.limit > MEMORY_RECALL_LIMIT_RANGE.max) throw new Error("memory recall limit 必须不超过 " + MEMORY_RECALL_LIMIT_RANGE.max);
+    if (value.limit > MEMORY_RECALL_LIMIT_RANGE.max) throw new Error("memory recall limit must not exceed " + MEMORY_RECALL_LIMIT_RANGE.max);
   }
   if (value.allowRepeated !== undefined) assertBoolean(value.allowRepeated, "memory recall allow repeated");
   return { enabled: value.enabled, limit: value.limit ?? 3, allowRepeated: value.allowRepeated ?? false };

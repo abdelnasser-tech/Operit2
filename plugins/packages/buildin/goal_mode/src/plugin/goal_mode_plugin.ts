@@ -98,13 +98,13 @@ async function applyGoalReviewDecision(chatId: string, review: GoalReviewResult)
   if (review.decision === "incomplete") {
     sendGoalFollowup(
       chatId,
-      `请继续完成当前 Goal。复核结果：${review.reason}\n仍缺少：${review.missing}`,
+      `Please continue completing the current goal. Review result: ${review.reason}\nStill missing: ${review.missing}`,
     );
     return;
   }
   sendGoalFollowup(
     chatId,
-    "请重新对照当前 Goal，逐项检查你刚才的结果是否真正完成目标。只补充实际缺失内容，并在最后明确说明仍未完成的部分。",
+    "Please re-check your last result against the current goal, item by item, to see whether it truly completes the goal. Only add the actually missing work, and at the end clearly state what is still incomplete.",
   );
 }
 
@@ -177,14 +177,14 @@ function isCommandResult(value: GoalTrackedChatView | ToolPkg.CoreCommandResult)
 /** Builds the rejection result for an invalid one-message goal input. */
 function buildGoalInputValidationResult(objective: string, useEnglish: boolean): ToolPkg.ChatInputHookObjectResult | null {
   if (!objective) {
-    return { action: "Block", message: useEnglish ? "A task goal requires message text." : "请填写任务目标。" };
+    return { action: "Block", message: useEnglish ? "A task goal requires message text." : "Please enter a task goal." };
   }
   if (objective.length > MAX_GOAL_OBJECTIVE_LENGTH) {
     return {
       action: "Block",
       message: useEnglish
         ? `Task goal exceeds ${MAX_GOAL_OBJECTIVE_LENGTH} characters.`
-        : `任务目标不能超过 ${MAX_GOAL_OBJECTIVE_LENGTH} 个字符。`,
+        : `Task goal must not exceed ${MAX_GOAL_OBJECTIVE_LENGTH} characters.`,
     };
   }
   return null;
@@ -283,10 +283,10 @@ export async function onInputMenuToggle(
       toggles: [
         {
           id: GOAL_INPUT_SLOT_TOGGLE_ID,
-          title: payload.useEnglish === true ? "Task goal" : "任务目标",
+          title: payload.useEnglish === true ? "Task goal" : "Task goal",
           description: payload.useEnglish === true
             ? "Use the next message as this chat's task goal."
-            : "将下一条消息作为当前聊天的任务目标。",
+            : "Use the next message as this chat's task goal.",
           icon: Icons.Assignment,
           isChecked: enabled,
           slot: "general",
@@ -382,8 +382,8 @@ export function registerToolPkg(): boolean {
   ToolPkg.registerCoreCommand({
     id: GOAL_COMMAND_ID,
     name: GOAL_COMMAND_NAME,
-    title: { zh: "任务目标", en: "Task Goal" },
-    description: { zh: "设置、查看、暂停、恢复、编辑或清除当前聊天的任务目标。", en: "Set, view, pause, resume, edit, or clear the current chat task goal." },
+    title: { zh: "Task Goal", en: "Task Goal" },
+    description: { zh: "Set, view, pause, resume, edit, or clear the current chat task goal.", en: "Set, view, pause, resume, edit, or clear the current chat task goal." },
     usage: "/goal [objective|edit <objective>|pause|resume|clear]",
     function: onGoalCommand,
   });

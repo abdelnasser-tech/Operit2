@@ -11,6 +11,6 @@ export default function Screen(ctx: ComposeDslContext): ComposeNode {
   const original = ctx.useRef("memory-status-request", requestId);
   if (original.current !== requestId) throw new Error("Memory status presentation changed");
   function close(): ToolPkg.JsonValue { return { type: "toolpkg.presentation.cancel", requestId }; }
-  return ctx.UI.AlertDialog({ key: "memory-status", title: "记忆状态", text: input.description,
-    confirmText: "关闭", onConfirm: close, onDismissRequest: close });
+  return ctx.UI.AlertDialog({ key: "memory-status", title: "Memory status", text: input.description,
+    confirmText: "Close", onConfirm: close, onDismissRequest: close });
 }

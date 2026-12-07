@@ -47,10 +47,10 @@ function recoveryPlan(source: InitializationRecoverySource): InitializationPlan 
 async function recoverySource(storage: CharacterStorage): Promise<InitializationRecoverySource> {
   const entries = (await storage.configuration.cards.data()).entries();
   if (entries.length !== 1 || !entries[0][0].startsWith(recordPrefix))
-    throw new Error("此修复仅处理首次安装中断，需要保留恰好一张角色卡；不会清空或接管其他数据。");
+    throw new Error("This repair only handles an interrupted first install and needs exactly one character card to keep; it will not clear or take over any other data.");
   const [key, value] = entries[0];
   const card = readCharacter(value, key.slice(recordPrefix.length));
-  if (key !== recordPrefix + card.id || !equal(card, value)) throw new Error("角色卡格式不完整，不能作为首次初始化修复来源。");
+  if (key !== recordPrefix + card.id || !equal(card, value)) throw new Error("Character card format is incomplete and cannot be used as the first-initialization repair source.");
   const owner = await storage.memory.get("owners", "character:" + card.id);
   const source = { card, owner: owner === null ? null : owner.value };
   await validateRecords(storage, recoveryPlan(source));
@@ -78,11 +78,11 @@ export async function repairCharacterInitialization(expected: InitializationReco
   try {
     storage.metadata.withSchema(schema.version, schema.steps as Storage.MigrationRule[][]);
     const source = await recoverySource(storage);
-    if (!equal(source, expected)) throw new Error("数据已在检查后发生变化，请重新检查再确认修复。");
+    if (!equal(source, expected)) throw new Error("The data changed after inspection; please inspect again before confirming the repair.");
     const plan = recoveryPlan(source);
     await storage.metadata.edit(preferences => {
       if (preferences.contains("state") || preferences.contains("initialization"))
-        throw new Error("初始化状态已发生变化，请重新检查。");
+        throw new Error("Initialization status changed; please inspect again.");
       preferences.set("initialization", storedValue(plan));
     });
     await initializeCharacterStorage(storage, ToolPkg.getSpaceDataDir());

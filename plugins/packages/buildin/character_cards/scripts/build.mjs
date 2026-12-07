@@ -98,7 +98,7 @@ export async function buildRuntimeToolsScript() {
 export async function createHtmlDocument() {
   const script = await buildBrowserScript();
   const css = await readFile(path.join(root, "web/style.css"), "utf8");
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; font-src 'none'"><title>记忆图谱</title><style>${css}</style></head><body><main aria-label="记忆图谱"><svg aria-label="记忆图谱画布"></svg><div id="status" role="status">正在加载记忆图谱…</div></main><script>${script.replaceAll("</script", "<\\/script")}</script></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; font-src 'none'"><title>Memory Graph</title><style>${css}</style></head><body><main aria-label="Memory Graph"><svg aria-label="Memory Graph canvas"></svg><div id="status" role="status">Loading memory graph…</div></main><script>${script.replaceAll("</script", "<\\/script")}</script></body></html>`;
 }
 
 /** Enumerates every regular source file so new modules cannot silently disappear from archives. */

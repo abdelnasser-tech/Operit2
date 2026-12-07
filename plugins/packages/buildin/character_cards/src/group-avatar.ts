@@ -11,7 +11,7 @@ export interface GroupPortrait {
 export function groupPortrait(group: Group, cards: readonly Card[]): GroupPortrait {
   return { uri: group.avatarUri ?? null, members: [...group.members].sort((a, b) => a.orderIndex - b.orderIndex).slice(0, 9).map(member => {
     const card = cards.find(card => card.id === member.characterCardId);
-    if (card === undefined) throw new Error("群组头像引用的角色不存在：" + member.characterCardId);
+    if (card === undefined) throw new Error("Character referenced by the group avatar does not exist: " + member.characterCardId);
     return { id: card.id, name: card.name, avatarUri: card.avatarUri, updatedAt: card.updatedAt };
   }) };
 }
@@ -33,7 +33,7 @@ export function groupAvatarLayout(count: number, size: number): { tile: number; 
 /** Renders live member composition at any native portrait size, including unsaved group edits. */
 export function renderGroupAvatar(ctx: ComposeDslContext, portrait: GroupPortrait, defaultAvatar: string | null, size: number, key = "group-avatar"): ComposeNode {
   const props = { key, width: size, height: size, modifier: ctx.Modifier.clip({ cornerRadius: size / 5 }) };
-  if (portrait.uri !== null) return ctx.UI.Image({ ...props, uri: portrait.uri, contentScale: "crop", contentDescription: "群组头像" });
+  if (portrait.uri !== null) return ctx.UI.Image({ ...props, uri: portrait.uri, contentScale: "crop", contentDescription: "Group avatar" });
   if (portrait.members.length === 0) return ctx.UI.Box({ ...props, contentAlignment: "center" }, ctx.UI.Icon({ name: "Groups", size: size * 0.65, tint: ctx.MaterialTheme.colorScheme.onSurfaceVariant }));
   const layout = groupAvatarLayout(portrait.members.length, size);
   let offset = 0;

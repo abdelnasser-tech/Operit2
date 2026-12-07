@@ -675,7 +675,19 @@ class StoreSegmentedTabs extends StatelessWidget {
                                       ? selectedForeground
                                       : colorScheme.onSurfaceVariant,
                                 ),
-                                child: labels[index],
+                                // A label wider than its segment (English
+                                // "Extensions" with icon and count) shrinks
+                                // to fit instead of bleeding into the
+                                // neighbour segment.
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                  ),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: labels[index],
+                                  ),
+                                ),
                               ),
                             ),
                           ),

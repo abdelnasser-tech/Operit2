@@ -2277,8 +2277,8 @@ impl RuntimePackageManager {
         }
         candidates.sort_by(|left, right| {
             left.displayName
-                .resolve(false)
-                .cmp(&right.displayName.resolve(false))
+                .resolve(true)
+                .cmp(&right.displayName.resolve(true))
                 .then_with(|| left.packageName.cmp(&right.packageName))
         });
         candidates
@@ -2927,7 +2927,7 @@ impl RuntimePackageManager {
                 continue;
             }
             let displayName = {
-                let resolved = toolPackage.display_name.resolve(false);
+                let resolved = toolPackage.display_name.resolve(true);
                 if resolved.trim().is_empty() {
                     packageName.clone()
                 } else {
@@ -2937,7 +2937,7 @@ impl RuntimePackageManager {
             sources.push(PublishablePackageSource {
                 packageName,
                 displayName,
-                description: toolPackage.description.resolve(false),
+                description: toolPackage.description.resolve(true),
                 author: toolPackage.author,
                 sourcePath: sourceFile.to_string_lossy().replace('\\', "/"),
                 sourceFileName: sourceFile
@@ -2968,7 +2968,7 @@ impl RuntimePackageManager {
                 continue;
             }
             let displayName = {
-                let resolved = runtime.displayName.resolve(false);
+                let resolved = runtime.displayName.resolve(true);
                 if resolved.trim().is_empty() {
                     runtime.packageName.clone()
                 } else {
@@ -2978,7 +2978,7 @@ impl RuntimePackageManager {
             sources.push(PublishablePackageSource {
                 packageName: runtime.packageName,
                 displayName,
-                description: runtime.description.resolve(false),
+                description: runtime.description.resolve(true),
                 author: runtime.author,
                 sourcePath: sourceFile.to_string_lossy().replace('\\', "/"),
                 sourceFileName: sourceFile
@@ -5798,14 +5798,14 @@ fn reportPackageScanProgress(result: &PackageScanCandidateResult) {
         return;
     }
     let displayName = if let Some(package) = &result.toolPackage {
-        let resolved = package.display_name.resolve(false);
+        let resolved = package.display_name.resolve(true);
         if resolved.trim().is_empty() {
             package.name.clone()
         } else {
             resolved
         }
     } else if let Some(loadResult) = &result.toolPkgLoadResult {
-        let resolved = loadResult.containerRuntime.displayName.resolve(false);
+        let resolved = loadResult.containerRuntime.displayName.resolve(true);
         if resolved.trim().is_empty() {
             loadResult.containerRuntime.packageName.clone()
         } else {

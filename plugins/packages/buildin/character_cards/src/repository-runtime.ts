@@ -23,9 +23,9 @@ export async function recoverRepository(source: InitializationRecoverySource | n
   if (previous !== undefined) {
     let failed = false;
     try { await previous; } catch { failed = true; }
-    if (!failed) throw new Error("角色卡服务已经正常运行，无需修复初始化。");
+    if (!failed) throw new Error("The character card service is already running normally; no initialization repair is needed.");
   }
-  if (repository !== previous) throw new Error("已有初始化或修复请求正在执行。");
+  if (repository !== previous) throw new Error("An initialization or repair request is already running.");
   repository = Promise.resolve().then(async () => {
     if (source !== null) await repairCharacterInitialization(source);
     return DatabaseCharacterRepository.open(directories);

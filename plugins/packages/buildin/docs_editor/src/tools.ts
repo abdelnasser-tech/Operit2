@@ -5,7 +5,7 @@ import { channel, natural, record, text, type Command } from "./protocol";
     "api_version": "2.0.0",
   "name": "office",
   "enabled_by_default": true,
-  "display_name": {"zh":"Office 文档","en":"Office documents"},
+  "display_name": {"zh":"Office documents","en":"Office documents"},
   "description": "Read and modify live DOCX, PPTX and PDF documents open in the current conversation's workspace. Start with list, then read. Edits are visible immediately and are not saved until save is called.",
   "tools": [
     {"name":"list","description":"List live Office editors and their document ids for this conversation.","parameters":[]},

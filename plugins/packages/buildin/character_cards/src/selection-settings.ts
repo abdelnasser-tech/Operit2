@@ -36,11 +36,11 @@ type ConfigurationSettings = { Theme: typeof Theme; Tts: typeof Tts };
 
 /** Validates identity uniqueness in a real owner directory without inspecting or copying its preference snapshot. */
 function configurationRecords<T extends { id: string }>(values: T[], label: string): T[] {
-  if (!Array.isArray(values)) throw new Error(label + "目录必须是数组");
+  if (!Array.isArray(values)) throw new Error(label + " catalog must be an array");
   const ids = new Set<string>();
   for (const value of values) {
-    assertObject(value, label + "记录"); const id = requireId(value.id, label + " ID");
-    if (ids.has(id)) throw new Error(label + " ID 重复：" + id);
+    assertObject(value, label + " record"); const id = requireId(value.id, label + " ID");
+    if (ids.has(id)) throw new Error(label + " ID already exists: " + id);
     ids.add(id);
   }
   return values;
@@ -48,12 +48,12 @@ function configurationRecords<T extends { id: string }>(values: T[], label: stri
 
 /** Requires one exact independent reference; absence is an error, never a request to use another config. */
 function requireConfiguration<T extends { id: string }>(values: T[], id: string, label: string): T {
-  requireId(id, label + "引用 ID"); const records = configurationRecords(values, label);
+  requireId(id, label + " reference ID"); const records = configurationRecords(values, label);
   const matches = records.filter(
     /** Resolves an exact ID, not a role-prefixed target, configured global or inferred participant. */
     config => config.id === id,
   );
-  if (matches.length !== 1) throw new Error(label + "不存在：" + id);
+  if (matches.length !== 1) throw new Error(label + " does not exist: " + id);
   return matches[0];
 }
 
@@ -62,37 +62,37 @@ export function createSettingsConfigurationAccess(readSettings: () => Configurat
   return {
     /** Projects actual named Theme configs into the plugin's one private picker row contract. */
     async readThemeChoices(): Promise<ThemeChoice[]> {
-      const configs = configurationRecords<Theme.Config>((await readSettings().Theme.listConfigs()).configs, "主题配置");
+      const configs = configurationRecords<Theme.Config>((await readSettings().Theme.listConfigs()).configs, "Theme config");
       return configs.map(
         /** Preserves the actual independent ID and display name without storing or rewriting its snapshot. */
         config => {
-          assertString(config.name, "主题配置名称");
-          if (config.name.trim() === "") throw new Error("主题配置名称不能为空：" + config.id);
+          assertString(config.name, "Theme config name");
+          if (config.name.trim() === "") throw new Error("Theme config name cannot be empty: " + config.id);
           return { id: config.id, label: config.name };
         },
       );
     },
     /** Verifies a genuine independent Theme ID before any active selection or chat namespace write. */
     async validateTheme(id: string): Promise<void> {
-      requireConfiguration<Theme.Config>((await readSettings().Theme.listConfigs()).configs, id, "主题配置");
+      requireConfiguration<Theme.Config>((await readSettings().Theme.listConfigs()).configs, id, "Theme config");
     },
     /** Verifies a genuine independent TTS ID before any active selection or chat namespace write. */
     async validateTts(id: string): Promise<void> {
-      requireConfiguration<Tts.Config>((await readSettings().Tts.listConfigs()).configs, id, "TTS 配置");
+      requireConfiguration<Tts.Config>((await readSettings().Tts.listConfigs()).configs, id, "TTS config");
     },
     /** Awaits the canonical Theme transaction and validates its acknowledgement of this exact independent config. */
     async applyTheme(id: string): Promise<void> {
-      requireId(id, "主题配置引用 ID");
-      const applied = await readSettings().Theme.applyConfig(id); assertObject(applied, "已应用主题配置");
-      if (applied.id !== id) throw new Error("主题配置应用返回的 ID 与请求不一致：" + id);
+      requireId(id, "Theme config reference ID");
+      const applied = await readSettings().Theme.applyConfig(id); assertObject(applied, "Applied theme config");
+      if (applied.id !== id) throw new Error("Theme config apply returned an ID that does not match the request: " + id);
     },
     /** Awaits the canonical speech write and actual current-ID read; failures remain visible partial application errors. */
     async applyTts(id: string): Promise<void> {
-      requireId(id, "TTS 配置引用 ID");
+      requireId(id, "TTS config reference ID");
       const applied = await readSettings().Tts.setCurrentConfigId(id);
-      if (applied.configId !== id) throw new Error("TTS 配置提交返回的 ID 与请求不一致：" + id);
+      if (applied.configId !== id) throw new Error("TTS config submission returned an ID that does not match the request: " + id);
       const current = await readSettings().Tts.getCurrentConfigId();
-      if (current.configId !== id) throw new Error("TTS 当前配置读取结果未确认请求的 ID：" + id);
+      if (current.configId !== id) throw new Error("TTS current config read did not confirm the requested ID: " + id);
     },
   };
 }
