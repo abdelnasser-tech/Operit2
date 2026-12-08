@@ -742,6 +742,18 @@ class _OperitMainScreenState extends State<OperitMainScreen> {
 
   /// Dismisses visible shell surfaces before navigating or confirming exit.
   void _handleSystemBack(OperitScreen currentScreen) {
+    // Keyboard first: a back press while typing must close the keyboard and
+    // unfocus the input, and do nothing else. Without this the press falls
+    // through to the exit prompt and the app is one press from closing.
+    final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final primaryFocus = FocusManager.instance.primaryFocus;
+    if (keyboardVisible || (primaryFocus != null && primaryFocus.hasFocus)) {
+      FocusScope.of(context).unfocus();
+      unawaited(
+        SystemChannels.textInput.invokeMethod<void>('TextInput.hide'),
+      );
+      return;
+    }
     if (_drawerOpenState.value) {
       _drawerOpenState.value = false;
       return;

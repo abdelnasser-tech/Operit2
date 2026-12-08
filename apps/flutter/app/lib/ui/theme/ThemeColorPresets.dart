@@ -48,7 +48,24 @@ const List<ThemeColorPreset> themeColorPresets = <ThemeColorPreset>[
     secondaryColor: 0xFF8E6AD8,
     useCustomColors: true,
   ),
+  ThemeColorPreset(
+    id: 'amoled_red',
+    primaryColor: 0xFFFF0000,
+    secondaryColor: 0xFFFF0000,
+    useCustomColors: true,
+  ),
 ];
+
+/// Pure red used by the AMOLED Red theme for every accent and highlight.
+const int amoledRedColor = 0xFFFF0000;
+
+/// Reports whether the snapshot selects the AMOLED Red theme: pure red
+/// primary and secondary colors. Selecting it also switches the app to
+/// dark mode, where the color scheme renders pure black surfaces.
+bool isAmoledRedSnapshot(ThemePreferenceSnapshot snapshot) =>
+    snapshot.useCustomColors &&
+    snapshot.customPrimaryColor == amoledRedColor &&
+    snapshot.customSecondaryColor == amoledRedColor;
 
 /// Matches the same persisted color pair used by the appearance selector.
 ThemeColorPreset? themeColorPresetForSnapshot(

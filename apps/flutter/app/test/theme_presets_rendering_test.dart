@@ -31,6 +31,37 @@ void main() {
       test('${preset.id} retains M3 tone roles in $brightness', () {
         final snapshot = _presetSnapshot(preset);
         final scheme = operitColorScheme(brightness, snapshot);
+        // AMOLED Red deliberately breaks M3 tones: pure black surfaces,
+        // pure white text, and pure red accents in dark mode.
+        if (preset.id == 'amoled_red') {
+          expect(themeColorPresetForSnapshot(snapshot)?.id, preset.id);
+          expect(scheme.primary, const Color(0xFFFF0000));
+          expect(scheme.secondary, const Color(0xFFFF0000));
+          if (brightness == Brightness.dark) {
+            expect(scheme.surface, const Color(0xFF000000));
+            expect(scheme.surfaceContainerHighest, const Color(0xFF000000));
+            expect(scheme.primaryContainer, const Color(0xFFFF0000));
+            expect(scheme.onSurface, const Color(0xFFFFFFFF));
+          } else {
+            // Light mode keeps the normal light surfaces and dark text;
+            // only the accents are pure red.
+            expect(
+              scheme.surface,
+              operitColorScheme(
+                brightness,
+                ThemePreferenceDefaults.snapshot,
+              ).surface,
+            );
+            expect(
+              scheme.onSurface,
+              operitColorScheme(
+                brightness,
+                ThemePreferenceDefaults.snapshot,
+              ).onSurface,
+            );
+          }
+          return;
+        }
         final expected = ColorScheme.fromSeed(
           seedColor: Color(preset.primaryColor ?? 0xFF3B82F6),
           brightness: brightness,
@@ -119,6 +150,7 @@ Widget _presetPreview(ThemeColorPreset preset, Brightness brightness) {
     'matcha' => '抹茶',
     'ember' => '暖橙',
     'rose' => '玫瑰',
+    'amoled_red' => 'AMOLED Red',
     _ => throw StateError(preset.id),
   };
   return Theme(

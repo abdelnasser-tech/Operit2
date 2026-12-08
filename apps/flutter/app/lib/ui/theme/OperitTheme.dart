@@ -2039,6 +2039,95 @@ ColorScheme operitColorScheme(
     );
   }
 
+  // AMOLED Red theme: pure red accents and highlights, pure white text,
+  // and in dark mode pure black surfaces instead of the usual dark greys.
+  // The preset is identified by its saved pure-red color pair, so no new
+  // persisted field is needed and the choice survives restarts.
+  if (isAmoledRedSnapshot(themePreferenceSnapshot)) {
+    const pureRed = Color(0xFFFF0000);
+    const pureBlack = Color(0xFF000000);
+    const pureWhite = Color(0xFFFFFFFF);
+    if (brightness == Brightness.dark) {
+      return scheme.copyWith(
+        primary: pureRed,
+        onPrimary: pureWhite,
+        primaryContainer: pureRed,
+        onPrimaryContainer: pureWhite,
+        primaryFixed: pureRed,
+        onPrimaryFixed: pureWhite,
+        primaryFixedDim: pureRed,
+        onPrimaryFixedVariant: pureWhite,
+        secondary: pureRed,
+        onSecondary: pureWhite,
+        secondaryContainer: pureRed,
+        onSecondaryContainer: pureWhite,
+        secondaryFixed: pureRed,
+        onSecondaryFixed: pureWhite,
+        secondaryFixedDim: pureRed,
+        onSecondaryFixedVariant: pureWhite,
+        tertiary: pureRed,
+        onTertiary: pureWhite,
+        tertiaryContainer: pureRed,
+        onTertiaryContainer: pureWhite,
+        tertiaryFixed: pureRed,
+        onTertiaryFixed: pureWhite,
+        tertiaryFixedDim: pureRed,
+        onTertiaryFixedVariant: pureWhite,
+        surface: pureBlack,
+        surfaceDim: pureBlack,
+        surfaceBright: pureBlack,
+        surfaceContainerLowest: pureBlack,
+        surfaceContainerLow: pureBlack,
+        surfaceContainer: pureBlack,
+        surfaceContainerHigh: pureBlack,
+        surfaceContainerHighest: pureBlack,
+        onSurface: pureWhite,
+        onSurfaceVariant: pureWhite,
+        surfaceTint: pureRed,
+        outline: const Color(0xFFA80000),
+        outlineVariant: const Color(0xFF4D0000),
+        error: pureRed,
+        onError: pureWhite,
+        errorContainer: pureRed,
+        onErrorContainer: pureWhite,
+        inverseSurface: pureWhite,
+        onInverseSurface: pureBlack,
+        inversePrimary: pureRed,
+        shadow: pureBlack,
+        scrim: pureBlack,
+      );
+    }
+    // Light mode keeps the standard clean light surfaces and dark text;
+    // only the accents are pure red.
+    return scheme.copyWith(
+      primary: pureRed,
+      onPrimary: pureWhite,
+      primaryContainer: pureRed,
+      onPrimaryContainer: pureWhite,
+      secondary: pureRed,
+      onSecondary: pureWhite,
+      secondaryContainer: pureRed,
+      onSecondaryContainer: pureWhite,
+      tertiary: pureRed,
+      onTertiary: pureWhite,
+      tertiaryContainer: pureRed,
+      onTertiaryContainer: pureWhite,
+      surface: const Color(0xFFFFFFFF),
+      surfaceDim: const Color(0xFFEDEDF0),
+      surfaceBright: const Color(0xFFFFFFFF),
+      surfaceContainerLowest: const Color(0xFFFFFFFF),
+      surfaceContainerLow: const Color(0xFFF7F8F9),
+      surfaceContainer: const Color(0xFFF0F2F5),
+      surfaceContainerHigh: const Color(0xFFE8EAEF),
+      surfaceContainerHighest: const Color(0xFFE0E3E8),
+      onSurface: const Color(0xFF1B1C1E),
+      onSurfaceVariant: const Color(0xFF5A5C63),
+      outline: const Color(0xFF8F929A),
+      outlineVariant: const Color(0xFFE2E4E8),
+      surfaceTint: pureRed,
+    );
+  }
+
   // Preserve neutral surfaces when both selected accents are grayscale.
   if (monochrome) {
     return scheme;

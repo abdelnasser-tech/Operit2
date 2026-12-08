@@ -203,13 +203,7 @@ class _AppearanceThemeEditor extends StatelessWidget {
               selectedId: _selectedColorPresetId(snapshot),
               snapshot: snapshot,
               onChanged: (preset) {
-                unawaited(
-                  themeController.saveThemeSettings(
-                    useCustomColors: preset.useCustomColors,
-                    customPrimaryColor: preset.primaryColor,
-                    customSecondaryColor: preset.secondaryColor,
-                  ),
-                );
+                unawaited(_applyThemeColorPreset(themeController, preset));
               },
               onCustomTap: () {
                 unawaited(
@@ -3392,9 +3386,28 @@ String _themeColorPresetLabel(BuildContext context, String id) {
     'matcha' => l10n.settingsAppearanceColorMatcha,
     'ember' => l10n.settingsAppearanceColorEmber,
     'rose' => l10n.settingsAppearanceColorRose,
+    // AMOLED Red has no generated localization entry; its name is a
+    // product name and stays the same in every language.
+    'amoled_red' => 'AMOLED Red',
     'custom' => l10n.settingsAppearanceColorCustom,
     _ => id,
   };
+}
+
+/// Applies a color preset, switching to dark mode first for AMOLED Red so
+/// its pure black background takes effect immediately.
+Future<void> _applyThemeColorPreset(
+  OperitThemeController themeController,
+  ThemeColorPreset preset,
+) async {
+  if (preset.id == 'amoled_red') {
+    await themeController.setThemeMode(ThemeMode.dark);
+  }
+  await themeController.saveThemeSettings(
+    useCustomColors: preset.useCustomColors,
+    customPrimaryColor: preset.primaryColor,
+    customSecondaryColor: preset.secondaryColor,
+  );
 }
 
 enum _AvatarShapePreset { circle, square }
