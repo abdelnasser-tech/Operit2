@@ -1787,7 +1787,11 @@ impl EnhancedAIService {
             textOnly: options.textOnly,
             chatConfiguration: configuration,
             promptMetadata: BTreeMap::new(),
-            useEnglish: false,
+            // Operit 3 is the English-only fork: the chat system prompt is built
+            // in English so the model replies in the user's language, English
+            // by default. This was hardcoded to false upstream, which made
+            // every main-chat reply Chinese even with an English UI.
+            useEnglish: true,
             userPreferencesText,
             introPrompt,
             // The plugin execution profile already applies its persisted USER.md policy.

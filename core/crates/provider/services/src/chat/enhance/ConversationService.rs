@@ -444,7 +444,8 @@ impl ConversationService {
         trigger: Option<SummaryTriggerContext>,
         onNonFatalError: Arc<dyn Fn(String) + Send + Sync>,
     ) -> Result<(String, TokenCounts), AiServiceError> {
-        let useEnglish = false;
+        // Operit 3 is the English-only fork: summaries are generated in English.
+        let useEnglish = true;
         let summaryConfig = multiServiceManager.getModelConfigForFunction(FunctionType::SUMMARY)?;
         let sameModel = summaryConfig.providerId == context.model_binding.providerId
             && summaryConfig.modelId == context.model_binding.modelId;
@@ -683,7 +684,8 @@ impl ConversationService {
         multi_service_manager: &mut MultiServiceManager,
         onNonFatalError: Arc<dyn Fn(String) + Send + Sync>,
     ) -> Result<String, AiServiceError> {
-        let use_english = false;
+        // Operit 3 is the English-only fork: conversation titles are generated in English.
+        let use_english = true;
         let prepared_history = vec![
             PromptTurn::new(
                 PromptTurnKind::SYSTEM,

@@ -94,9 +94,12 @@ export class GoalService {
     const goal = markGoalMessageReviewed(chatId, timestamp);
     return goal ? writePersistedGoal(chatId, goal) : null;
   }
-  /** Deletes the durable goal. */
+  /** Deletes the durable goal and disarms the input slot, so the toggle goes off. */
   @ToolPkg.route({ binding: 0 })
-  static async clear(chatId: string): Promise<void> { await deletePersistedGoal(chatId); }
+  static async clear(chatId: string): Promise<void> {
+    await deletePersistedGoal(chatId);
+    await setGoalInputSlotEnabled(chatId, false);
+  }
   /** Reads the synchronized input flag. */
   @ToolPkg.route({ binding: 0 })
   static async inputEnabled(chatId: string): Promise<boolean> { return isGoalInputSlotEnabled(chatId); }

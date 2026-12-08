@@ -77,7 +77,7 @@ impl FunctionalConfigManager {
             .withSchema(Self::PREFERENCES_VERSION, Self::migratePreferences)
     }
 
-    const PREFERENCES_VERSION: u32 = 3;
+    const PREFERENCES_VERSION: u32 = 4;
 
     /// Returns the preference key that stores function-to-model bindings.
     pub fn FUNCTION_MODEL_BINDING() -> operit_store::PreferencesDataStore::PreferencesKey {
@@ -283,6 +283,38 @@ impl FunctionalConfigManager {
                 }
                 Ok(())
             }
+            3 => {
+                // Operit 3: bindings that are still the untouched DeepSeek
+                // default for MEMORY, SUMMARY, TITLE_GENERATION and
+                // TRANSLATION now follow the chat model instead. A user who
+                // explicitly bound one of these to another provider/model
+                // keeps that choice; only the untouched default is migrated.
+                if preferences.contains(&Self::FUNCTION_MODEL_BINDING()) {
+                    let mut binding = read(preferences)?;
+                    let chat = binding
+                        .get(&Self::functionTypeName(FunctionType::CHAT).to_owned())
+                        .cloned();
+                    if let Some(chat) = chat {
+                        for function in Self::FOLLOW_CHAT_FUNCTIONS {
+                            let key = Self::functionTypeName(function).to_owned();
+                            if let Some(entry) = binding.get_mut(&key) {
+                                if !entry.followsChat
+                                    && entry.providerId
+                                        == ModelConfigManager::DEFAULT_PROVIDER_ID
+                                    && entry.modelId == ModelConfigManager::DEFAULT_MODEL_ID
+                                {
+                                    entry.providerId = chat.providerId.clone();
+                                    entry.modelId = chat.modelId.clone();
+                                    entry.followsChat = true;
+                                }
+                            }
+                        }
+                    }
+                    write(preferences, binding)
+                } else {
+                    Ok(())
+                }
+            }
             from => Err(PreferencesDataStoreError::MissingMigration { from, to: from + 1 }),
         }
     }
@@ -455,17 +487,33 @@ impl FunctionalConfigManager {
         )
     }
 
+    /// Functions whose default binding follows the chat model instead of the
+    /// DeepSeek default. Operit 3 users configure one working chat model
+    /// (for example Nemotron via OpenRouter) and usually have no DeepSeek
+    /// key, so background calls for these roles 404ed on the DeepSeek
+    /// default. Following chat makes them use the user's working model.
+    /// Image, audio and video recognition keep their explicit defaults:
+    /// they need models with those capabilities, not just any chat model.
+    pub(crate) const FOLLOW_CHAT_FUNCTIONS: [FunctionType; 4] = [
+        FunctionType::MEMORY,
+        FunctionType::SUMMARY,
+        FunctionType::TITLE_GENERATION,
+        FunctionType::TRANSLATION,
+    ];
+
     /// Builds the complete default binding map for every functional model role.
     fn defaultBinding() -> HashMap<FunctionType, FunctionModelBinding> {
         Self::functionTypeValues()
             .into_iter()
             .map(|functionType| {
+                let follows_chat = Self::FOLLOW_CHAT_FUNCTIONS.contains(&functionType);
                 (
                     functionType,
-                    FunctionModelBinding::new(
-                        ModelConfigManager::DEFAULT_PROVIDER_ID.to_string(),
-                        ModelConfigManager::DEFAULT_MODEL_ID.to_string(),
-                    ),
+                    FunctionModelBinding {
+                        providerId: ModelConfigManager::DEFAULT_PROVIDER_ID.to_string(),
+                        modelId: ModelConfigManager::DEFAULT_MODEL_ID.to_string(),
+                        followsChat: follows_chat,
+                    },
                 )
             })
             .collect()
@@ -560,6 +608,33 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn migration_v3_moves_untouched_deepseek_defaults_to_follow_chat() {
+        use operit_model::ModelConfigData::ModelConfigDefaults;
+        use operit_store::PreferencesDataStore::emptyPreferences;
+        let key = FunctionalConfigManager::FUNCTION_MODEL_BINDING();
+        let mut preferences = emptyPreferences();
+        preferences.set(
+            &key,
+            serde_json::json!({
+                "CHAT": binding("chat-provider", "chat-model", false),
+                "MEMORY": binding(
+                    ModelConfigDefaults::DEFAULT_PROVIDER_ID,
+                    ModelConfigDefaults::DEFAULT_MODEL_ID,
+                    false,
+                ),
+                "TRANSLATION": binding("explicit-provider", "explicit-model", false),
+            }),
+        );
+        FunctionalConfigManager::migratePreferences(3, &mut preferences).unwrap();
+        let migrated = preferences.get(&key).unwrap();
+        assert_eq!(migrated["MEMORY"]["followsChat"], true);
+        assert_eq!(migrated["MEMORY"]["providerId"], "chat-provider");
+        assert_eq!(migrated["MEMORY"]["modelId"], "chat-model");
+        assert_eq!(migrated["TRANSLATION"]["followsChat"], false);
+        assert_eq!(migrated["TRANSLATION"]["providerId"], "explicit-provider");
     }
 
     struct ConfigFixture {
@@ -763,9 +838,14 @@ mod tests {
                 .unwrap(),
             bindings[&FunctionType::CHAT]
         );
+        // Operit 3: a missing MEMORY binding defaults to following chat,
+        // not to the DeepSeek default.
+        assert!(bindings[&FunctionType::MEMORY].followsChat);
         assert_eq!(
-            bindings[&FunctionType::MEMORY],
-            FunctionModelBinding::default()
+            manager
+                .getModelBindingForFunction(FunctionType::MEMORY)
+                .unwrap(),
+            bindings[&FunctionType::CHAT]
         );
     }
 

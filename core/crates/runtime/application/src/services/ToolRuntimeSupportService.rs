@@ -1099,57 +1099,127 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
             let bindings = self.runtimeBindings()?.clone();
             let mut service =
                 EnhancedAIService::new(bindings.toolHandler, bindings.providerRuntimeContext);
-            let (modelConfig, modelParameters, aiService) = service
-                .multi_service_manager
-                .getServiceBundleForFunction(request.functionType.clone())
-                .map_err(|error| error.to_string())?;
+            // A functional call (MEMORY, SUMMARY, TITLE_GENERATION,
+            // TRANSLATION, ...) runs on its own binding, which on older
+            // installs still points at the DeepSeek default even when the
+            // user only configured a chat model. When that endpoint 404s,
+            // retry once with the user's chat model instead of surfacing
+            // the raw 404, and report the provider, endpoint and model
+            // that was actually tried when both fail.
+            let startedAtMs = operit_host_api::TimeUtils::currentTimeMillis();
+            let mut firstOutputAtMs = None::<i64>;
+            let mut modelConfig;
+            let mut aiService;
+            let mut output = String::new();
+            let mut first_attempt: Option<(String, String, String, String)> = None;
+            let mut candidate = request.functionType.clone();
+            loop {
+                let (config, parameters, handle) = match service
+                    .multi_service_manager
+                    .getServiceBundleForFunction(candidate.clone())
+                {
+                    Ok(bundle) => bundle,
+                    Err(error) => {
+                        let message = format!(
+                            "Could not resolve a model for {:?}: {}",
+                            candidate, error
+                        );
+                        modelErrors.set_value(Some(message.clone()));
+                        return Err(message);
+                    }
+                };
+                let provider_errors = providerErrors.clone();
+                let attempt = async {
+                    let mut provider = handle.lock().await;
+                    let mut response = provider
+                        .send_message(SendMessageRequest {
+                            chat_history: request.turns.clone(),
+                            model_parameters: parameters,
+                            thinking: RequestThinking::for_model(
+                                &config.thinking,
+                                config.thinkingLevel,
+                                request.enableThinking,
+                            ),
+                            stream: false,
+                            available_tools: Vec::new(),
+                            preserve_think_in_history: true,
+                            enable_retry: false,
+                            on_non_fatal_error: Some(Arc::new(move |error| {
+                                provider_errors.set_value(Some(error));
+                            })),
+                            on_tool_invocation: None,
+                        })
+                        .await
+                        .map_err(|error| error.to_string())?;
+                    let mut collected = String::new();
+                    response
+                        .collect(&mut |chunk| {
+                            if !chunk.is_empty() && firstOutputAtMs.is_none() {
+                                firstOutputAtMs =
+                                    Some(operit_host_api::TimeUtils::currentTimeMillis());
+                            }
+                            collected.push_str(&chunk);
+                        })
+                        .await;
+                    ensure_response_completed(response.as_ref())
+                        .map_err(|error| error.to_string())?;
+                    Ok::<String, String>(collected)
+                }
+                .await;
+                match attempt {
+                    Ok(collected) => {
+                        modelConfig = config;
+                        aiService = handle;
+                        output = collected;
+                        break;
+                    }
+                    Err(message) => {
+                        if first_attempt.is_none() {
+                            first_attempt = Some((
+                                config.providerId.clone(),
+                                config.apiEndpoint.clone(),
+                                config.modelId.clone(),
+                                message.clone(),
+                            ));
+                        }
+                        let is_not_found = message.contains("404")
+                            || message.to_ascii_lowercase().contains("not found");
+                        if candidate != FunctionType::CHAT && is_not_found {
+                            candidate = FunctionType::CHAT;
+                            continue;
+                        }
+                        let (provider_id, endpoint, model_id, first_message) =
+                            first_attempt.clone().unwrap_or_else(|| {
+                                (
+                                    config.providerId.clone(),
+                                    config.apiEndpoint.clone(),
+                                    config.modelId.clone(),
+                                    message.clone(),
+                                )
+                            });
+                        let detail = if candidate == FunctionType::CHAT
+                            && request.functionType != FunctionType::CHAT
+                        {
+                            format!(
+                                "{:?} model {}:{} at {} failed with 404 (endpoint or model not found): {}; chat model fallback also failed: {}",
+                                request.functionType, provider_id, model_id, endpoint,
+                                first_message, message
+                            )
+                        } else {
+                            format!(
+                                "{:?} model {}:{} at {} failed: {}",
+                                request.functionType, provider_id, model_id, endpoint, message
+                            )
+                        };
+                        modelErrors.set_value(Some(detail.clone()));
+                        return Err(detail);
+                    }
+                }
+            }
             let providerModel = {
                 let provider = aiService.lock().await;
                 provider.provider_model()
             };
-            let startedAtMs = operit_host_api::TimeUtils::currentTimeMillis();
-            let mut firstOutputAtMs = None::<i64>;
-            let mut response = {
-                let mut provider = aiService.lock().await;
-                provider
-                    .send_message(SendMessageRequest {
-                        chat_history: request.turns,
-                        model_parameters: modelParameters,
-                        thinking: RequestThinking::for_model(
-                            &modelConfig.thinking,
-                            modelConfig.thinkingLevel,
-                            request.enableThinking,
-                        ),
-                        stream: false,
-                        available_tools: Vec::new(),
-                        preserve_think_in_history: true,
-                        enable_retry: false,
-                        on_non_fatal_error: Some(Arc::new(move |error| {
-                            providerErrors.set_value(Some(error));
-                        })),
-                        on_tool_invocation: None,
-                    })
-                    .await
-                    .map_err(|error| {
-                        let message = error.to_string();
-                        modelErrors.set_value(Some(message.clone()));
-                        message
-                    })?
-            };
-            let mut output = String::new();
-            response
-                .collect(&mut |chunk| {
-                    if !chunk.is_empty() && firstOutputAtMs.is_none() {
-                        firstOutputAtMs = Some(operit_host_api::TimeUtils::currentTimeMillis());
-                    }
-                    output.push_str(&chunk);
-                })
-                .await;
-            ensure_response_completed(response.as_ref()).map_err(|error| {
-                let message = error.to_string();
-                modelErrors.set_value(Some(message.clone()));
-                message
-            })?;
             let completedAtMs = operit_host_api::TimeUtils::currentTimeMillis();
             if request.recordTokenUsage {
                 let (inputTokens, cachedInputTokens, cacheWriteTokens, reasoningTokens, outputTokens, reportedUsage) = {

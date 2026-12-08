@@ -93,6 +93,8 @@ function sendGoalFollowup(chatId: string, message: string): void {
 async function applyGoalReviewDecision(chatId: string, review: GoalReviewResult): Promise<void> {
   if (review.decision === "completed") {
     await GoalService.status(chatId, "completed");
+    // The goal is done, so the toggle must go off: disarm as well.
+    await GoalService.setInput(chatId, false);
     return;
   }
   if (review.decision === "incomplete") {
@@ -267,7 +269,19 @@ export async function onChatViewEvent(event: ToolPkg.ChatViewHookEvent): Promise
   });
 }
 
-/** Creates and toggles the one-message goal input control in the chat input menu. */
+/**
+ * The toggle reflects the goal itself, not the one-message arming flag:
+ * on while a goal is active for this chat (or the next message is armed
+ * as a new goal), off otherwise. Turning it off pauses the active goal
+ * instead of clearing it, so it can be resumed; turning it on resumes a
+ * paused goal, or arms the next message as a new goal when there is none.
+ */
+async function goalToggleChecked(chatId: string): Promise<boolean> {
+  const goal = await GoalService.read(chatId);
+  if (goal !== null && goal.status === "active") return true;
+  return GoalService.inputEnabled(chatId);
+}
+
 export async function onInputMenuToggle(
   event: ToolPkg.InputMenuToggleHookEvent
 ): Promise<ToolPkg.InputMenuToggleObjectResult | null> {
@@ -277,30 +291,52 @@ export async function onInputMenuToggle(
   if ((action !== "create" && action !== "toggle") || chatId === undefined) {
     return null;
   }
-  const enabled = await GoalService.inputEnabled(chatId);
+  const goal = await GoalService.read(chatId);
+  const armed = await GoalService.inputEnabled(chatId);
+  const checked = (goal !== null && goal.status === "active") || armed;
   if (action === "create") {
     return {
       toggles: [
         {
           id: GOAL_INPUT_SLOT_TOGGLE_ID,
-          title: payload.useEnglish === true ? "Task goal" : "Task goal",
-          description: payload.useEnglish === true
-            ? "Use the next message as this chat's task goal."
-            : "Use the next message as this chat's task goal.",
+          title: "Task goal",
+          description:
+            goal !== null && goal.status === "active"
+              ? "Task goal is active for this chat. Turn off to pause it."
+              : goal !== null && goal.status === "paused"
+                ? "Task goal is paused. Turn on to resume it."
+                : "Use the next message as this chat's task goal. It stays on while the goal is active.",
           icon: Icons.Assignment,
-          isChecked: enabled,
+          isChecked: checked,
           slot: "general",
         },
       ],
     };
   }
   if (payload.toggleId === GOAL_INPUT_SLOT_TOGGLE_ID) {
-    await GoalService.setInput(chatId, !enabled);
+    if (checked) {
+      // Turning off: pause an active goal so the review loop stops,
+      // or disarm when only the next message was armed as a goal.
+      if (goal !== null && goal.status === "active") {
+        await GoalService.status(chatId, "paused");
+      }
+      await GoalService.setInput(chatId, false);
+    } else if (goal !== null && goal.status === "paused") {
+      await GoalService.status(chatId, "active");
+      await GoalService.setInput(chatId, false);
+    } else {
+      // No active or paused goal: arm the next message as the goal.
+      await GoalService.setInput(chatId, true);
+    }
   }
   return null;
 }
 
-/** Establishes a goal from the armed chat input and closes its one-message slot. */
+/**
+ * Establishes a goal from the armed chat input and disarms the one-message
+ * slot. The toggle stays on after this because it now reflects the active
+ * goal, not the arming flag, so a sent message no longer turns it off.
+ */
 export async function onChatInput(
   event: ToolPkg.ChatInputHookEvent
 ): Promise<ToolPkg.ChatInputHookObjectResult | null> {

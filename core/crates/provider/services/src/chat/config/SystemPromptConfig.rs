@@ -79,6 +79,11 @@ const PACKAGE_SYSTEM_GUIDELINES_TOOL_CALL_CN: &str = r#"包系统：
 
 pub const SYSTEM_PROMPT_TEMPLATE: &str = r#"BEGIN_SELF_INTRODUCTION_SECTION
 
+REPLY LANGUAGE:
+- Reply in the same language the user wrote in.
+- Default to English. If the user writes in English, reply in English.
+- Do not switch to Chinese unless the user writes in Chinese.
+
 WORKSPACE_GUIDELINES_SECTION
 
 TOOL_USAGE_GUIDELINES_SECTION
@@ -180,7 +185,9 @@ impl Default for SystemPromptOptions {
             workspace_path_mappings: Vec::new(),
             terminal_path_mappings: Vec::new(),
             saf_bookmark_names: Vec::new(),
-            use_english: false,
+            // Operit 3 is the English-only fork: default the system prompt
+            // to English instead of Chinese.
+            use_english: true,
             enable_tools: true,
             has_image_recognition: false,
             chat_model_has_direct_image: false,
