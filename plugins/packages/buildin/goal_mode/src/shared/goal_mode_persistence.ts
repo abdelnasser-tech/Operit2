@@ -26,6 +26,30 @@ export async function setGoalInputSlotEnabled(chatId: string, enabled: boolean):
   else await slots.remove(chatId);
 }
 
+/** Reads the persisted manual-off flag: the user turned the toggle off. */
+export async function isGoalManuallyOff(chatId: string): Promise<boolean> {
+  const entry = await (await openGoalDatabase()).collection("manualOff").get(chatId);
+  if (entry === null) return false;
+  if (entry.value !== true) throw new Error("Persisted goal manual-off flag is invalid.");
+  return true;
+}
+
+/** Persists or clears the manual-off flag for a chat. */
+export async function setGoalManuallyOff(chatId: string, off: boolean): Promise<void> {
+  const flags = (await openGoalDatabase()).collection("manualOff");
+  if (off) await flags.put(chatId, true);
+  else await flags.remove(chatId);
+}
+
+/** Re-arms the input slot only when the user has not manually turned goal
+ * mode off. The flag is read here, at the moment of re-arming, so a review
+ * that was already in flight when the user turned the toggle off cannot
+ * turn it back on after it finishes. */
+export async function rearmGoalInputSlotIfAllowed(chatId: string): Promise<void> {
+  if (await isGoalManuallyOff(chatId)) return;
+  await setGoalInputSlotEnabled(chatId, true);
+}
+
 /** Validates a structured goal record read from the owning plugin database. */
 function parsePersistedGoal(parsed: unknown): GoalRecord {
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {

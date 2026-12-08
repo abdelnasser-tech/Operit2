@@ -92,10 +92,10 @@ function sendGoalFollowup(chatId: string, message: string): void {
 /** Sends the next instruction that follows one goal review decision. */
 async function applyGoalReviewDecision(chatId: string, review: GoalReviewResult): Promise<void> {
   if (review.decision === "completed") {
+    // GoalService.status re-arms only when the user has not manually
+    // turned goal mode off, so a manual off wins even over a review
+    // that was already in flight when the user turned it off.
     await GoalService.status(chatId, "completed");
-    // The goal is done, but the toggle stays on: re-arm the input slot
-    // so the next message the user sends becomes the next goal.
-    await GoalService.setInput(chatId, true);
     return;
   }
   if (review.decision === "incomplete") {
@@ -318,15 +318,22 @@ export async function onInputMenuToggle(
     if (checked) {
       // Turning off: pause an active goal so the review loop stops,
       // or disarm when only the next message was armed as a goal.
+      // Record the manual off so a later completion or clear cannot
+      // turn the toggle back on by itself.
       if (goal !== null && goal.status === "active") {
         await GoalService.status(chatId, "paused");
       }
       await GoalService.setInput(chatId, false);
+      await GoalService.setManualOff(chatId, true);
     } else if (goal !== null && goal.status === "paused") {
+      // Turning on again clears the manual-off flag, then resumes.
+      await GoalService.setManualOff(chatId, false);
       await GoalService.status(chatId, "active");
       await GoalService.setInput(chatId, false);
     } else {
-      // No active or paused goal: arm the next message as the goal.
+      // No active or paused goal: clear the manual-off flag and arm
+      // the next message as the goal.
+      await GoalService.setManualOff(chatId, false);
       await GoalService.setInput(chatId, true);
     }
   }
