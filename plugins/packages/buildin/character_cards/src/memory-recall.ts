@@ -47,19 +47,19 @@ function escapeXml(value: string): string {
 /** Formats typed matches into the injected block; an empty result injects nothing. */
 function memoryBlock(result: MemoryQueryResult): string | null {
   if (result.memories.length === 0) return null;
-  const lines: string[] = ["【相关记忆】", `命中数量: ${result.memories.length}`];
+  const lines: string[] = ["[Relevant memories]", `Matches: ${result.memories.length}`];
   result.memories.forEach((memory, index) => {
     lines.push(
       `#${index + 1}`,
-      `标题: ${collapse(memory.title, 80)}`,
-      `内容: ${collapse(memory.content, 220)}`,
-      `时间: ${collapse(memory.createdAt, 40)}`,
+      `Title: ${collapse(memory.title, 80)}`,
+      `Content: ${collapse(memory.content, 220)}`,
+      `Time: ${collapse(memory.createdAt, 40)}`,
     );
-    if (memory.tags.length > 0) lines.push(`标签: ${memory.tags.map(tag => collapse(tag, 40)).join(", ")}`);
-    if (memory.chunkInfo !== null) lines.push(`分块: ${collapse(memory.chunkInfo, 80)}`);
+    if (memory.tags.length > 0) lines.push(`Tags: ${memory.tags.map(tag => collapse(tag, 40)).join(", ")}`);
+    if (memory.chunkInfo !== null) lines.push(`Chunks: ${collapse(memory.chunkInfo, 80)}`);
   });
   const content = lines.join("\n");
-  return `${MEMORY_RECALL_MARKER} filename="相关记忆" type="text/plain" size="${content.length}">${escapeXml(content)}</attachment>`;
+  return `${MEMORY_RECALL_MARKER} filename="Relevant memories" type="text/plain" size="${content.length}">${escapeXml(content)}</attachment>`;
 }
 
 /** Adds participant-scoped memories before the host commits the user message to history. */

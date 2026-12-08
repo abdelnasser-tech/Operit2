@@ -292,7 +292,7 @@ const aiModelInteraction = (function () {
         }
 
         // Build the message array
-        const antiListInstruction = "【重要指令】你必须以连续段落的方式回答，严禁使用任何分点、列表、编号或项目符号格式。";
+        const antiListInstruction = "[Important instruction] You must answer in continuous paragraphs. Do not use any bullet points, lists, numbering, or bullet symbols.";
         const finalMessages = [
             {
                 role: 'system',

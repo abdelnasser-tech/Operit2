@@ -134,7 +134,7 @@ export function buildCandidateSearchQuery(messages: MemoryChatMessage[]): string
 /** Keeps authored conversation text while excluding attachments, internal metadata, thoughts and tool-result bodies. */
 function cleanMessage(message: MemoryChatMessage): MemoryChatMessage {
   const content = memorySourceText(message.content)
-    .replace(/<tool_result(?:_[A-Za-z0-9_]+)?\b[^>]*>[\s\S]*?<\/tool_result(?:_[A-Za-z0-9_]+)?>/giu, "[工具结果已省略]");
+    .replace(/<tool_result(?:_[A-Za-z0-9_]+)?\b[^>]*>[\s\S]*?<\/tool_result(?:_[A-Za-z0-9_]+)?>/giu, "[Tool result omitted]");
   return { ...message, content: content.trim() };
 }
 
@@ -150,7 +150,7 @@ function memoryByTitle(memories: Memory[], title: string): Memory {
 
 /** Builds the transferred policy using genuine records, folders, settings and the real USER.md. */
 function extractionPrompt(candidates: Memory[], memories: Memory[], folders: string[], settings: MemorySettings, profile: string): string {
-  const existing = candidates.length === 0 ? "没有已有记忆。" : "已有记忆（仅是检索线索，不是事实证据）：\n" + candidates.map(
+  const existing = candidates.length === 0 ? "No existing memories." : "Existing memories (retrieval clues only, not evidence of facts):\n" + candidates.map(
     /** Preserves the title and a bounded real-record content sample. */
     memory => "- " + JSON.stringify(memory.title) + ": " + [...memory.content.replace(/\n/g, " ")].slice(0, 150).join(""),
   ).join("\n");
@@ -166,14 +166,14 @@ function extractionPrompt(candidates: Memory[], memories: Memory[], folders: str
   }
   const duplicates = [...duplicateTitles].map(
     /** Describes exact duplicate clusters that the model can explicitly merge. */
-    title => "发现 " + titleCounts.get(title) + " 个标题完全相同的记忆: " + JSON.stringify(title) + "。本次分析应强烈优先使用 `merge`，不要再为同一事实创建平行 `new` 记忆。",
+    title => "Found " + titleCounts.get(title) + " memories with exactly the same title: " + JSON.stringify(title) + ". This analysis should strongly prefer `merge`; do not create a parallel `new` memory for the same fact again.",
   ).join("\n");
   const enabled = settings.profileAutoUpdateEnabled && !settings.profileAutoUpdateLocked;
-  const profileInstruction = enabled ? "【当前记忆空间资料】\n<user_profile_document>\n" + profile + "\n</user_profile_document>\n稳定用户偏好、约束、身份事实或交流方式被确认时，保留已有有效 Markdown，返回完整替换 profile_markdown；没有充分依据返回 null，不记录临时请求或常识。" : "";
-  const custom = "【用户指定的记忆提取附加规则】\n<memory_extraction_custom_rules>\n" + settings.memoryExtractionCustomRules + "\n</memory_extraction_custom_rules>\n筛选、证据要求和严格 JSON 输出协议仍然必须遵守。";
+  const profileInstruction = enabled ? "[Current memory-space profile]\n<user_profile_document>\n" + profile + "\n</user_profile_document>\nWhen a stable user preference, constraint, identity fact, or communication style is confirmed, keep the existing valid Markdown and return the complete replacement profile_markdown; return null when there is not enough basis, and do not record temporary requests or common knowledge." : "";
+  const custom = "[User-specified additional memory extraction rules]\n<memory_extraction_custom_rules>\n" + settings.memoryExtractionCustomRules + "\n</memory_extraction_custom_rules>\nThe screening, evidence requirements, and strict JSON output protocol must still be followed.";
   const fields: [string, string][] = [
-    ["$duplicatesPromptPart", duplicates], ["$existingMemoriesPrompt", existing], ["$existingFoldersPrompt", "已有文件夹：" + folders.join(", ")],
-    ["$profileOptionalKey", enabled ? "、profile_markdown" : ""], ["$profileMarkdownSchemaLine", enabled ? "- profile_markdown：完整替换 Markdown，未更新时为 null。" : ""],
+    ["$duplicatesPromptPart", duplicates], ["$existingMemoriesPrompt", existing], ["$existingFoldersPrompt", "Existing folders: " + folders.join(", ")],
+    ["$profileOptionalKey", enabled ? "、profile_markdown" : ""], ["$profileMarkdownSchemaLine", enabled ? "- profile_markdown: complete replacement Markdown, null when not updated." : ""],
     ["$profileUpdateInstruction", profileInstruction], ["$memoryExtractionCustomRulesInstruction", custom],
   ];
   let prompt = extractionTemplate;
@@ -278,7 +278,7 @@ export async function extractMessages(ownerKey: string, messages: MemoryChatMess
   const query = buildCandidateSearchQuery(history);
   const candidates = await repository.searchMemories({ ownerKey, query, folderPath: null, relevanceThreshold: MEMORY_SEARCH_THRESHOLD, createdAtStartMs: null, createdAtEndMs: null });
   const folders = await repository.listMemoryFolders(ownerKey), prompt = extractionPrompt(candidates.slice(0, 15), candidates, folders, settings, profile);
-  const response = await Tools.Chat.call({ functionType: "MEMORY", turns: [{ kind: "SYSTEM", content: prompt }, { kind: "USER", content: "对话记录：\n" + history.map(
+  const response = await Tools.Chat.call({ functionType: "MEMORY", turns: [{ kind: "SYSTEM", content: prompt }, { kind: "USER", content: "Conversation record:\n" + history.map(
     /** Retains the real user and assistant sequence in the selected extraction window. */
     message => message.sender + ": " + message.content,
   ).join("\n\n") }], recordTokenUsage: true, enableThinking: false });
@@ -309,7 +309,7 @@ export async function autoCategorizeMemory(ownerKey: string, repository: Charact
       /** Supplies real titles and a bounded full-record content preview. */
       memory => "- title: " + memory.title + ", content: " + [...memory.content].slice(0, 100).join(""),
     ).join("\n");
-    const response = await Tools.Chat.call({ functionType: "MEMORY", turns: [{ kind: "SYSTEM", content: "你是知识分类专家。根据记忆内容，为每条记忆分配合适的文件夹路径。\n已有文件夹：" + folders.join(", ") + "\n优先使用已有文件夹，必要时创建新文件夹。仅返回严格 JSON 数组 [{\"title\":\"记忆标题\",\"folder\":\"文件夹路径\"}]。\n记忆列表：\n" + digest }, { kind: "USER", content: "请为这些记忆分类。" }], recordTokenUsage: true, enableThinking: false });
+    const response = await Tools.Chat.call({ functionType: "MEMORY", turns: [{ kind: "SYSTEM", content: "You are a knowledge classification expert. Based on the memory content, assign a suitable folder path to each memory.\nExisting folders: " + folders.join(", ") + "\nPrefer existing folders, creating new ones only when necessary. Return only a strict JSON array [{\"title\":\"memory title\",\"folder\":\"folder path\"}].\nMemory list:\n" + digest }, { kind: "USER", content: "Please classify these memories." }], recordTokenUsage: true, enableThinking: false });
     const rows = parseModelJson(response.text); if (!Array.isArray(rows) || rows.length !== batch.length) throw new Error("Categorization must return exactly one folder for each supplied memory");
     const seen = new Set<string>();
     for (const row of rows) {

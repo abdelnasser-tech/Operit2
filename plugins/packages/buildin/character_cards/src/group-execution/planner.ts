@@ -2,19 +2,19 @@ import type { ChatDisplayParticipant } from "../api";
 import { requireId } from "../validation";
 
 /** Preserves the formal multi-round functional planner prompt formerly provided by Core. */
-export const GROUP_ROLE_RESPONSE_PLANNER_PROMPT = "你是群聊角色发言规划器。只返回有效的 JSON。\n" +
-"任务：规划本轮的发言顺序。你可以规划多轮对话。\n" +
-"输出格式：\n" +
-'{"rounds":[[{"id":"<成员ID>","speak":true}],[{"id":"<成员ID2>","speak":true}]]}\n' +
-"规则：\n" +
-"- 每一轮（round）是一个数组，包含该轮应该发言的成员。\n" +
-"- 你可以规划多轮对话，让成员之间相互讨论。\n" +
-"- 对于简单回应，使用单轮，包含一个或多个成员。\n" +
-"- 对于讨论场景，使用多轮（例如：成员A发言，然后成员B回应，然后成员A再回复）。\n" +
-"- 你可以省略成员来跳过他们，或设置 speak=false。\n" +
-'- 如果没有人应该回应，返回 {"rounds":[[]]}。\n' +
-"- 只使用提供的成员 ID。\n" +
-"- 最多 5 轮，避免过度来回。";
+export const GROUP_ROLE_RESPONSE_PLANNER_PROMPT = "You are a group chat role speaking planner. Return only valid JSON.\n" +
+"Task: plan the speaking order for this round. You can plan multiple rounds of conversation.\n" +
+"Output format:\n" +
+'{"rounds":[[{"id":"<member ID>","speak":true}],[{"id":"<member ID 2>","speak":true}]]}\n' +
+"Rules:\n" +
+"- Each round is an array containing the members who should speak in that round.\n" +
+"- You can plan multiple rounds so members discuss with each other.\n" +
+"- For a simple response, use a single round containing one or more members.\n" +
+"- For a discussion, use multiple rounds (for example: member A speaks, then member B replies, then member A replies again).\n" +
+"- You can omit members to skip them, or set speak=false.\n" +
+'- If nobody should respond, return {"rounds":[[]]}.\n' +
+"- Only use the member IDs provided.\n" +
+"- At most 5 rounds, to avoid excessive back-and-forth.";
 
 /** Identifies a formal planner entry without inferring aliases from display names. */
 export interface GroupPlanEntry { id: string; speak: boolean }
@@ -41,7 +41,7 @@ export function buildGroupPlannerPrompt(participants: ChatDisplayParticipant[], 
     /** Publishes exactly the real ID and display name supplied by the plugin's ordered domain read. */
     participant => "- id: " + participant.id + ", name: " + participant.name,
   );
-  return GROUP_ROLE_RESPONSE_PLANNER_PROMPT + "\n成员列表：\n" + lines.join("\n") + "\n\n用户消息：\n" + userText;
+  return GROUP_ROLE_RESPONSE_PLANNER_PROMPT + "\nMember list:\n" + lines.join("\n") + "\n\nUser message:\n" + userText;
 }
 
 /** Requires a JSON object with the exact fields of the declared formal planner protocol. */
