@@ -31,10 +31,17 @@ object EmbeddedShizuku {
     @Volatile private var externalBinder: IBinder? = null
     private var activationPreferences: SharedPreferences? = null
 
-    /** Remembers external publication without replacing the explicitly selected embedded backend. */
+    /**
+     * Remembers external publication without replacing a live embedded backend.
+     * Delivers the binder immediately when no backend is selected, or when the
+     * embedded backend is selected but not actually running (for example the
+     * user tapped Start via Root first and it failed): in that state there is
+     * no live embedded service to protect, and storing the binder without
+     * delivering it left the Shizuku screen stuck on "not running".
+     */
     fun receiveExternal(context: Context, binder: IBinder) {
         externalBinder = binder
-        if (!selected(context)) Shizuku.onBinderReceived(binder, context.packageName)
+        if (!selected(context) || !Shizuku.pingBinder()) Shizuku.onBinderReceived(binder, context.packageName)
     }
 
     /** Migrates only activation settings and encrypted ADB credentials into direct-boot storage. */
@@ -102,13 +109,35 @@ object EmbeddedShizuku {
 
     /** Uses the explicit Root activation action without enabling Root for ordinary tools. */
     fun startRoot(context: Context) {
-        val started = awaitReady(context) {
-            val result = AndroidRootShell.execute(AndroidPrivilegedCommandTarget.RootAuto, command(context), 15000L,
-                AndroidPrivilegeAuthorization.rootExecutionSettings(context))
-            check(result.exitCode == 0) { "Embedded service activation failed: ${result.stderrText()}" }
+        val started = try {
+            awaitReady(context) {
+                val result = AndroidRootShell.execute(AndroidPrivilegedCommandTarget.RootAuto, command(context), 15000L,
+                    AndroidPrivilegeAuthorization.rootExecutionSettings(context))
+                check(result.exitCode == 0) { "Embedded service activation failed: ${result.stderrText()}" }
+            }
+        } catch (error: IllegalStateException) {
+            throw rootNotGrantedError(error)
         }
         if (started) preferences(context).edit().putString("transport", "root").apply()
         enableAutomaticRestore(context)
+    }
+
+    /**
+     * Replaces the raw libsu diagnostics with a clear instruction when Root was
+     * not granted to this package. The router already tries libsu and the common
+     * su paths (/system/bin/su, /system/xbin/su, /sbin/su, /su/bin/su,
+     * /data/adb/ksu/bin/su), so reaching this point means Root is not granted
+     * to Operit 3, not that another su path is missing. Root granted to the old
+     * Operit app (app.operit) does not cover Operit 3 (app.operit3).
+     */
+    private fun rootNotGrantedError(error: IllegalStateException): IllegalStateException {
+        val message = error.message ?: ""
+        if (!message.contains("Root access is not granted") && !message.contains("did not obtain Root access")) return error
+        return IllegalStateException(
+            "Root is not granted to Operit 3 (app.operit3). Grant Root to Operit 3 in your root manager, then try again. " +
+                "Root granted to the old Operit app (app.operit) does not cover Operit 3.",
+            error,
+        )
     }
 
     /** Pairs the saved local ADB identity using the system-provided pairing code and port. */
@@ -250,11 +279,40 @@ object EmbeddedShizuku {
         }
     }
 
+    /**
+     * Clears the embedded selection without requiring a running embedded service.
+     * Exits a live embedded server when there is one, but never fails when the
+     * service was never started or already stopped, so switching to an external
+     * backend works after a failed Root or wireless start. When the embedded
+     * backend is selected, any live binder belongs to it, so exiting here cannot
+     * kill an external server.
+     */
+    @Synchronized
+    fun deselectEmbedded(context: Context) {
+        if (selected(context) && Shizuku.pingBinder()) {
+            try {
+                Shizuku.exit()
+            } catch (error: RuntimeException) {
+                // A successful remote exit can kill Binder before its synchronous reply arrives.
+                if (error.cause !is DeadObjectException) throw error
+            }
+        }
+        // Same recovery teardown as stop(): restores the saved ADB timeout and
+        // cancels the restore job, without requiring a running service.
+        setRestore(context, false)
+        preferences(context).edit().putBoolean("selected", false).apply()
+    }
+
     /** Switches the explicit selection without killing or modifying an external Shizuku server. */
     fun selectExternal(context: Context) {
-        if (selected(context)) stop(context)
-        preferences(context).edit().putBoolean("selected", false).apply()
+        deselectEmbedded(context)
         Shizuku.onBinderReceived(externalBinder?.takeIf { it.isBinderAlive }, context.packageName)
+    }
+
+    /** Switches to Shevery and pulls its live server binder directly, no stub needed. */
+    fun selectShevery(context: Context) {
+        deselectEmbedded(context)
+        Shevery.connect(context)
     }
 
     /** Connects Sui only after the user explicitly selects that external backend. */

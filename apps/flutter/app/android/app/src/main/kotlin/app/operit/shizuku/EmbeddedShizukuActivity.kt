@@ -36,7 +36,9 @@ class EmbeddedShizukuActivity : ShizukuAppBarActivity() {
         setContentView(R.layout.home_activity)
         cards = findViewById(android.R.id.list)
         val layouts = listOf(R.layout.home_server_status, R.layout.home_start_wireless_adb,
-            R.layout.home_external_shizuku, R.layout.home_start_root, R.layout.home_start_adb)
+            R.layout.home_external_shizuku) +
+            (if (Shevery.isInstalled(this)) listOf(R.layout.home_external_shevery) else emptyList()) +
+            listOf(R.layout.home_start_root, R.layout.home_start_adb)
         cards.adapter = object : RecyclerView.Adapter<CardHolder>() {
             /** Inflates the original rounded container and its original card body. */
             override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CardHolder {
@@ -109,6 +111,15 @@ class EmbeddedShizukuActivity : ShizukuAppBarActivity() {
                 }
                 body.findViewById<View>(android.R.id.button2).setOnClickListener { authorizeExternal(true) }
             }
+            R.layout.home_external_shevery -> {
+                val authorized = !EmbeddedShizuku.selected(this) && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == 0
+                body.findViewById<Button>(android.R.id.button1).apply {
+                    setText(if (authorized) R.string.operit_service_authorized else R.string.operit_shevery_authorize)
+                    isEnabled = !authorized
+                    setOnClickListener { authorizeShevery() }
+                }
+                body.findViewById<View>(android.R.id.button2).visibility = View.GONE
+            }
             R.layout.home_start_root -> {
                 body.findViewById<TextView>(android.R.id.text1).setText(R.string.operit_root_description)
                 body.findViewById<View>(android.R.id.button1).apply {
@@ -131,13 +142,34 @@ class EmbeddedShizukuActivity : ShizukuAppBarActivity() {
         }
     }
 
-    /** Connects and requests authorization from one card action without a separate backend menu. */
+    /**
+     * Connects and requests authorization from one card action without a separate backend menu.
+     * Order matters: the binder is delivered first (selectExternal hands over any binder
+     * the server already pushed, selectSui initializes Sui), and only then is authorization
+     * requested. Requesting permission before a binder exists cannot work, because
+     * Shizuku.requestPermission needs the live server binder.
+     */
     private fun authorizeExternal(sui: Boolean) {
         runOperation("Connecting to external service", onSuccess = {
             if (Shizuku.checkSelfPermission() != 0) Shizuku.requestPermission(2408)
         }) {
             if (sui) EmbeddedShizuku.selectSui(this) else EmbeddedShizuku.selectExternal(this)
-            check(Shizuku.pingBinder()) { "Please start external Shizuku first, then tap Connect and authorize" }
+            check(Shizuku.pingBinder()) { "External Shizuku is not connected yet. Start Shizuku, then restart Operit 3 and tap Connect and authorize again." }
+        }
+    }
+
+    /**
+     * Connects to Shevery without the Compatibility Stub. The binder is pulled
+     * directly from Shevery first, and authorization is requested only after the
+     * pull succeeds, so a fresh connection no longer fails before permission is
+     * ever requested. Switching to Shevery never starts the built-in service.
+     */
+    private fun authorizeShevery() {
+        runOperation("Connecting to Shevery", onSuccess = {
+            if (Shizuku.checkSelfPermission() != 0) Shizuku.requestPermission(2408)
+        }) {
+            EmbeddedShizuku.selectShevery(this)
+            check(Shizuku.pingBinder()) { "Shevery is installed but its server is not running. Start the server in Shevery, then try again." }
         }
     }
 
