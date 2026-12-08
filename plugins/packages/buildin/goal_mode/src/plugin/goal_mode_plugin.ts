@@ -93,8 +93,9 @@ function sendGoalFollowup(chatId: string, message: string): void {
 async function applyGoalReviewDecision(chatId: string, review: GoalReviewResult): Promise<void> {
   if (review.decision === "completed") {
     await GoalService.status(chatId, "completed");
-    // The goal is done, so the toggle must go off: disarm as well.
-    await GoalService.setInput(chatId, false);
+    // The goal is done, but the toggle stays on: re-arm the input slot
+    // so the next message the user sends becomes the next goal.
+    await GoalService.setInput(chatId, true);
     return;
   }
   if (review.decision === "incomplete") {
@@ -302,10 +303,10 @@ export async function onInputMenuToggle(
           title: "Task goal",
           description:
             goal !== null && goal.status === "active"
-              ? "Task goal is active for this chat. Turn off to pause it."
+              ? "Task goal is active for this chat. Turn off to pause it. It stays on after a goal completes, and the next message becomes the next goal."
               : goal !== null && goal.status === "paused"
                 ? "Task goal is paused. Turn on to resume it."
-                : "Use the next message as this chat's task goal. It stays on while the goal is active.",
+                : "Use the next message as this chat's task goal. It stays on after a goal completes, and the next message becomes the next goal.",
           icon: Icons.Assignment,
           isChecked: checked,
           slot: "general",

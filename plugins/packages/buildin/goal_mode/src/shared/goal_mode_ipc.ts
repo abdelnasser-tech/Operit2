@@ -85,7 +85,13 @@ export class GoalService {
   static async status(chatId: string, status: GoalStatus): Promise<GoalRecord | null> {
     await readPersistedGoal(chatId);
     const goal = setGoalStatus(chatId, status);
-    return goal ? writePersistedGoal(chatId, goal) : null;
+    if (!goal) return null;
+    const saved = await writePersistedGoal(chatId, goal);
+    // A completed goal must not turn the toggle off: re-arm the input
+    // slot so the next message becomes the next goal. The user turns
+    // goal mode off manually with the toggle, which pauses instead.
+    if (status === "completed") await setGoalInputSlotEnabled(chatId, true);
+    return saved;
   }
   /** Saves the assistant message review checkpoint. */
   @ToolPkg.route({ binding: 0 })
@@ -94,11 +100,13 @@ export class GoalService {
     const goal = markGoalMessageReviewed(chatId, timestamp);
     return goal ? writePersistedGoal(chatId, goal) : null;
   }
-  /** Deletes the durable goal and disarms the input slot, so the toggle goes off. */
+  /** Deletes the durable goal and re-arms the input slot, so the toggle
+   * stays on and the next message can become a new goal. Turning goal
+   * mode off is done with the toggle, which pauses instead of clearing. */
   @ToolPkg.route({ binding: 0 })
   static async clear(chatId: string): Promise<void> {
     await deletePersistedGoal(chatId);
-    await setGoalInputSlotEnabled(chatId, false);
+    await setGoalInputSlotEnabled(chatId, true);
   }
   /** Reads the synchronized input flag. */
   @ToolPkg.route({ binding: 0 })
