@@ -3,7 +3,12 @@
 # push the English patch to the same branch, then run it from Actions > workflow_dispatch.
 # Difference from the official android-flutter-build.yml:
 # - signing step removed, build uses --skip-signing, so no release keystore secrets are needed
-# - output is a debug-signed release APK, installable on arm64, but it cannot update over the official signed APK, uninstall the official app first
+# - release signing uses the stable Operit 3 keystore from repo secrets
+#   (ANDROID_RELEASE_KEYSTORE_BASE64 / STORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD)
+#   when present, so every build signs with the same key and installs over the
+#   previous Operit 3 build; when the secrets are absent it falls back to a
+#   fresh local keystore, whose APK cannot update over a previous build
+# - output is a release APK, installable on arm64, but it cannot update over the official signed APK, uninstall the official app first
 name: Android English Build
 on:
   workflow_dispatch:
@@ -105,30 +110,58 @@ jobs:
           corepack enable
       - name: Generate local release keystore
         shell: pwsh
+        env:
+          ANDROID_RELEASE_KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
+          ANDROID_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
+          ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
+          ANDROID_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
         run: |
           $secretsDir = "tools/release/secrets"
           New-Item -ItemType Directory -Force -Path $secretsDir | Out-Null
-          $keystore = Join-Path $secretsDir "operit2-release.keystore"
+          $keystore = Join-Path $secretsDir "operit3-release.keystore"
           $keytool = Join-Path $env:JAVA_HOME "bin\keytool.exe"
           if (-not (Test-Path $keytool)) { $keytool = "keytool" }
-          & $keytool -genkeypair -v -keystore $keystore -alias operit2 -keyalg RSA -keysize 2048 -validity 10000 -storepass operit2-local -keypass operit2-local -dname "CN=Operit2 Local, O=Local, C=US"
+          if ($env:ANDROID_RELEASE_KEYSTORE_BASE64) {
+            # Stable Operit 3 signing key, stored as repo secrets so every
+            # build signs with the same key and installs over the last one.
+            [IO.File]::WriteAllBytes($keystore, [Convert]::FromBase64String($env:ANDROID_RELEASE_KEYSTORE_BASE64))
+            $storePass = $env:ANDROID_RELEASE_STORE_PASSWORD
+            $keyAlias = $env:ANDROID_RELEASE_KEY_ALIAS
+            $keyPass = $env:ANDROID_RELEASE_KEY_PASSWORD
+            Write-Host "Using stable release keystore from secrets, alias $keyAlias"
+          } else {
+            # Fallback when the secrets are absent: fresh key, so the build
+            # still works but the APK cannot update over a previous build.
+            $storePass = "operit2-local"
+            $keyAlias = "operit2"
+            $keyPass = "operit2-local"
+            & $keytool -genkeypair -v -keystore $keystore -alias $keyAlias -keyalg RSA -keysize 2048 -validity 10000 -storepass $storePass -keypass $keyPass -dname "CN=Operit2 Local, O=Local, C=US"
+            Write-Host "No release keystore secret found, generated a fresh local keystore"
+          }
           @"
-          RELEASE_STORE_FILE=operit2-release.keystore
-          RELEASE_STORE_PASSWORD=operit2-local
-          RELEASE_KEY_ALIAS=operit2
-          RELEASE_KEY_PASSWORD=operit2-local
+          RELEASE_STORE_FILE=operit3-release.keystore
+          RELEASE_STORE_PASSWORD=$storePass
+          RELEASE_KEY_ALIAS=$keyAlias
+          RELEASE_KEY_PASSWORD=$keyPass
           "@ | Set-Content -Path (Join-Path $secretsDir "android-signing.properties") -Encoding utf8
       - name: Configure Gradle release signing
         shell: pwsh
+        env:
+          ANDROID_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
+          ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
+          ANDROID_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
         run: |
-          $keystore = (Join-Path (Get-Location) "tools/release/secrets/operit2-release.keystore").Replace("\", "/")
+          $keystore = (Join-Path (Get-Location) "tools/release/secrets/operit3-release.keystore").Replace("\", "/")
           $props = "apps/flutter/app/android/local.properties"
           $lines = @()
           if (Test-Path $props) { $lines = @(Get-Content $props | Where-Object { $_ -notmatch "^RELEASE_" }) }
+          $storePass = if ($env:ANDROID_RELEASE_STORE_PASSWORD) { $env:ANDROID_RELEASE_STORE_PASSWORD } else { "operit2-local" }
+          $keyAlias = if ($env:ANDROID_RELEASE_KEY_ALIAS) { $env:ANDROID_RELEASE_KEY_ALIAS } else { "operit2" }
+          $keyPass = if ($env:ANDROID_RELEASE_KEY_PASSWORD) { $env:ANDROID_RELEASE_KEY_PASSWORD } else { "operit2-local" }
           $lines += "RELEASE_STORE_FILE=$keystore"
-          $lines += "RELEASE_STORE_PASSWORD=operit2-local"
-          $lines += "RELEASE_KEY_ALIAS=operit2"
-          $lines += "RELEASE_KEY_PASSWORD=operit2-local"
+          $lines += "RELEASE_STORE_PASSWORD=$storePass"
+          $lines += "RELEASE_KEY_ALIAS=$keyAlias"
+          $lines += "RELEASE_KEY_PASSWORD=$keyPass"
           Set-Content -Path $props -Value $lines -Encoding utf8
       - shell: pwsh
         run: |
@@ -137,13 +170,18 @@ jobs:
       - name: Show APK signer digests
         if: always()
         shell: pwsh
+        env:
+          ANDROID_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
+          ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
         run: |
           $apk = "apps/flutter/app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
           if (Test-Path $apk) {
             $bt = Get-ChildItem "$env:ANDROID_HOME\build-tools" -Directory | Sort-Object Name -Descending | Select-Object -First 1
             & "$($bt.FullName)\apksigner.bat" verify --print-certs $apk
           } else { Write-Host "APK not found at $apk" }
-          & "$env:JAVA_HOME\bin\keytool.exe" -exportcert -keystore tools/release/secrets/operit2-release.keystore -alias operit2 -storepass operit2-local -file "$env:TEMP\operit-cert.der"
+          $storePass = if ($env:ANDROID_RELEASE_STORE_PASSWORD) { $env:ANDROID_RELEASE_STORE_PASSWORD } else { "operit2-local" }
+          $keyAlias = if ($env:ANDROID_RELEASE_KEY_ALIAS) { $env:ANDROID_RELEASE_KEY_ALIAS } else { "operit2" }
+          & "$env:JAVA_HOME\bin\keytool.exe" -exportcert -keystore tools/release/secrets/operit3-release.keystore -alias $keyAlias -storepass $storePass -file "$env:TEMP\operit-cert.der"
           Write-Host "Expected signer SHA-256:"
           (Get-FileHash "$env:TEMP\operit-cert.der" -Algorithm SHA256).Hash
       - uses: actions/upload-artifact@v4
