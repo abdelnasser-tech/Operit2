@@ -40,7 +40,7 @@ let running = false;
 let quoting = false;
 let lastDirty = false;
 let quoteNoticeTimer: ReturnType<typeof setTimeout> | undefined;
-let chinese = navigator.language.startsWith('zh');
+let chinese = false;
 let chunkSize = 0;
 let dirtyDelivery: Promise<unknown> = Promise.resolve();
 const results = new Map<string, string>();
@@ -125,8 +125,12 @@ async function bootstrap() {
   const init = await host.bootstrap();
   info = init.info;
   chunkSize = init.chunkSize;
-  chinese = init.locale.startsWith('zh');
-  document.documentElement.lang = chinese ? 'zh' : 'en';
+  // English-only fork: the Office editor shell is always English, even when
+  // the host reports a Chinese locale. The vendored SuperDoc, PPTX, and PDF
+  // libraries ship their own locale tables; the PPTX editor is already
+  // mounted with locale 'en', and SuperDoc has no Chinese UI strings.
+  chinese = false;
+  document.documentElement.lang = 'en';
   document.body.dataset.format = info.format;
   document.title = info.name;
   for (const [button, label] of [[save, phrase('Save', 'Save')], [quote, phrase('Quote selection in chat', 'Quote selection in chat')]] as const) {

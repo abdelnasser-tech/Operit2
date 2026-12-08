@@ -24,8 +24,8 @@ Web-visit errors are reported directly, without switching routes or data sources
 
 ```json
 {
-  "title": "喝水",
-  "description": "记得喝一杯水",
+  "title": "Drink water",
+  "description": "Remember to drink a glass of water",
   "due_date": "2030-01-01T08:01:00+08:00"
 }
 ```

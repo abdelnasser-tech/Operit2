@@ -1,47 +1,47 @@
-# ToolPkg 格式说明文档
+# ToolPkg Format Guide
 
-## 1. 简介
+## 1. Introduction
 
-开发、路径核验、安装、同 ID 更新和发布的当前流程见 [插件创作流程](./PLUGIN_CREATION_WORKFLOW.md)。本指南中的包名和目录树是格式示例，具体 API 以 Operit 插件开发套件 的当前版本 `types/` 为准。
+For the current workflow for development, path verification, installation, same-ID updates, and publishing, see the [Plugin Creation Workflow](./PLUGIN_CREATION_WORKFLOW.md). In this guide, package names and directory trees are format examples; the actual APIs are governed by the current version `types/` of the Operit Plugin Development Kit.
 
-**ToolPkg** 是 Operit 项目中用于打包和分发工具包的标准格式。它允许开发者将多个相关的工具脚本、资源文件和 UI 模块打包成一个单一的、易于分发和管理的文件。
+**ToolPkg** is the standard format in the Operit project for packaging and distributing tool packages. It allows developers to package multiple related tool scripts, resource files, and UI modules into a single file that is easy to distribute and manage.
 
-### 1.1 什么是 ToolPkg？
+### 1.1 What Is a ToolPkg?
 
-- **文件格式**：`.toolpkg` 文件本质上是一个标准的 ZIP 压缩包
-- **核心组件**：包含一个清单文件（manifest）和相关的资源文件
-- **模块化设计**：支持将多个功能相关的子包（subpackages）组织在一起
-- **资源管理**：可以包含二进制资源、脚本文件、UI 模块等
-- **多语言支持**：内置对多语言文本的支持
+- **File format**: a `.toolpkg` file is essentially a standard ZIP archive
+- **Core components**: contains a manifest file and related resource files
+- **Modular design**: supports organizing multiple functionally related subpackages together
+- **Resource management**: can contain binary resources, script files, UI modules, and more
+- **Multilingual support**: built-in support for multilingual text
 
-### 1.2 ToolPkg vs 传统 JS 脚本
+### 1.2 ToolPkg vs. Traditional JS Scripts
 
-| 特性 | 传统 JS 脚本 | ToolPkg |
+| Feature | Traditional JS Script | ToolPkg |
 |------|-------------|---------|
-| 文件格式 | 单个 `.js` 文件 | ZIP 压缩包 (`.toolpkg`) |
-| 组织方式 | 单一脚本 | 多个子包 + 资源 + UI 模块 |
-| 资源文件 | 不支持 | 支持打包任意资源 |
-| UI 模块 | 不支持 | 支持 Compose DSL UI |
-| 多语言 | 需手动实现 | 内置支持 |
-| 版本管理 | 无标准 | 内置版本字段 |
+| File format | A single `.js` file | ZIP archive (`.toolpkg`) |
+| Organization | A single script | Multiple subpackages + resources + UI modules |
+| Resource files | Not supported | Supports packaging arbitrary resources |
+| UI modules | Not supported | Supports Compose DSL UI |
+| Multilingual | Must be implemented manually | Built-in support |
+| Version management | No standard | Built-in version fields |
 
-### 1.3 ToolPkg API 版本与跨平台要求
+### 1.3 ToolPkg API Version and Cross-Platform Requirements
 
-| 应用 | ToolPkg API 版本 | 支持范围 |
+| Application | ToolPkg API Version | Support Scope |
 |------|-----------------|----------|
-| Operit2 | `2.0.0`、`2.0.1` | 面向多平台开发，当前 SDK 类型对应 `2.0.1` |
-| Operit2 | `1.0.0`、`1.0.1` | 旧版兼容加载支持并不完整，需要逐项验证 |
-| Operit1 | `1.0.0`、`1.0.1` | 完整支持，主要面向 Android 的旧版 API 形式 |
+| Operit2 | `2.0.0`, `2.0.1` | Aimed at multi-platform development; the current SDK types correspond to `2.0.1` |
+| Operit2 | `1.0.0`, `1.0.1` | Old-version compatibility loading support is incomplete and needs item-by-item verification |
+| Operit1 | `1.0.0`, `1.0.1` | Fully supported; the older API form, mainly aimed at Android |
 
-Operit2 的 ToolPkg API 支持版本为 `2.0.0` 和 `2.0.1`；对 `1.0.0` 和 `1.0.1` 的加载支持并不完整。Operit1 完整支持 ToolPkg API `1.0.0` 和 `1.0.1`，这两个版本主要面向 Android，是旧版 API 形式。
+The ToolPkg API versions supported by Operit2 are `2.0.0` and `2.0.1`; loading support for `1.0.0` and `1.0.1` is incomplete. Operit1 fully supports ToolPkg API `1.0.0` and `1.0.1`, which are mainly aimed at Android and are the older API form.
 
-Operit2 新建 ToolPkg 显式声明 `"api_version": "2.0.1"`。接受某个版本号、成功导入包和完整支持该版本的接口是不同的事情；旧包迁移不能只改版本号，还需检查接口、路径与平台行为。
+For a new ToolPkg in Operit2, explicitly declare `"api_version": "2.0.1"`. Accepting a version number, successfully importing a package, and fully supporting that version's interfaces are different things; migrating an old package cannot be done by changing only the version number, and interfaces, paths, and platform behavior still need to be checked.
 
-ToolPkg API `2.0.0` 面向多平台开发，基本所有公共接口都通过统一 host 能力提供跨平台兼容。常规功能直接使用当前版本接口即可，不必为每个平台重复实现。作者仍需注重跨平台兼容性：遇到平台特异接口时，明确其适用范围，考虑并验证其他平台的安装、界面与核心功能；不能把某个平台的专用能力当作所有平台都具备的接口。
+ToolPkg API `2.0.0` is aimed at multi-platform development, and almost all public interfaces provide cross-platform compatibility through unified host capabilities. For ordinary features, just use the current version's interfaces directly; there is no need to implement them again for each platform. Authors still need to pay attention to cross-platform compatibility: when they encounter a platform-specific interface, they should state its applicable scope clearly, and consider and verify installation, UI, and core functionality on other platforms; a capability specific to one platform must not be treated as an interface available on all platforms.
 
-## 2. ToolPkg 文件结构
+## 2. ToolPkg File Structure
 
-一个典型的 `.toolpkg` 文件的内部结构如下：
+The internal structure of a typical `.toolpkg` file is as follows:
 
 ```
 windows_control.toolpkg (ZIP 压缩包)
@@ -64,26 +64,26 @@ windows_control.toolpkg (ZIP 压缩包)
     └── en-US.js
 ```
 
-### 2.1 必需文件
+### 2.1 Required Files
 
-- **manifest.json** 或 **manifest.hjson**：清单文件，定义包的元数据和结构
+- **manifest.json** or **manifest.hjson**: the manifest file, defining the package metadata and structure
 
-### 2.2 可选目录
+### 2.2 Optional Directories
 
-- **packages/**：存放子包的 JavaScript 脚本文件
-- **ui/**：存放 UI 模块的脚本文件
-- **modules/**：存放 WASM 核心算法模块
-- **resources/**：存放任意资源文件（图片、压缩包、配置文件等）
-- **i18n/**：存放国际化相关文件
+- **packages/**: stores the JavaScript script files for subpackages
+- **ui/**: stores script files for UI modules
+- **modules/**: stores WASM core algorithm modules
+- **resources/**: stores arbitrary resource files (images, archives, configuration files, and so on)
+- **i18n/**: stores internationalization-related files
 
-## 3. Manifest 清单文件
+## 3. The Manifest File
 
-清单文件是 ToolPkg 的核心，定义了包的所有元数据和结构。支持两种格式：
+The manifest file is the core of a ToolPkg, defining all of the package's metadata and structure. Two formats are supported:
 
-- **manifest.json**：标准 JSON 格式
-- **manifest.hjson**：HJSON 格式（支持注释和更宽松的语法）
+- **manifest.json**: standard JSON format
+- **manifest.hjson**: HJSON format (supports comments and more lenient syntax)
 
-### 3.1 完整示例
+### 3.1 Complete Example
 
 ```json
 {
@@ -170,37 +170,37 @@ windows_control.toolpkg (ZIP 压缩包)
 }
 ```
 
-### 3.2 字段说明
+### 3.2 Field Descriptions
 
-#### 3.2.1 顶层字段
+#### 3.2.1 Top-Level Fields
 
-| 字段 | 类型 | 必需 | 说明 |
+| Field | Type | Required | Description |
 |------|------|------|------|
-| `schema_version` | number | 是 | 清单格式版本，当前为 `1`；不是 ToolPkg API 版本 |
-| `api_version` | string | 否 | ToolPkg API 契约版本。Operit2 新建包显式填写 `2.0.1`；省略时按旧版 `1.0.0` 契约加载，启用对应适配和运行依赖。`1.0.0`、`1.0.1` 的兼容加载支持并不完整 |
-| `toolpkg_id` | string | 是 | 包的唯一标识符，建议使用反向域名格式（如 `com.operit.windows_bundle`） |
-| `version` | string | 否 | 插件自身的发布版本，建议使用语义化版本（如 `0.2.0`）；与 `api_version`、`schema_version` 分别声明 |
-| `author` | string \| string[] | 否 | 作者信息，支持单个作者字符串或作者字符串数组 |
-| `main` | string | 是 | ToolPkg 主入口脚本路径（相对于 ZIP 根目录），用于执行注册函数 |
-| `display_name` | LocalizedText | 否 | 包的显示名称，支持多语言 |
-| `description` | LocalizedText | 否 | 包的描述信息，支持多语言 |
-| `logo` | string | 否 | 包 LOGO 对应的 `resources[].key`，规则见 3.2.7 末尾的“包 LOGO” |
-| `subpackages` | array | 否 | 子包列表，每个子包是一个独立的工具集 |
-| `resources` | array | 否 | 资源文件列表，可以是任意类型的文件 |
-| `wasm_modules` | array | 否 | WASM 核心算法模块列表 |
-| `workflow_templates` | array | 否 | 注册到宿主“工作流”入口的工作流模板列表 |
-| `workspace_templates` | array | 否 | 注册到宿主“工作区创建”入口的工作区模板列表 |
+| `schema_version` | number | Yes | The manifest format version, currently `1`; it is not the ToolPkg API version |
+| `api_version` | string | No | The ToolPkg API contract version. For a new package in Operit2, explicitly fill in `2.0.1`; when omitted, it is loaded under the old `1.0.0` contract, enabling the corresponding adapter and runtime dependencies. Compatibility loading support for `1.0.0` and `1.0.1` is incomplete |
+| `toolpkg_id` | string | Yes | The package's unique identifier; the reverse-domain format is recommended (such as `com.operit.windows_bundle`) |
+| `version` | string | No | The plugin's own release version; semantic versioning is recommended (such as `0.2.0`); declared separately from `api_version` and `schema_version` |
+| `author` | string \| string[] | No | Author information, supporting a single author string or an array of author strings |
+| `main` | string | Yes | The ToolPkg main entry script path (relative to the ZIP root directory), used to execute the registration function |
+| `display_name` | LocalizedText | No | The package display name, supporting multiple languages |
+| `description` | LocalizedText | No | The package description, supporting multiple languages |
+| `logo` | string | No | The `resources[].key` corresponding to the package LOGO; the rules are in "Package LOGO" at the end of 3.2.7 |
+| `subpackages` | array | No | The subpackage list; each subpackage is an independent tool set |
+| `resources` | array | No | The resource file list, which can be files of any type |
+| `wasm_modules` | array | No | The WASM core algorithm module list |
+| `workflow_templates` | array | No | The workflow template list registered with the host "Workflow" entry point |
+| `workspace_templates` | array | No | The workspace template list registered with the host "Workspace Creation" entry point |
 
-#### 3.2.2 LocalizedText 类型
+#### 3.2.2 The LocalizedText Type
 
-`LocalizedText` 支持两种格式：
+`LocalizedText` supports two formats:
 
-**格式 1：简单字符串**
+**Format 1: Simple string**
 ```json
 "display_name": "Windows Bundle"
 ```
 
-**格式 2：多语言对象**
+**Format 2: Multilingual object**
 ```json
 "display_name": {
   "zh": "Windows 工具包",
@@ -211,15 +211,15 @@ windows_control.toolpkg (ZIP 压缩包)
 }
 ```
 
-语言代码优先级：
-1. 完整语言标签（如 `zh-CN`、`en-US`）
-2. 语言代码（如 `zh`、`en`）
-3. `default` 键
-4. 对象中的任意值
+Language code priority:
+1. Full language tag (such as `zh-CN`, `en-US`)
+2. Language code (such as `zh`, `en`)
+3. The `default` key
+4. Any value in the object
 
-#### 3.2.3 Subpackages（子包）
+#### 3.2.3 Subpackages
 
-子包是 ToolPkg 的核心功能单元，每个子包包含一组相关的工具。
+A subpackage is the core functional unit of a ToolPkg; each subpackage contains a set of related tools.
 
 ```json
 {
@@ -237,22 +237,22 @@ windows_control.toolpkg (ZIP 压缩包)
 }
 ```
 
-| 字段 | 类型 | 必需 | 说明 |
+| Field | Type | Required | Description |
 |------|------|------|------|
-| `id` | string | 是 | 子包的唯一标识符，在容器内必须唯一 |
-| `entry` | string | 是 | 子包脚本的入口文件路径（相对于 ZIP 根目录） |
-| `enabled_by_default` | boolean | 否 | 是否默认启用，默认为 `false` |
-| `display_name` | LocalizedText | 否 | 子包的显示名称 |
-| `description` | LocalizedText | 否 | 子包的描述信息 |
+| `id` | string | Yes | The subpackage's unique identifier, which must be unique within the container |
+| `entry` | string | Yes | The subpackage script's entry file path (relative to the ZIP root directory) |
+| `enabled_by_default` | boolean | No | Whether it is enabled by default; defaults to `false` |
+| `display_name` | LocalizedText | No | The subpackage's display name |
+| `description` | LocalizedText | No | The subpackage's description |
 
-**子包脚本格式**：
-- 子包脚本必须是标准的 JavaScript 文件
-- 必须包含 `METADATA` 注释块（参考 [SCRIPT_DEV_GUIDE.md](./SCRIPT_DEV_GUIDE.md)）
-- 脚本中定义的工具会被注册为 `<subpackage_id>:<tool_name>` 格式
+**Subpackage script format**:
+- A subpackage script must be a standard JavaScript file
+- It must contain a `METADATA` comment block (see [SCRIPT_DEV_GUIDE.md](./SCRIPT_DEV_GUIDE.md))
+- The tools defined in the script are registered in the `<subpackage_id>:<tool_name>` format
 
-#### 3.2.4 WASM 模块
+#### 3.2.4 WASM Modules
 
-`wasm_modules` 用于声明插件内的核心算法模块。推荐由 AssemblyScript 编译得到 `.wasm`，插件作者入口写 `src/main.ts`，再通过同目录内的 typed facade 调用 WASM；打包阶段生成宿主执行用的 `main.js`。
+`wasm_modules` is used to declare the core algorithm modules inside a plugin. It is recommended that they be compiled from AssemblyScript into `.wasm`; the plugin author entry point writes `src/main.ts`, then calls the WASM through a typed facade in the same directory; at packaging time, the `main.js` used for host execution is generated.
 
 ```json
 {
@@ -264,15 +264,15 @@ windows_control.toolpkg (ZIP 压缩包)
 }
 ```
 
-| 字段 | 类型 | 必需 | 说明 |
+| Field | Type | Required | Description |
 |------|------|------|------|
-| `id` | string | 是 | 模块 ID，在容器内必须唯一 |
-| `path` | string | 是 | `.wasm` 文件路径（相对于 manifest 所在目录） |
-| `exports` | string[] | 是 | 暴露给 JS 桥的导出函数名 |
-| `source_language` | string | 是 | 源语言标记，AssemblyScript 模块写 `assemblyscript` |
-| `abi` | string | 是 | 调用约定标记，当前写 `scalar` |
+| `id` | string | Yes | The module ID, which must be unique within the container |
+| `path` | string | Yes | The `.wasm` file path (relative to the directory where the manifest is located) |
+| `exports` | string[] | Yes | The exported function names exposed to the JS bridge |
+| `source_language` | string | Yes | The source language marker; for an AssemblyScript module write `assemblyscript` |
+| `abi` | string | Yes | The calling convention marker; currently write `scalar` |
 
-推荐结构：
+Recommended structure:
 
 ```text
 my_toolpkg/
@@ -289,7 +289,7 @@ my_toolpkg/
     └── core.wasm
 ```
 
-AssemblyScript 核心模块示例 `src/wasm/core.as.ts`：
+AssemblyScript core module example `src/wasm/core.as.ts`:
 
 ```ts
 export function isPrime(n: i32): i32 {
@@ -303,21 +303,21 @@ export function isPrime(n: i32): i32 {
 }
 ```
 
-编译示例：
+Compilation example:
 
 ```bash
 npx asc src/wasm/core.as.ts --outFile modules/core.wasm --optimize
 ```
 
-当前接入范围：
+Current integration scope:
 
-- `manifest` 会校验模块 ID、`.wasm` 路径、导出名、`source_language` 和 `abi`。
-- 发布保护时，除 manifest 以外的包内 entry 都会进入保护格式，包括 `main.js`、子包脚本、assets/resources 和 `.wasm`。
-- JS 运行时仍以 `main.js` 和已有 `exports` 为插件对外接口；`main.js` 可以由 TS 构建生成。
-- `ToolPkg.wasm.call(moduleId, exportName, args)` 已接入 native WASM runtime，当前 ABI 支持 `i32`、`i64`、`f32`、`f64` 标量参数和返回值。
-- `i64` 结果以字符串返回；JS 传入 `i64` 时建议使用字符串，避免超过 JS safe integer 后丢精度。
+- The `manifest` validates the module ID, `.wasm` path, export names, `source_language`, and `abi`.
+- During publish protection, every package entry other than the manifest enters the protection format, including `main.js`, subpackage scripts, assets/resources, and `.wasm`.
+- The JS runtime still takes `main.js` and the existing `exports` as the plugin's external interface; `main.js` can be generated by a TS build.
+- `ToolPkg.wasm.call(moduleId, exportName, args)` is connected to the native WASM runtime; the current ABI supports `i32`, `i64`, `f32`, and `f64` scalar parameters and return values.
+- `i64` results are returned as strings; when passing an `i64` from JS, using a string is recommended, to avoid losing precision beyond the JS safe integer.
 
-TS facade 示例 `src/wasm/core.ts`：
+TS facade example `src/wasm/core.ts`:
 
 ```ts
 export async function isPrime(n: number): Promise<boolean> {
@@ -329,7 +329,7 @@ export async function isPrime(n: number): Promise<boolean> {
 }
 ```
 
-主入口示例 `src/main.ts`：
+Main entry example `src/main.ts`:
 
 ```ts
 import { isPrime } from "./wasm/core";
@@ -339,11 +339,11 @@ export async function run(params: { n: number }) {
 }
 ```
 
-#### 3.2.5 Main 脚本注册
+#### 3.2.5 Main Script Registration
 
-ToolPkg 的 UI 模块和生命周期钩子不再写在 `manifest` 里，而是由 `main` 脚本通过注册函数声明。
+A ToolPkg's UI modules and lifecycle hooks are no longer written in the `manifest`; instead, they are declared by the `main` script through registration functions.
 
-`main.js` 示例：
+`main.js` example:
 
 ```javascript
 const toolboxUI = require("./ui/windows_setup/index.ui.js").default;
@@ -472,57 +472,57 @@ exports.onXmlRender = onXmlRender;
 exports.onInputMenuToggle = onInputMenuToggle;
 ```
 
-每个 ToolPkg 的 `registerToolPkg()` 会在独立的临时 JavaScript engine 中执行，注册状态不会跨包共享。主脚本注册必须在 60 秒内完成；同步死循环和超过时限的异步注册都会被终止，并将加载错误归属到当前包，扫描随后继续处理其他包。注册期间禁止调用 `ToolPkg.readResource(...)` 和 `ToolPkg.wasm.call(...)`，调用会立即抛出异常；模块加载仍可使用 `require/import`。
+Each ToolPkg's `registerToolPkg()` is executed in a separate temporary JavaScript engine, and registration state is not shared across packages. Main script registration must complete within 60 seconds; synchronous infinite loops and async registrations that exceed the time limit are both terminated, the loading error is attributed to the current package, and scanning then continues with the other packages. During registration, calling `ToolPkg.readResource(...)` and `ToolPkg.wasm.call(...)` is forbidden; a call throws an exception immediately; module loading can still use `require/import`.
 
-注册项字段：
+Registration item fields:
 
-| 注册函数 | 字段 | 必需 | 说明 |
+| Registration Function | Field | Required | Description |
 |------|------|------|------|
-| `ToolPkg.registerToolboxUiModule` | `id` | 是 | UI 模块唯一标识 |
-| `ToolPkg.registerToolboxUiModule` | `runtime` | 否 | 运行时类型，默认 `compose_dsl` |
-| `ToolPkg.registerToolboxUiModule` | `screen` | 是 | UI 模块函数（推荐 `import/require ... default` 后传入） |
-| `ToolPkg.registerToolboxUiModule` | `params` | 否 | UI 模块初始化参数对象 |
-| `ToolPkg.registerToolboxUiModule` | `title` | 否 | 模块标题（支持 `LocalizedText`） |
-| `ToolPkg.registerUiRoute` | `id` | 是 | UI 路由唯一标识 |
-| `ToolPkg.registerUiRoute` | `route` / `routeId` | 否 | 稳定路由 ID；不填时宿主按 `toolpkg:<toolpkg_id>:ui:<id>` 自动生成 |
-| `ToolPkg.registerUiRoute` | `runtime` | 否 | 运行时类型，默认 `compose_dsl` |
-| `ToolPkg.registerUiRoute` | `screen` | 是 | UI 模块函数 |
-| `ToolPkg.registerUiRoute` | `params` | 否 | UI 模块初始化参数对象 |
-| `ToolPkg.registerUiRoute` | `title` | 否 | 路由标题（支持 `LocalizedText`） |
-| `ToolPkg.registerNavigationEntry` | `id` | 是 | 导航入口唯一标识 |
-| `ToolPkg.registerNavigationEntry` | `route` | 与 `action` 至少填写一项 | 已注册路由 ID |
-| `ToolPkg.registerNavigationEntry` | `surface` | 是 | 挂载面，当前支持 `toolbox`、`main_sidebar_plugins`、`app_bar` |
-| `ToolPkg.registerNavigationEntry` | `title` | 否 | 导航入口标题（支持 `LocalizedText`） |
-| `ToolPkg.registerNavigationEntry` | `icon` | 否 | 图标名 |
-| `ToolPkg.registerNavigationEntry` | `order` | 否 | 同一 surface 内排序值，越小越靠前 |
-| `ToolPkg.registerDesktopWidget` | `id` | 是 | 小组件唯一标识 |
-| `ToolPkg.registerDesktopWidget` | `route` / `routeId` | 是 | 已注册路由 ID |
-| `ToolPkg.registerDesktopWidget` | `render` / `renderRouteId` | 否 | 小组件渲染所使用的 UI route；默认等于 `route` |
-| `ToolPkg.registerDesktopWidget` | `title` | 否 | 小组件标题（支持 `LocalizedText`） |
-| `ToolPkg.registerDesktopWidget` | `subtitle` | 否 | 小组件副标题（支持 `LocalizedText`） |
-| `ToolPkg.registerDesktopWidget` | `description` | 否 | 小组件配置说明（支持 `LocalizedText`） |
-| `ToolPkg.registerDesktopWidget` | `icon` | 否 | 图标名，供宿主配置页等场景使用 |
-| `ToolPkg.registerDesktopWidget` | `order` | 否 | 排序值，越小越靠前 |
-| `ToolPkg.registerAppLifecycleHook` | `id` | 是 | 生命周期钩子唯一标识 |
-| `ToolPkg.registerAppLifecycleHook` | `event` | 是 | 生命周期事件名（见下方完整列表） |
-| `ToolPkg.registerAppLifecycleHook` | `function` | 是 | 函数引用（支持箭头函数） |
-| `ToolPkg.registerMessageProcessingPlugin` | `id` | 是 | 消息处理插件唯一标识 |
-| `ToolPkg.registerMessageProcessingPlugin` | `function` | 是 | 函数引用（支持箭头函数） |
-| `ToolPkg.registerXmlRenderPlugin` | `id` | 是 | XML 渲染插件唯一标识 |
-| `ToolPkg.registerXmlRenderPlugin` | `tag` | 是 | 目标 XML 标签名 |
-| `ToolPkg.registerXmlRenderPlugin` | `function` | 是 | 函数引用（支持箭头函数） |
-| `ToolPkg.registerInputMenuTogglePlugin` | `id` | 是 | 输入菜单开关插件唯一标识 |
-| `ToolPkg.registerInputMenuTogglePlugin` | `function` | 是 | 函数引用（支持箭头函数） |
-| `ToolPkg.registerCoreCommand` | `id` | 是 | 斜杠命令唯一标识 |
-| `ToolPkg.registerCoreCommand` | `name` | 是 | 命令名（不含 `/`，不得含空白） |
-| `ToolPkg.registerCoreCommand` | `title` / `description` | 是 | 命令标题与描述（支持 `LocalizedText`） |
-| `ToolPkg.registerCoreCommand` | `usage` | 是 | 命令用法说明，如 `/goal <objective>`；展示仍以 `usage` 为准 |
-| `ToolPkg.registerCoreCommand` | `args` | 否 | 结构化参数声明数组，供命令补全使用；省略或为空表示传统命令，宿主继续解析 `usage`。每项含 `name`（参数名）、`required`（是否必需，缺省 `true`）、`options`（可选字面量列表）。示例：`args: [{ name: "objective", required: true, options: ["set", "edit", "pause"] }]`。若 `args` 与 `usage` 不一致，消费方优先采用 `args` |
-| `ToolPkg.registerCoreCommand` | `function` | 是 | 函数引用（支持箭头函数） |
+| `ToolPkg.registerToolboxUiModule` | `id` | Yes | The UI module's unique identifier |
+| `ToolPkg.registerToolboxUiModule` | `runtime` | No | The runtime type; defaults to `compose_dsl` |
+| `ToolPkg.registerToolboxUiModule` | `screen` | Yes | The UI module function (passing it after `import/require ... default` is recommended) |
+| `ToolPkg.registerToolboxUiModule` | `params` | No | The UI module initialization parameter object |
+| `ToolPkg.registerToolboxUiModule` | `title` | No | The module title (supports `LocalizedText`) |
+| `ToolPkg.registerUiRoute` | `id` | Yes | The UI route's unique identifier |
+| `ToolPkg.registerUiRoute` | `route` / `routeId` | No | A stable route ID; when not filled in, the host generates it automatically as `toolpkg:<toolpkg_id>:ui:<id>` |
+| `ToolPkg.registerUiRoute` | `runtime` | No | The runtime type; defaults to `compose_dsl` |
+| `ToolPkg.registerUiRoute` | `screen` | Yes | The UI module function |
+| `ToolPkg.registerUiRoute` | `params` | No | The UI module initialization parameter object |
+| `ToolPkg.registerUiRoute` | `title` | No | The route title (supports `LocalizedText`) |
+| `ToolPkg.registerNavigationEntry` | `id` | Yes | The navigation entry's unique identifier |
+| `ToolPkg.registerNavigationEntry` | `route` | Fill in at least one of `route` and `action` | A registered route ID |
+| `ToolPkg.registerNavigationEntry` | `surface` | Yes | The mount surface; currently supports `toolbox`, `main_sidebar_plugins`, `app_bar` |
+| `ToolPkg.registerNavigationEntry` | `title` | No | The navigation entry title (supports `LocalizedText`) |
+| `ToolPkg.registerNavigationEntry` | `icon` | No | The icon name |
+| `ToolPkg.registerNavigationEntry` | `order` | No | The sort value within the same surface; smaller values come first |
+| `ToolPkg.registerDesktopWidget` | `id` | Yes | The widget's unique identifier |
+| `ToolPkg.registerDesktopWidget` | `route` / `routeId` | Yes | A registered route ID |
+| `ToolPkg.registerDesktopWidget` | `render` / `renderRouteId` | No | The UI route used for the widget's rendering; defaults to `route` |
+| `ToolPkg.registerDesktopWidget` | `title` | No | The widget title (supports `LocalizedText`) |
+| `ToolPkg.registerDesktopWidget` | `subtitle` | No | The widget subtitle (supports `LocalizedText`) |
+| `ToolPkg.registerDesktopWidget` | `description` | No | The widget configuration description (supports `LocalizedText`) |
+| `ToolPkg.registerDesktopWidget` | `icon` | No | The icon name, for use in scenarios such as the host configuration page |
+| `ToolPkg.registerDesktopWidget` | `order` | No | The sort value; smaller values come first |
+| `ToolPkg.registerAppLifecycleHook` | `id` | Yes | The lifecycle hook's unique identifier |
+| `ToolPkg.registerAppLifecycleHook` | `event` | Yes | The lifecycle event name (see the full list below) |
+| `ToolPkg.registerAppLifecycleHook` | `function` | Yes | A function reference (arrow functions are supported) |
+| `ToolPkg.registerMessageProcessingPlugin` | `id` | Yes | The message processing plugin's unique identifier |
+| `ToolPkg.registerMessageProcessingPlugin` | `function` | Yes | A function reference (arrow functions are supported) |
+| `ToolPkg.registerXmlRenderPlugin` | `id` | Yes | The XML rendering plugin's unique identifier |
+| `ToolPkg.registerXmlRenderPlugin` | `tag` | Yes | The target XML tag name |
+| `ToolPkg.registerXmlRenderPlugin` | `function` | Yes | A function reference (arrow functions are supported) |
+| `ToolPkg.registerInputMenuTogglePlugin` | `id` | Yes | The input menu toggle plugin's unique identifier |
+| `ToolPkg.registerInputMenuTogglePlugin` | `function` | Yes | A function reference (arrow functions are supported) |
+| `ToolPkg.registerCoreCommand` | `id` | Yes | The slash command's unique identifier |
+| `ToolPkg.registerCoreCommand` | `name` | Yes | The command name (without `/`, and must not contain whitespace) |
+| `ToolPkg.registerCoreCommand` | `title` / `description` | Yes | The command title and description (supports `LocalizedText`) |
+| `ToolPkg.registerCoreCommand` | `usage` | Yes | The command usage description, such as `/goal <objective>`; display still follows `usage` |
+| `ToolPkg.registerCoreCommand` | `args` | No | A structured parameter declaration array, for command completion; omitting it or leaving it empty means a traditional command, and the host continues to parse `usage`. Each item contains `name` (the parameter name), `required` (whether it is required, defaulting to `true`), and `options` (an optional literal list). Example: `args: [{ name: "objective", required: true, options: ["set", "edit", "pause"] }]`. If `args` and `usage` are inconsistent, consumers prefer `args` |
+| `ToolPkg.registerCoreCommand` | `function` | Yes | A function reference (arrow functions are supported) |
 
-> **函数引用必须来自模块导出**：上表的 `function`（以及 `registerCoreCommand` 等注册的 `function`）必须传一个**已导出的函数**——可以是当前入口模块的导出（先 `exports.onX = onX`，再传 `onX`），也可以是 `require(...)` 引入模块的导出。直接传未导出的局部函数或内联箭头函数会报 `requires an exported ToolPkg function reference`。箭头函数本身可用，但同样要先导出再传入。
+> **A function reference must come from a module export**: the `function` in the table above (and the `function` registered by `registerCoreCommand` and similar registrations) must be passed an **already exported function**, either an export of the current entry module (first do `exports.onX = onX`, then pass `onX`), or an export of a module brought in with `require(...)`. Passing a local function that has not been exported, or an inline arrow function, directly reports `requires an exported ToolPkg function reference`. Arrow functions themselves are usable, but they likewise must be exported first and then passed in.
 
-`ToolPkg.registerAppLifecycleHook` 支持的 `event`：
+The `event` values supported by `ToolPkg.registerAppLifecycleHook`:
 
 - `application_on_create`
 - `application_on_foreground`
@@ -537,58 +537,58 @@ exports.onInputMenuToggle = onInputMenuToggle;
 - `activity_on_stop`
 - `activity_on_destroy`
 
-应用级前后台由宿主统一判断，插件只使用上面的 `registerAppLifecycleHook`：
+Application-level foreground/background is judged uniformly by the host; plugins only use `registerAppLifecycleHook` above:
 
-| 事件 | 产品含义 |
+| Event | Product Meaning |
 | --- | --- |
-| `application_on_create` | 当前 runtime 初始化；插件后启用时回放 |
-| `application_on_foreground` | 主界面显示：桌面窗口显示且未最小化，移动端场景可见，Web 标签页可见 |
-| `application_on_background` | 主界面收起：桌面最小化／隐藏／关闭后进程继续运行，移动端退后台，Web 标签页隐藏 |
-| `application_on_terminate` | runtime 有机会报告的正常终止；系统强杀时不保证收到 |
+| `application_on_create` | The current runtime is initialized; replayed when a plugin is enabled later |
+| `application_on_foreground` | The main UI is shown: on desktop the window is shown and not minimized, on mobile the scene is visible, on Web the tab is visible |
+| `application_on_background` | The main UI is put away: on desktop minimized/hidden/closed while the process keeps running, on mobile moved to the background, on Web the tab is hidden |
+| `application_on_terminate` | A normal termination the runtime has a chance to report; not guaranteed when the system force-kills it |
 
-失焦、输入法、系统弹窗、被其他窗口遮挡和插件辅助窗口都不改变应用级前后台。
-注册激活时按创建、当前前台或后台的顺序回放，不回放过期的前台状态；重复状态不重复通知。
-宿主尚未报告可见状态时不猜测前后台。`detached` 只代表 Flutter 视图分离，不代表 runtime 终止。
-Android 的 `activity_*` 仍表达 Activity 事实；跨平台产品行为应使用 `application_*`。
-普通插件不需要同时订阅 `registerHostEventHook` 的原始生命周期广播，也不需要按系统分别判断。
+Losing focus, the input method, system popups, being covered by another window, and plugin helper windows do not change application-level foreground/background.
+When registration is activated, events are replayed in the order of creation, current foreground, or current background; an expired foreground state is not replayed; a repeated state is not notified repeatedly.
+While the host has not yet reported a visible state, foreground/background is not guessed. `detached` only means the Flutter view is detached, not that the runtime has terminated.
+Android `activity_*` still expresses Activity facts; cross-platform product behavior should use `application_*`.
+Ordinary plugins do not need to also subscribe to the raw lifecycle broadcasts of `registerHostEventHook`, and do not need to judge separately by system.
 
-**Compose DSL 运行时**：
-- 使用 JavaScript 编写声明式 UI
-- 提供丰富的 UI 组件（Column, Row, Button, TextField 等）
-- 支持状态管理和事件处理
-- 可以调用工具和访问资源
+**Compose DSL runtime**:
+- Use JavaScript to write declarative UI
+- Provide rich UI components (Column, Row, Button, TextField, and more)
+- Support state management and event handling
+- Can call tools and access resources
 
-#### 3.2.6 执行上下文、模块实例与 IPC
+#### 3.2.6 Execution Contexts, Module Instances, and IPC
 
-ToolPkg 运行时按执行来源分为四类上下文：
+The ToolPkg runtime is divided into four kinds of contexts by execution source:
 
-| 上下文 | 典型入口 | 用途 | 实例边界 |
+| Context | Typical Entry Point | Purpose | Instance Boundary |
 |------|------|------|------|
-| `main` | `manifest.main` 指向的包入口脚本 | ToolPkg 的包级逻辑：注册 hook、执行 hook、注册/处理包级 IPC、承载包级内存态 | 同一个 ToolPkg 容器共用一个包级 JS engine，内部 context key 形如 `toolpkg_main:<toolpkg_id>` |
-| `ui` | `*.ui.js` 的 Compose DSL screen / action handler | 渲染界面、响应点击、读取 UI state | 每个 UI route、widget、XML render 实例有自己的 JS engine |
-| `sandbox` | 独立工具脚本、子包工具脚本、调试脚本 | 执行一次性工具逻辑；可以通过 IPC 调用所属 ToolPkg 的 `main` | 按工具脚本执行链路管理 |
-| `provider` | `ToolPkg.registerAiProvider(...)` 注册的 AI provider handler | 处理自定义 AI provider 的授权、模型列表、连接测试、发消息、token 估算、用量与签到（见 `docs/model-catalog.md`） | 每个 ToolPkg provider 使用独立 JS engine，内部 context key 形如 `toolpkg_provider:<toolpkg_id>:<provider_id>` |
+| `main` | The package entry script pointed to by `manifest.main` | The ToolPkg's package-level logic: registering hooks, executing hooks, registering/processing package-level IPC, carrying package-level in-memory state | The same ToolPkg container shares one package-level JS engine, with an internal context key of the form `toolpkg_main:<toolpkg_id>` |
+| `ui` | The Compose DSL screen / action handler of a `*.ui.js` file | Rendering the UI, responding to clicks, reading UI state | Each UI route, widget, and XML render instance has its own JS engine |
+| `sandbox` | Standalone tool scripts, subpackage tool scripts, debugging scripts | Executing one-off tool logic; can call the owning ToolPkg's `main` via IPC | Managed by the tool script execution chain |
+| `provider` | The AI provider handler registered by `ToolPkg.registerAiProvider(...)` | Handling a custom AI provider's authorization, model list, connection test, message sending, token estimation, usage, and check-in (see `docs/model-catalog.md`) | Each ToolPkg provider uses an independent JS engine, with an internal context key of the form `toolpkg_provider:<toolpkg_id>:<provider_id>` |
 
-`manifest.main` 指向 ToolPkg 的包级入口脚本，这个入口脚本运行在 `main` 上下文。`main` 适合承载需要跨 UI、子包工具共享的内存态，例如当前会话状态、后台任务句柄、缓存和 IPC handler。
+`manifest.main` points to the ToolPkg's package-level entry script, and this entry script runs in the `main` context. `main` is suited to carrying in-memory state that needs to be shared across UI and subpackage tools, such as the current session state, background task handles, caches, and IPC handlers.
 
-`ToolPkg.ipc` 的 `meta.currentRuntime` 使用这些字面量：
+`ToolPkg.ipc`'s `meta.currentRuntime` uses these literals:
 
-- `main`：ToolPkg 包级 main 上下文。
-- `ui`：Compose DSL UI 上下文。
-- `sandbox`：独立工具脚本、子包工具脚本、调试脚本上下文。
-- `provider`：自定义 AI provider 上下文。
+- `main`: the ToolPkg package-level main context.
+- `ui`: the Compose DSL UI context.
+- `sandbox`: the standalone tool script, subpackage tool script, and debugging script context.
+- `provider`: the custom AI provider context.
 
-按照示例工程当前的 `tsconfig` 配置，可以在 TypeScript 源码中正常使用 ES `import` / `export` 语法；同步脚本编译后会输出 CommonJS 形式，运行时按 `require` 加载模块。
+With the `tsconfig` configuration of the current example project, ES `import` / `export` syntax can be used normally in TypeScript source code; after compilation, synchronous scripts output CommonJS form, and the runtime loads modules via `require`.
 
-直接 `import` / `require` 共享模块时，运行时会在当前执行上下文内创建模块实例。也就是说，ToolPkg main 上下文和每个 UI 上下文各自导入同一个文件，会得到各自的一份实例；模块顶层变量不会自动跨上下文共享。
+When directly `import`ing / `require`ing a shared module, the runtime creates a module instance inside the current execution context. That is, when the ToolPkg main context and each UI context each import the same file, they get their own copy of the instance; module top-level variables are not automatically shared across contexts.
 
-这不是错误，也不是不能用。纯函数、常量、类型辅助、i18n 文案解析这类无内存态模块适合直接导入：
+This is not an error, and it is not unusable. Modules without in-memory state, such as pure functions, constants, type helpers, and i18n text parsing, are suitable for direct import:
 
 ```javascript
 const { resolveText } = require("./shared/i18n.js");
 ```
 
-但带内存态的模块需要特别注意：
+But modules with in-memory state need special attention:
 
 ```javascript
 // shared/counter.js
@@ -600,9 +600,9 @@ exports.inc = function () {
 };
 ```
 
-ToolPkg main 上下文导入一次、`ui/panel/index.ui.js` 再导入一次时，`count` 是两份。UI 里点按钮增加的值，不会自动改变 ToolPkg main 那份内存态。
+When the ToolPkg main context imports it once and `ui/panel/index.ui.js` imports it again, `count` exists in two copies. A value increased by clicking a button in the UI does not automatically change the copy in ToolPkg main.
 
-跨上下文共享状态或调用能力时，请显式使用 `ToolPkg.ipc`：
+To share state or invoke capabilities across contexts, explicitly use `ToolPkg.ipc`:
 
 ```javascript
 // manifest.main 指向的脚本顶层
@@ -636,7 +636,7 @@ async function setEnabled(enabled) {
 }
 ```
 
-需要调用指定 runtime 实例时，可以传第三个参数：
+To call a specific runtime instance, you can pass a third argument:
 
 ```javascript
 await ToolPkg.ipc.call(
@@ -646,25 +646,25 @@ await ToolPkg.ipc.call(
 );
 ```
 
-`ToolPkg.ipc` 的基本语义：
+The basic semantics of `ToolPkg.ipc`:
 
-- `ToolPkg.ipc.on(channel, handler)` 在当前上下文注册通道处理函数。
-- `ToolPkg.ipc.call(channel, payload)` 保持原语义：非 main 上下文调用同包 ToolPkg main；main 上下文调用本地 handler。
-- `ToolPkg.ipc.call(channel, payload, options)` 可指定 `targetRuntime` / `targetContextKey` 调用目标 runtime 实例。
-- `payload` 和返回值应使用 JSON 可序列化数据：字符串、数字、布尔值、数组、普通对象和 `null`。
-- 对象会按数据复制传输，不保留引用身份、原型、方法闭包或类实例。
-- 同一个上下文内调用已注册通道会直接进入本地 handler。
-- 指定 `ui`、`provider`、`sandbox` 目标时需要提供明确的 `targetContextKey`；目标不存在会直接报错。
+- `ToolPkg.ipc.on(channel, handler)` registers a channel handler in the current context.
+- `ToolPkg.ipc.call(channel, payload)` keeps its original semantics: a non-main context calls the same package's ToolPkg main; the main context calls a local handler.
+- `ToolPkg.ipc.call(channel, payload, options)` can specify `targetRuntime` / `targetContextKey` to call a target runtime instance.
+- `payload` and return values should use JSON-serializable data: strings, numbers, booleans, arrays, plain objects, and `null`.
+- Objects are transferred by data copy, and do not retain reference identity, prototypes, method closures, or class instances.
+- A call to a channel already registered in the same context goes directly into the local handler.
+- When specifying a `ui`, `provider`, or `sandbox` target, an explicit `targetContextKey` must be provided; if the target does not exist, it fails directly with an error.
 
-判断准则：
+Decision criteria:
 
-- 只读常量、纯函数、文案解析：直接 `import`。
-- 需要共享的内存态、缓存、当前会话状态、后台任务句柄：放在 ToolPkg main 逻辑里，通过 `ToolPkg.ipc` 访问。
-- UI state 只服务当前界面展示：放在 `ctx.useState` / `ctx.useMemo`。
+- Read-only constants, pure functions, text parsing: import directly.
+- In-memory state, caches, current session state, and background task handles that need to be shared: put them in the ToolPkg main logic, and access them through `ToolPkg.ipc`.
+- UI state that only serves the current UI display: put it in `ctx.useState` / `ctx.useMemo`.
 
-#### 3.2.7 Resources（资源文件）
+#### 3.2.7 Resources
 
-资源文件可以是任意类型的文件，如图片、压缩包、配置文件等。
+Resource files can be files of any type, such as images, archives, configuration files, and so on.
 
 ```json
 {
@@ -674,7 +674,7 @@ await ToolPkg.ipc.call(
 }
 ```
 
-也支持声明目录资源：
+Declaring a directory resource is also supported:
 
 ```json
 {
@@ -684,31 +684,31 @@ await ToolPkg.ipc.call(
 }
 ```
 
-| 字段 | 类型 | 必需 | 说明 |
+| Field | Type | Required | Description |
 |------|------|------|------|
-| `key` | string | 是 | 资源的唯一键，用于在代码中引用 |
-| `path` | string | 是 | 资源文件在 ZIP 包中的路径 |
-| `mime` | string | 否 | 资源的 MIME 类型 |
+| `key` | string | Yes | The resource's unique key, used to reference it in code |
+| `path` | string | Yes | The resource file's path inside the ZIP package |
+| `mime` | string | No | The resource's MIME type |
 
-**访问资源**：
-- 在子包脚本中：通过 PackageManager API 访问
-- 在 UI 模块中：通过 `ToolPkg.readResource(key)` 访问
+**Accessing resources**:
+- In a subpackage script: access via the PackageManager API
+- In a UI module: access via `ToolPkg.readResource(key)`
 
-目录资源说明：
-- 当 `mime` 是目录类型（如 `inode/directory`、`vnd.android.document/directory`）时，`ToolPkg.readResource(key)` 会先将该目录压缩成 zip，再返回这个 zip 的临时文件路径。
-- 如果没有显式传 `outputFileName`，目录资源默认会自动补上 `.zip` 后缀。
+Directory resource notes:
+- When `mime` is a directory type (such as `inode/directory`, `vnd.android.document/directory`), `ToolPkg.readResource(key)` first compresses that directory into a zip, then returns the temporary file path of that zip.
+- If no `outputFileName` is explicitly passed, a directory resource automatically gets a `.zip` suffix appended by default.
 
-**包 LOGO**：
-- 顶层 `logo` 填写 `resources` 中某个**文件**资源的 `key`（不区分大小写），不能是目录资源。
-- 支持 SVG、PNG、JPEG 和 WebP，按 `mime` 或文件扩展名识别。引用不存在的 key、目录资源或其它格式会导致包加载失败。
-- LOGO 显示在宿主的扩展列表中。发布到市场时，发布页读取 `manifest.logo` 指向的文件，把它作为独立的 Release 资产随插件包一起上传，文件名为 `<插件包资产名去掉扩展名>.logo.<svg|png|jpg|webp>`，单个文件不超过 512 KiB。
-- 没有声明 `logo` 的包仍可发布，发布页会在提交前提示补上。官方建议每个插件都提供 LOGO。
+**Package LOGO**:
+- The top-level `logo` fills in the `key` of a **file** resource in `resources` (case-insensitive); it cannot be a directory resource.
+- SVG, PNG, JPEG, and WebP are supported, identified by `mime` or file extension. Referencing a non-existent key, a directory resource, or another format causes package loading to fail.
+- The LOGO is displayed in the host's extension list. When publishing to the marketplace, the publishing page reads the file pointed to by `manifest.logo` and uploads it as a separate Release asset together with the plugin package, with the file name `<plugin package asset name without extension>.logo.<svg|png|jpg|webp>`, and a single file no larger than 512 KiB.
+- A package with no declared `logo` can still be published; the publishing page prompts to add one before submitting. Officially, every plugin is recommended to provide a LOGO.
 
-#### 3.2.8 Workflow Templates（工作流模板）
+#### 3.2.8 Workflow Templates
 
-ToolPkg 现在可以通过 `manifest` 直接注册工作流模板。注册后，模板会出现在宿主当前的“工作流 -> 从模板新建”入口里，也会显示在包管理的详情弹窗中。
+A ToolPkg can now register workflow templates directly through the `manifest`. After registration, the template appears in the host's current "Workflow -> Create from Template" entry point, and is also shown in the package management details popup.
 
-示例：
+Example:
 
 ```json
 {
@@ -729,30 +729,30 @@ ToolPkg 现在可以通过 `manifest` 直接注册工作流模板。注册后，
 }
 ```
 
-字段说明：
+Field descriptions:
 
-| 字段 | 类型 | 必需 | 说明 |
+| Field | Type | Required | Description |
 |------|------|------|------|
-| `id` | string | 是 | 模板唯一标识，在当前 ToolPkg 内必须唯一 |
-| `display_name` | LocalizedText | 否 | 模板显示名称 |
-| `description` | LocalizedText | 否 | 模板描述 |
-| `resource_key` | string | 是 | 指向 `resources` 中某个文件资源 |
+| `id` | string | Yes | The template's unique identifier, which must be unique within the current ToolPkg |
+| `display_name` | LocalizedText | No | The template display name |
+| `description` | LocalizedText | No | The template description |
+| `resource_key` | string | Yes | Points to a file resource in `resources` |
 
-要求：
-- `resource_key` 必须引用一个文件资源，不能是目录资源
-- 文件内容必须是可被宿主反序列化的 `Workflow` JSON
-- 节点建议保留 `__type`，以便和宿主当前的 `kotlinx.serialization` 结构稳定对齐
+Requirements:
+- `resource_key` must reference a file resource, not a directory resource
+- The file content must be a `Workflow` JSON that the host can deserialize
+- Nodes are recommended to keep `__type`, so they stay aligned stably with the host's current `kotlinx.serialization` structure
 
-导入行为：
-- 宿主导入时会重新生成工作流 `id`
-- 执行统计字段会被重置
-- 导入成功后会落库成正式 `Workflow`
+Import behavior:
+- On host import, the workflow `id` is regenerated
+- Execution statistics fields are reset
+- After a successful import, it is stored as a formal `Workflow`
 
-#### 3.2.9 Workspace Templates（工作区模板）
+#### 3.2.9 Workspace Templates
 
-ToolPkg 也可以通过 `manifest` 注册工作区模板。注册后，模板会出现在宿主当前的“工作区 -> 创建默认”入口里，也会显示在包管理的详情弹窗中。
+A ToolPkg can also register workspace templates through the `manifest`. After registration, the template appears in the host's current "Workspace -> Create Default" entry point, and is also shown in the package management details popup.
 
-示例：
+Example:
 
 ```json
 {
@@ -781,22 +781,22 @@ ToolPkg 也可以通过 `manifest` 注册工作区模板。注册后，模板会
 }
 ```
 
-字段说明：
+Field descriptions:
 
-| 字段 | 类型 | 必需 | 说明 |
+| Field | Type | Required | Description |
 |------|------|------|------|
-| `id` | string | 是 | 模板唯一标识，在当前 ToolPkg 内必须唯一 |
-| `display_name` | LocalizedText | 否 | 模板显示名称 |
-| `description` | LocalizedText | 否 | 模板描述 |
-| `resource_key` | string | 是 | 指向 `resources` 中某个目录资源 |
-| `project_type` | string | 否 | 传给宿主 UI 展示的项目类型标签 |
+| `id` | string | Yes | The template's unique identifier, which must be unique within the current ToolPkg |
+| `display_name` | LocalizedText | No | The template display name |
+| `description` | LocalizedText | No | The template description |
+| `resource_key` | string | Yes | Points to a directory resource in `resources` |
+| `project_type` | string | No | The project type label passed to the host UI for display |
 
-要求：
-- `resource_key` 必须引用一个目录资源，常见 `mime` 可写 `inode/directory` 或 `application/x-directory`
-- 目录内容里必须包含 `.operit/config.json`
-- 宿主导入时会把整个目录复制到当前 chat 的 workspace 目录
+Requirements:
+- `resource_key` must reference a directory resource; a common `mime` can be written as `inode/directory` or `application/x-directory`
+- The directory contents must contain `.operit/config.json`
+- On host import, the whole directory is copied to the current chat's workspace directory
 
-建议目录结构：
+Recommended directory structure:
 
 ```text
 resources/
@@ -809,13 +809,13 @@ resources/
         ...
 ```
 
-参考实现应按 [插件创作流程](./PLUGIN_CREATION_WORKFLOW.md) 提供的 VFS 入口查找当前已安装插件。选择实际声明了 `workflow_templates`、`workspace_templates` 或目录资源的包，读取其 manifest 和随包源码；没有对应安装包时，以本指南的格式和当前类型定义为准。
+For a reference implementation, find currently installed plugins via the VFS entry points provided in the [Plugin Creation Workflow](./PLUGIN_CREATION_WORKFLOW.md). Choose a package that actually declares `workflow_templates`, `workspace_templates`, or directory resources, and read its manifest and bundled source code; when there is no corresponding installed package, follow the format in this guide and the current type definitions.
 
-## 4. 创建 ToolPkg
+## 4. Creating a ToolPkg
 
-### 4.1 手动创建
+### 4.1 Manual Creation
 
-**步骤 1：准备文件结构**
+**Step 1: Prepare the file structure**
 
 ```bash
 my_toolpkg/
@@ -829,30 +829,30 @@ my_toolpkg/
     └── icon.png
 ```
 
-**步骤 2：编写 manifest.json**
+**Step 2: Write manifest.json**
 
-参考第 3 节的示例编写清单文件。
+Write the manifest file by referring to the example in Section 3.
 
-**步骤 3：编写子包脚本**
+**Step 3: Write the subpackage scripts**
 
-子包脚本必须包含 `METADATA` 块，参考 [SCRIPT_DEV_GUIDE.md](./SCRIPT_DEV_GUIDE.md)。
+Subpackage scripts must contain a `METADATA` block; see [SCRIPT_DEV_GUIDE.md](./SCRIPT_DEV_GUIDE.md).
 
-**步骤 4：创建根目录正确的 ToolPkg 归档**
+**Step 4: Create a ToolPkg archive with the correct root directory**
 
-通过统一文件工具创建 ZIP 格式的 `.toolpkg` 成品。下列参数是经核验的 VFS 地址，不是未经映射的终端或本机路径：
+Create a ZIP-format `.toolpkg` finished product through the unified file tool. The following parameters are verified VFS addresses, not unmapped terminal or local machine paths:
 
 ```typescript
 // Both paths must be verified VFS addresses; the output stays outside the source.
 await Tools.Files.zip(sourceVfsPath, artifactVfsPath, false);
 ```
 
-第三个参数 `false` 表示不保留源码目录自身作为顶层目录，保证 `manifest.json` 或 `manifest.hjson` 位于归档根目录。归档包含清单引用的 JavaScript、UI 和资源，同时保留 TypeScript 源码、tsconfig 与必要的开发说明。输出文件放在源码目录之外，检查成品扩展名与内容。
+The third argument, `false`, means the source directory itself is not kept as a top-level directory, ensuring that `manifest.json` or `manifest.hjson` is at the archive root directory. The archive contains the JavaScript, UI, and resources referenced by the manifest, while also keeping the TypeScript source code, tsconfig, and necessary development notes. The output file goes outside the source directory; check the finished product's extension and contents.
 
-### 4.2 主仓库的内置资源同步
+### 4.2 Built-in Resource Synchronization for the Main Repository
 
-以下仅适用于贡献 Operit 主仓库，不是安装后的 Skill 自带命令。源码位于 `plugins/packages/buildin/` 和 `plugins/packages/external/`；资源同步脚本为 `plugins/tools/sync_plugin_packages.py`。
+The following applies only to contributing to the main Operit repository; it is not a command shipped with the Skill after installation. Source code is located in `plugins/packages/buildin/` and `plugins/packages/external/`; the resource synchronization script is `plugins/tools/sync_plugin_packages.py`.
 
-在已经配置的项目 Python 虚拟环境中，从仓库根目录运行：
+In the project's already configured Python virtual environment, run from the repository root:
 
 ```bash
 # 查看计划，不写入资源
@@ -862,13 +862,13 @@ python plugins/tools/sync_plugin_packages.py --source runtime --dry-run --no-hot
 python plugins/tools/sync_plugin_packages.py --source runtime --no-hot-reload
 ```
 
-同步脚本会生成当前 SDK 类型、按包的构建契约处理源码，并更新 `core/crates/runtime/application/assets/plugins/buildin/` 与 `external/`。此步骤服务于应用资源构建，不等于向正在运行的应用安装插件。独立插件项目按自身的构建契约生成成品，再使用 `package import` 安装。
+The synchronization script generates the current SDK types, processes source code according to each package's build contract, and updates `core/crates/runtime/application/assets/plugins/buildin/` and `external/`. This step serves application resource building; it is not the same as installing a plugin into a running application. Standalone plugin projects generate their finished products according to their own build contracts, then install them with `package import`.
 
-## 5. 子包脚本开发
+## 5. Subpackage Script Development
 
-### 5.1 基本结构
+### 5.1 Basic Structure
 
-子包脚本必须遵循标准的脚本格式，包含 `METADATA` 块：
+A subpackage script must follow the standard script format, containing a `METADATA` block:
 
 ```javascript
 /* METADATA
@@ -939,18 +939,18 @@ const WindowsControl = (function () {
 exports.windows_exec = WindowsControl.windows_exec;
 ```
 
-### 5.2 多语言支持
+### 5.2 Multilingual Support
 
-子包脚本的 `METADATA` 中的所有文本字段都支持多语言：
+All text fields in a subpackage script's `METADATA` support multiple languages:
 
-- `description`：包描述
-- `tools[].description`：工具描述
-- `tools[].parameters[].description`：参数描述
-- `env[].description`：环境变量描述
+- `description`: the package description
+- `tools[].description`: tool descriptions
+- `tools[].parameters[].description`: parameter descriptions
+- `env[].description`: environment variable descriptions
 
-### 5.3 环境变量
+### 5.3 Environment Variables
 
-子包可以声明所需的环境变量：
+A subpackage can declare the environment variables it needs:
 
 ```json
 "env": [
@@ -968,27 +968,27 @@ exports.windows_exec = WindowsControl.windows_exec;
 ]
 ```
 
-### 5.4 Java / Kotlin Bridge 返回值与自动类型转换
+### 5.4 Java / Kotlin Bridge Return Values and Automatic Type Conversion
 
-本节仅适用于已提供 Java Bridge 的 host，不代表所有宿主都具备 Java 或 Android 类。
+This section only applies to a host that already provides the Java Bridge; it does not mean every host has Java or Android classes.
 
-如果子包里用到了 `Java.type(...)` / `Java.xxx.yyy` 这一套桥接，最需要记住的是：
+If a subpackage uses the `Java.type(...)` / `Java.xxx.yyy` bridge, the most important thing to remember is:
 
-- **桥接会把很多 Java 类型自动归一成 JS 常用结构。**
+- **The bridge automatically normalizes many Java types into commonly used JS structures.**
 
-尤其是下面这些返回值，不要再按 Java 容器 API 去写：
+Especially for the following return values, do not write them using the Java container APIs any more:
 
-| Java / Kotlin 返回值 | JS 侧实际使用方式 |
+| Java / Kotlin Return Value | How It Is Actually Used on the JS Side |
 |------|------|
-| `List` / `Set` / 其他 `Iterable` | 当普通数组用：`length`、索引、`map/filter` |
-| Java 数组 / `JSONArray` | 当普通数组用 |
-| `Map` / `JSONObject` | 当普通对象用 |
-| `String` / `char` | 当字符串用 |
-| Java 方法返回的 `CharSequence` 值 | 可按字符串用 |
-| `Enum` / `Class<?>` | 当字符串用 |
-| 普通 Java / Kotlin 对象 | 当 Java 实例代理用，可继续调方法 / 读写字段 |
+| `List` / `Set` / other `Iterable` | Use as an ordinary array: `length`, indexing, `map/filter` |
+| Java arrays / `JSONArray` | Use as an ordinary array |
+| `Map` / `JSONObject` | Use as an ordinary object |
+| `String` / `char` | Use as a string |
+| A `CharSequence` value returned by a Java method | Can be used as a string |
+| `Enum` / `Class<?>` | Use as a string |
+| Ordinary Java / Kotlin objects | Use as a Java instance proxy; methods can still be called and fields read/written |
 
-典型误区：
+A typical mistake:
 
 ```javascript
 const items = someJavaApi.listSomething();
@@ -1000,37 +1000,37 @@ items.length; // 对
 items[0];     // 对
 ```
 
-反过来，JS 传给 Java / Kotlin 时也会自动做一轮适配：
+Conversely, when JS passes values to Java / Kotlin, an automatic adaptation pass also happens:
 
-- JS 数组可自动转 Java 数组 / `Collection` / `JSONArray`
-- plain object 可自动转 `Map` / `JSONObject`
-- plain object 或 `Java.implement(...)` 结果在目标是接口时可自动转接口代理
-- Java 实例代理会自动还原成原始 Java 对象
+- A JS array can automatically convert to a Java array / `Collection` / `JSONArray`
+- A plain object can automatically convert to a `Map` / `JSONObject`
+- A plain object or a `Java.implement(...)` result can automatically convert to an interface proxy when the target is an interface
+- A Java instance proxy is automatically restored to the original Java object
 
-补充建议：
+Additional recommendations:
 
-- 上表描述的是**Java/Kotlin 方法返回值**的归一化结果；如果你自己 `new Java.java.lang.StringBuilder()`、`new Java.java.util.ArrayList()`，拿到的仍然是 Java 实例代理。
-- Java 实例代理默认推荐 `obj.method()` 语法糖；运行时会优先把实例成员按方法解释。
-- `obj.call('method', ...)` 仍然可用，但主要用于极少数字段/方法同名冲突或调试场景。
-- `Java.implement(...)` 的 JS 回调会回到 QuickJS 运行时线程执行，不等于把 JS 逻辑真正挪到 Java 子线程。
+- The table above describes the normalization result for **Java/Kotlin method return values**; if you yourself do `new Java.java.lang.StringBuilder()` or `new Java.java.util.ArrayList()`, what you get is still a Java instance proxy.
+- For a Java instance proxy, the `obj.method()` syntactic sugar is recommended by default; the runtime prioritizes interpreting instance members as methods.
+- `obj.call('method', ...)` is still usable, but mainly for the rare cases of field/method name conflicts or debugging scenarios.
+- JS callbacks from `Java.implement(...)` return to the QuickJS runtime thread for execution; this is not the same as actually moving JS logic onto a Java child thread.
 
-调用签名见 Skill 的 `types/v201/java-bridge.d.ts`。Java/Kotlin Bridge 需要对应 host 支持，不是跨平台文件、网络或终端接口。
+For the calling signatures, see the Skill's `types/v201/java-bridge.d.ts`. The Java/Kotlin Bridge requires the corresponding host support; it is not a cross-platform file, network, or terminal interface.
 
-## 6. UI 模块开发
+## 6. UI Module Development
 
-### 6.1 Compose DSL 简介
+### 6.1 Introduction to Compose DSL
 
-Compose DSL 是一种基于 JavaScript 的声明式 UI 框架，灵感来自 Jetpack Compose。
+Compose DSL is a JavaScript-based declarative UI framework, inspired by Jetpack Compose.
 
-UI 模块分发普通、可读的 CommonJS JavaScript，保留 `ctx.UI.*` 声明、业务函数与事件回调。TypeScript 只需转换为这种 JS，Compose 编译与缓存由运行时负责。不要将 Compose 内部预编译产物作为插件示例或用户编辑入口；用户修改 JS 后按插件更新流程重新打包和导入。
+UI modules are distributed as ordinary, readable CommonJS JavaScript, keeping `ctx.UI.*` declarations, business functions, and event callbacks. TypeScript only needs to be converted into this JS; Compose compilation and caching are the runtime's responsibility. Do not use Compose internal precompiled artifacts as plugin examples or as the entry point for user editing; after users modify the JS, repackage and import it following the plugin update flow.
 
-**特点**：
-- 声明式语法
-- 组件化设计
-- 状态管理
-- 事件处理
+**Features**:
+- Declarative syntax
+- Component-based design
+- State management
+- Event handling
 
-### 6.2 基本示例
+### 6.2 Basic Example
 
 ```javascript
 /// <reference path="../../types/v201/index.d.ts" />
@@ -1085,32 +1085,32 @@ function Screen(ctx) {
 exports.default = Screen;
 ```
 
-### 6.3 可用组件
+### 6.3 Available Components
 
-#### 布局组件
-- `Column`：垂直布局
-- `Row`：水平布局
-- `Box`：容器
-- `Spacer`：间距
-- `LazyColumn`：可滚动列表
+#### Layout Components
+- `Column`: vertical layout
+- `Row`: horizontal layout
+- `Box`: container
+- `Spacer`: spacing
+- `LazyColumn`: scrollable list
 
-#### 基础组件
-- `Text`：文本
-- `TextField`：文本输入框
-- `Button`：按钮
-- `IconButton`：图标按钮
-- `Switch`：开关
-- `Checkbox`：复选框
-- `Card`：卡片
-- `Icon`：图标
-- `AiChat`：不含工作区的可嵌入 AI 聊天控件
-- `AdaptiveSidePanel`：宽屏可拖拽分栏、手机覆盖层的自适应侧边控件
+#### Basic Components
+- `Text`: text
+- `TextField`: text input field
+- `Button`: button
+- `IconButton`: icon button
+- `Switch`: switch
+- `Checkbox`: checkbox
+- `Card`: card
+- `Icon`: icon
+- `AiChat`: an embeddable AI chat control without a workspace
+- `AdaptiveSidePanel`: an adaptive side control with a draggable split pane on wide screens and an overlay on phones
 
-#### 宿主挂载与嵌入
+#### Host Mounting and Embedding
 
-`surface: "app_bar"` 会将导航入口渲染为宿主顶部栏的图标按钮。入口可声明 `action` 执行主脚本函数，也可声明 `route` 打开已注册页面。
+`surface: "app_bar"` renders a navigation entry as an icon button in the host top bar. An entry can declare `action` to execute a main script function, or declare `route` to open a registered page.
 
-`AdaptiveSidePanel` 使用 `content` 作为主内容、`side` 作为侧栏内容；`open` 与 `onOpenChanged` 由插件状态管理。`AiChat` 提供当前主聊天运行时的消息列表和输入区，不包含工作区。
+`AdaptiveSidePanel` uses `content` as the main content and `side` as the sidebar content; `open` and `onOpenChanged` are managed by plugin state. `AiChat` provides the message list and input area of the current main chat runtime, without a workspace.
 
 ```javascript
 function Screen(ctx) {
@@ -1128,38 +1128,38 @@ function Screen(ctx) {
 exports.default = Screen;
 ```
 
-#### 进度组件
-- `LinearProgressIndicator`：线性进度条
-- `CircularProgressIndicator`：圆形进度条
+#### Progress Components
+- `LinearProgressIndicator`: linear progress bar
+- `CircularProgressIndicator`: circular progress bar
 
 ### 6.4 Context API
 
-UI 模块通过 `ctx` 对象访问各种功能：
+UI modules access various features through the `ctx` object:
 
-#### 状态管理
+#### State Management
 ```javascript
 const [value, setValue] = ctx.useState('key', initialValue);
 const memoValue = ctx.useMemo('key', () => computeValue(), [deps]);
 ```
 
-#### 工具调用
+#### Tool Calls
 ```javascript
 const result = await ctx.callTool('package:tool_name', { param: value });
 ```
 
-#### 环境变量
+#### Environment Variables
 ```javascript
 const apiKey = ctx.getEnv('API_KEY');
 await ctx.setEnv('API_KEY', 'new_value');
 await ctx.setEnvs({ API_KEY: 'value1', TOKEN: 'value2' });
 ```
 
-#### 资源访问
+#### Resource Access
 ```javascript
 const filePath = await ToolPkg.readResource('resource_key');
 ```
 
-#### 包管理
+#### Package Management
 ```javascript
 const isImported = await ctx.isPackageImported('package_name');
 await ctx.importPackage('package_name');
@@ -1168,7 +1168,7 @@ await ctx.usePackage('package_name');
 const packages = await ctx.listImportedPackages();
 ```
 
-#### 工具名解析
+#### Tool Name Resolution
 ```javascript
 const toolName = await ctx.resolveToolName({
     packageName: 'my_package',
@@ -1178,7 +1178,7 @@ const toolName = await ctx.resolveToolName({
 });
 ```
 
-#### UI 交互
+#### UI Interaction
 ```javascript
 await ctx.showToast('消息内容');
 const routes = ctx.listRoutes?.() ?? [];
@@ -1187,14 +1187,14 @@ await ctx.navigate('native.settings', {});
 ctx.reportError(error);
 ```
 
-`ctx.navigate(route, args?)` 现在会触发真实路由跳转。
-`ctx.listRoutes()` 会返回当前可导航路由列表（包含 `routeId`、`runtime` 等字段）。
-`ctx.getHostRoutes()` 只返回宿主 Native 路由，便于插件显式发现可用原生页面。
-Native 路由 ID 命名规则：`native.<Screen对象名的snake_case>`，例如 `Screen.Toolbox -> native.toolbox`。
+`ctx.navigate(route, args?)` now triggers a real route navigation.
+`ctx.listRoutes()` returns the list of currently navigable routes (including fields such as `routeId` and `runtime`).
+`ctx.getHostRoutes()` returns only the host's Native routes, making it easy for a plugin to explicitly discover the available native pages.
+The Native route ID naming rule is: `native.<Screen object name in snake_case>`, for example `Screen.Toolbox -> native.toolbox`.
 
-#### 文件选择
+#### File Selection
 
-`ctx.openFilePicker(options?)` 仅使用 `picker` 指定选择来源。未传入 `picker` 时打开文档选择器。
+`ctx.openFilePicker(options?)` only uses `picker` to specify the selection source. When no `picker` is passed, the document picker opens.
 
 ```javascript
 const images = await ctx.openFilePicker({
@@ -1203,14 +1203,14 @@ const images = await ctx.openFilePicker({
 });
 ```
 
-- `document`：接受任意文件，支持 `allowMultiple`。
-- `photo`、`video`、`media`：分别限制为图片、视频、图片与视频，支持 `allowMultiple`。
+- `document`: accepts any file, and supports `allowMultiple`.
+- `photo`, `video`, `media`: restricted to images, videos, and images plus videos respectively, and support `allowMultiple`.
 
-该 API 通过 Flutter `file_selector` 在 Android、iOS、Linux、macOS、Windows、Web 和 OpenHarmony 使用各平台的文件选择器。不适用于该 `picker` 的选项会直接报错。结果提供平台文件路径或浏览器对象 URL。
+This API uses the file pickers of each platform on Android, iOS, Linux, macOS, Windows, Web, and OpenHarmony through Flutter `file_selector`. Options that do not apply to that `picker` fail directly with an error. The result provides a platform file path or a browser object URL.
 
-#### 文件保存
+#### File Saving
 
-`ctx.saveFile(options)` 将 UTF-8 文本交给宿主的跨平台文件保存服务，由用户在系统保存界面选择位置。
+`ctx.saveFile(options)` hands UTF-8 text to the host's cross-platform file saving service, and the user chooses the location in the system save dialog.
 
 ```javascript
 const saved = await ctx.saveFile({
@@ -1222,17 +1222,17 @@ const saved = await ctx.saveFile({
 if (saved.cancelled) return;
 ```
 
-`suggestedName` 是文件名，不能包含目录；`extensions` 不带点号。只有文件保存完成才会返回 `cancelled: false`。用户取消返回 `cancelled: true`、`path: null`，保存失败直接拒绝 Promise。插件不需要获取或写入目标 VFS 路径。
+`suggestedName` is a file name and cannot contain a directory; `extensions` are written without the dot. Only after the file has been saved successfully does it return `cancelled: false`. If the user cancels, it returns `cancelled: true` and `path: null`; if saving fails, the Promise is rejected directly. The plugin does not need to get or write to the target VFS path.
 
-兼容说明：
+Compatibility notes:
 
-- `ToolPkg.registerToolboxUiModule(...)` 仍然保留。
-- 宿主内部会把它自动映射为：
-  - 注册一个 `compose_dsl` UI route
-  - 自动挂载一个 `toolbox` 导航入口
-- 旧接口不会自动创建主侧边栏插件入口；若需要主侧边栏插件入口，请额外调用 `ToolPkg.registerNavigationEntry(...)` 并使用 `surface: "main_sidebar_plugins"`。
+- `ToolPkg.registerToolboxUiModule(...)` is still retained.
+- The host internally maps it automatically to:
+  - Registering a `compose_dsl` UI route
+  - Automatically mounting a `toolbox` navigation entry
+- The old interface does not automatically create a main sidebar plugin entry; if a main sidebar plugin entry is needed, additionally call `ToolPkg.registerNavigationEntry(...)` and use `surface: "main_sidebar_plugins"`.
 
-#### 其他
+#### Other
 ```javascript
 const locale = getLang(); // 'zh' 或 'en'
 const text = ctx.formatTemplate('Hello {name}!', { name: 'World' });
@@ -1242,11 +1242,11 @@ const moduleId = ctx.getCurrentUiModuleId();
 const spec = ctx.getModuleSpec();
 ```
 
-## 7. 资源文件管理
+## 7. Resource File Management
 
-### 7.1 添加资源
+### 7.1 Adding Resources
 
-在 `manifest.json` 中声明资源：
+Declare resources in `manifest.json`:
 
 ```json
 "resources": [
@@ -1263,27 +1263,27 @@ const spec = ctx.getModuleSpec();
 ]
 ```
 
-### 7.2 访问资源
+### 7.2 Accessing Resources
 
-**在 UI 模块中**：
+**In a UI module**:
 ```javascript
 const iconPath = await ToolPkg.readResource('icon');
 // iconPath 是资源文件在设备上的临时路径
 ```
 
-如果 `icon` 对应的是目录资源，返回值会是运行时临时生成的 zip 文件路径。
+If `icon` corresponds to a directory resource, the return value is the zip file path temporarily generated at runtime.
 
-**在子包脚本中**：通过本 Skill 的 `types/v201/toolpkg.d.ts` 查看该执行上下文允许使用的 `ToolPkg` 接口；不要假定所有上下文共享主入口的全局状态。
+**In a subpackage script**: check the `ToolPkg` interfaces allowed in that execution context in this Skill's `types/v201/toolpkg.d.ts`; do not assume all contexts share the main entry point's global state.
 
-## 8. 部署和分发
+## 8. Deployment and Distribution
 
-### 8.1 内置包
+### 8.1 Built-in Packages
 
-贡献主项目时，通过第 4.2 节的同步脚本生成 `core/crates/runtime/application/assets/plugins/buildin/` 和 `external/` 中的资源。应用构建会嵌入这些资源；内置资源同步不是运行时安装命令。
+When contributing to the main project, generate the resources in `core/crates/runtime/application/assets/plugins/buildin/` and `external/` through the synchronization script in Section 4.2. The application build embeds these resources; built-in resource synchronization is not a runtime installation command.
 
-### 8.2 外部包
+### 8.2 External Packages
 
-用户可在包管理中选择“导入包”并选择成品文件。AI 或脚本可通过当前 core command 执行：
+Users can select "Import Package" in package management and choose a finished product file. AI or a script can execute it through the current core command:
 
 ```json
 ["package", "import", "<artifact_host_path>"]
@@ -1291,28 +1291,28 @@ const iconPath = await ToolPkg.readResource('icon');
 ["package", "list"]
 ```
 
-路径必须由当前 runtime 的 FileSystemHost 实际可读，不指定应用私有目录或某个平台的存储目录。核对导入结果、真实启用状态和对应应用场景。普通本地外部 `.toolpkg` 可按相同 ID 直接再次导入更新；流程见 [插件创作流程第 5 节](./PLUGIN_CREATION_WORKFLOW.md#5-同-id-的修改与更新)。
+The path must actually be readable by the current runtime's FileSystemHost; do not specify an application private directory or a storage directory of a particular platform. Check the import result, the real enabled status, and the corresponding application scenario. An ordinary local external `.toolpkg` can be updated by directly re-importing it under the same ID; for the flow, see [Plugin Creation Workflow, Section 5](./PLUGIN_CREATION_WORKFLOW.md#5-modifications-and-updates-under-the-same-id).
 
-更新保留原配置、安装位置及既有成员启用状态，新增子包默认关闭。其他容器、独立包或子包的重名冲突仍拒绝；固定安装范围与已有 scope 冲突时不能更新。内置、市场及随应用包继续使用各自既有流程。正常更新不先执行 `package delete`，显式卸载仍按现有规则删除普通本地安装的配置。
+An update keeps the original configuration, installation location, and enabled status of existing members, with newly added subpackages disabled by default. Name conflicts with other containers, standalone packages, or subpackages are still rejected; when a fixed installation scope conflicts with an existing scope, it cannot be updated. Built-in, marketplace, and app-bundled packages continue to use their own existing flows. A normal update does not first run `package delete`; explicit uninstallation still deletes an ordinary local installation's configuration under the existing rules.
 
-### 8.3 版本管理
+### 8.3 Version Management
 
-建议使用语义化版本号：
-- `MAJOR.MINOR.PATCH`（如 `1.2.3`）
-- MAJOR：不兼容的 API 变更
-- MINOR：向后兼容的功能新增
-- PATCH：向后兼容的问题修复
+Semantic version numbers are recommended:
+- `MAJOR.MINOR.PATCH` (such as `1.2.3`)
+- MAJOR: incompatible API changes
+- MINOR: backward-compatible feature additions
+- PATCH: backward-compatible bug fixes
 
-## 9. 最佳实践
+## 9. Best Practices
 
-### 9.1 命名规范
+### 9.1 Naming Conventions
 
-- **toolpkg_id**：使用反向域名格式，如 `com.operit.windows_bundle`
-- **subpackage id**：使用小写字母和下划线，如 `windows_control`
-- **resource key**：使用小写字母和下划线，如 `pc_agent_zip`
-- **ui_module id**：使用小写字母和下划线，如 `windows_setup`
+- **toolpkg_id**: use the reverse-domain format, such as `com.operit.windows_bundle`
+- **subpackage id**: use lowercase letters and underscores, such as `windows_control`
+- **resource key**: use lowercase letters and underscores, such as `pc_agent_zip`
+- **ui_module id**: use lowercase letters and underscores, such as `windows_setup`
 
-### 9.2 文件组织
+### 9.2 File Organization
 
 ```
 my_toolpkg/
@@ -1335,123 +1335,123 @@ my_toolpkg/
     └── en-US.js
 ```
 
-### 9.3 多语言支持
+### 9.3 Multilingual Support
 
-- 所有面向用户的文本都应提供多语言版本
-- 至少提供中文（`zh`）和英文（`en`）
-- 使用 `default` 键作为默认文本
+- All user-facing text should provide multilingual versions
+- Provide at least Chinese (`zh`) and English (`en`)
+- Use the `default` key as the default text
 
-### 9.4 资源优化
+### 9.4 Resource Optimization
 
-- 压缩图片和其他资源文件
-- 避免包含不必要的文件
-- 使用合适的 MIME 类型
+- Compress images and other resource files
+- Avoid including unnecessary files
+- Use suitable MIME types
 
-### 9.5 错误处理
+### 9.5 Error Handling
 
-- 在子包脚本中使用 `try-catch` 捕获错误
-- 在 UI 模块中使用 `ctx.reportError()` 报告错误
-- 提供清晰的错误消息
+- Use `try-catch` in subpackage scripts to catch errors
+- Use `ctx.reportError()` in UI modules to report errors
+- Provide clear error messages
 
-### 9.6 测试
+### 9.6 Testing
 
-- 在打包前测试所有子包脚本
-- 测试 UI 模块的各种交互场景
-- 验证资源文件可以正确访问
-- 测试多语言切换
+- Test all subpackage scripts before packaging
+- Test the various interaction scenarios of UI modules
+- Verify that resource files can be accessed correctly
+- Test multilingual switching
 
-## 10. 故障排查
+## 10. Troubleshooting
 
-### 10.1 常见问题
+### 10.1 Common Problems
 
-**问题 1：包无法导入**
-- 检查 `manifest.json` 格式是否正确
-- 确认 `toolpkg_id` 是否唯一
-- 验证 ZIP 文件结构是否正确
+**Problem 1: A package cannot be imported**
+- Check whether the `manifest.json` format is correct
+- Confirm whether `toolpkg_id` is unique
+- Verify that the ZIP file structure is correct
 
-**问题 2：子包无法加载**
-- 检查 `entry` 路径是否正确
-- 确认脚本文件包含有效的 `METADATA`
-- 查看应用日志获取详细错误信息
+**Problem 2: A subpackage cannot be loaded**
+- Check whether the `entry` path is correct
+- Confirm that the script file contains a valid `METADATA`
+- Check the application logs for detailed error information
 
-**问题 3：资源无法访问**
-- 检查资源 `key` 是否正确
-- 确认资源 `path` 在 ZIP 中存在
-- 验证资源文件没有损坏
+**Problem 3: A resource cannot be accessed**
+- Check whether the resource `key` is correct
+- Confirm that the resource `path` exists in the ZIP
+- Verify that the resource file is not corrupted
 
-**问题 4：UI 模块不显示**
-- 检查 `main.js` 是否导出 `registerToolPkg`
-- 检查是否调用了 `ToolPkg.registerToolboxUiModule(...)`
-- 确认 `runtime` 类型正确
-- 确认 `screen` 传的是已导入的模块函数（例如 `const ui = require(...).default`）
-- 验证 UI 脚本语法正确
+**Problem 4: A UI module is not displayed**
+- Check whether `main.js` exports `registerToolPkg`
+- Check whether `ToolPkg.registerToolboxUiModule(...)` was called
+- Confirm that the `runtime` type is correct
+- Confirm that `screen` is passed an imported module function (for example `const ui = require(...).default`)
+- Verify that the UI script syntax is correct
 
-**问题 5：注册命令/钩子报 `requires an exported ToolPkg function reference`**
-- 原因：传给 `function` 的处理函数没有从模块导出（传了未导出的局部函数或内联箭头函数）。
-- 修复：先把处理函数导出，再传入该导出引用：
+**Problem 5: Registering a command/hook reports `requires an exported ToolPkg function reference`**
+- Cause: the handler function passed to `function` was not exported from the module (a local function that was not exported, or an inline arrow function, was passed).
+- Fix: export the handler function first, then pass in that exported reference:
   ```javascript
   function onHello(event) { return { stdout: "hi" }; }
   exports.onHello = onHello;
   ToolPkg.registerCoreCommand({ id: "hello", name: "hello", function: onHello });
   ```
-- 箭头函数同样要先导出（`exports.onHello = (event) => { ... }`）再传入。
+- Arrow functions likewise must be exported first (`exports.onHello = (event) => { ... }`) and then passed in.
 
-### 10.2 调试技巧
+### 10.2 Debugging Tips
 
-1. 核验归档根目录包含 manifest，清单中每个入口、资源与模块文件存在。解析 JSON/HJSON 并检查 API 版本，不把外层目录误打入归档。
-2. 在导入后查看 `package show` 和 `package list` 的实际结果，核对工具名与真实启用状态。
-3. 用 `["log", "package"]`、`["log", "show"]` 和 `["log", "path"]` 查看当前 runtime 日志；不要依赖某个平台的日志命令。
-4. 将不确定的工具逻辑隔离成最小测试包，通过正式的导入与执行入口验证。日志保留原始错误，不通过猜字符串宣称成功。
+1. Verify that the archive root directory contains the manifest, and that every entry, resource, and module file in the manifest exists. Parse the JSON/HJSON and check the API version; do not mistakenly pack the outer directory into the archive.
+2. After importing, look at the actual results of `package show` and `package list`, and check the tool names against the real enabled status.
+3. Use `["log", "package"]`, `["log", "show"]`, and `["log", "path"]` to view the current runtime logs; do not rely on a log command from a particular platform.
+4. Isolate uncertain tool logic into a minimal test package, and verify it through the formal import and execution entry points. Keep the original error in the logs; do not claim success by guessing a string.
 
-### 10.3 同 ID 的迭代测试
+### 10.3 Same-ID Iterative Testing
 
-普通本地外部 `.toolpkg` 可使用同一个 `package import` 命令原地更新；这不提供任意同名包覆盖或通用热更新。完整步骤见 [当前版本插件创作流程](./PLUGIN_CREATION_WORKFLOW.md#5-同-id-的修改与更新)：
+An ordinary local external `.toolpkg` can be updated in place using the same `package import` command; this does not provide arbitrary same-name package overwriting or generic hot updating. For the complete steps, see the [Current-Version Plugin Creation Workflow](./PLUGIN_CREATION_WORKFLOW.md#5-modifications-and-updates-under-the-same-id):
 
-1. 完成新成品构建与归档核验，保存源码和需要保留的旧成品。
-2. 核对既有安装位置、容器与子包的名称及启用状态，并取得更新授权。
-3. 直接执行 `package import`，检查新版本导入结果；失败时核对旧版本回滚结果，保留错误，不自动删除重装。
-4. 确认原配置、安装位置及既有成员状态保持，新增子包仍关闭，再在对应应用场景重新测试。
+1. Complete the new finished product's build and archive verification, and save the source code and the old finished products that need to be kept.
+2. Check the existing installation location, and the names and enabled status of the container and subpackages, and obtain update authorization.
+3. Run `package import` directly, and check the new version's import result; if it fails, check the old version's rollback result, keep the error, and do not automatically delete and reinstall.
+4. Confirm that the original configuration, installation location, and existing member status are kept, that newly added subpackages are still disabled, and then test again in the corresponding application scenarios.
 
-ToolPkg 涉及 main、子包、UI、hook 与 provider 等上下文，单次执行一个函数不能替代安装与场景验证。任一步出现错误停止定位，不改包 id 或自动执行其他安装流程。
+A ToolPkg involves main, subpackage, UI, hook, provider, and other contexts; executing a single function once cannot replace installation and scenario verification. If an error occurs at any step, stop and locate it; do not change the package id or automatically run another installation flow.
 
-## 11. 按需查阅已安装插件
+## 11. Consulting Installed Plugins on Demand
 
-本套件不复制插件示例或维护归档文件索引。AI 从 `/operitapp/data/extensions/device/packages/` 与 `/operitapp/data/extensions/space/packages/` 自行列举用户安装的插件，并按需读取 `/operitapp/data/cache/toolpkg/` 中已有的 ToolPkg 缓存。缓存可能不存在或过期，应与实际安装文件核验，不能当作完整安装列表。
+This kit does not copy plugin examples or maintain an archive file index. AI lists the plugins the user has installed itself from `/operitapp/data/extensions/device/packages/` and `/operitapp/data/extensions/space/packages/`, and reads the ToolPkg caches already present in `/operitapp/data/cache/toolpkg/` as needed. A cache may not exist or may be stale, so it should be checked against the actual installed files and must not be treated as a complete installation list.
 
-需要查看某个归档而没有可读缓存时，只将选中的 `.toolpkg` 解压到独立临时目录，不覆盖运行缓存或批量解压其他包。按所选插件实际附带的 manifest、`package.json` 和源码确定构建方式；成品未附带源码时明确说明，不把它当作完整开发项目。完整步骤见 [插件创作流程](./PLUGIN_CREATION_WORKFLOW.md)。
+When an archive needs to be viewed and there is no readable cache, extract only the selected `.toolpkg` into a separate temporary directory; do not overwrite the runtime cache or bulk-extract other packages. Determine the build method from the manifest, `package.json`, and source code actually bundled with the selected plugin; when a finished product does not bundle source code, state that clearly, and do not treat it as a complete development project. For the complete steps, see the [Plugin Creation Workflow](./PLUGIN_CREATION_WORKFLOW.md).
 
-## 12. 参考资料
+## 12. References
 
-安装后的 Skill 可直接阅读：
+The installed Skill can be read directly:
 
-- [当前版本插件创作流程](./PLUGIN_CREATION_WORKFLOW.md)：环境核验、首次安装、同 ID 更新、测试与发布。
-- [脚本开发指南](./SCRIPT_DEV_GUIDE.md)：元数据、工具接口与 TypeScript 项目配置。
-- Skill 的 `types/v201/toolpkg.d.ts`、`types/v201/compose-dsl.d.ts` 和其他 `types/v201/*.d.ts`：当前公共接口。
+- [Current-Version Plugin Creation Workflow](./PLUGIN_CREATION_WORKFLOW.md): environment verification, first installation, same-ID updates, testing, and publishing.
+- [Script Development Guide](./SCRIPT_DEV_GUIDE.md): metadata, tool interfaces, and TypeScript project configuration.
+- The Skill's `types/v201/toolpkg.d.ts`, `types/v201/compose-dsl.d.ts`, and other `types/v201/*.d.ts`: the current public interfaces.
 
-贡献主项目时，对应 Rust 源码位于：
+When contributing to the main project, the corresponding Rust source code is located at:
 
-- `core/crates/command/core/src/commands/package.rs`：包命令。
-- `core/crates/tool/services/src/tools/packTool/RuntimePackageManager.rs`：运行时包管理。
-- `core/crates/plugin/sdk/src/toolpkg/ToolPkgParser.rs`：ToolPkg 解析。
-- `core/crates/runtime/application/build.rs`：内置包与 Skill 附件的资源嵌入。
+- `core/crates/command/core/src/commands/package.rs`: package commands.
+- `core/crates/tool/services/src/tools/packTool/RuntimePackageManager.rs`: runtime package management.
+- `core/crates/plugin/sdk/src/toolpkg/ToolPkgParser.rs`: ToolPkg parsing.
+- `core/crates/runtime/application/build.rs`: resource embedding for built-in packages and Skill attachments.
 
-## 13. 更新日志
+## 13. Changelog
 
 ### v1.0.0 (2024-02-14)
-- 初始版本
-- 支持子包、UI 模块、资源文件
-- 支持多语言
-- 提供 Compose DSL UI 框架
+- Initial version
+- Support for subpackages, UI modules, and resource files
+- Multilingual support
+- Provides the Compose DSL UI framework
 
 
-## 桌面小部件与通用悬浮窗
+## Desktop Widgets and General Floating Windows
 
-`ToolPkg.registerDesktopWidget` 是桌面小部件注册接口。桌宠和其他实时悬浮工具使用独立的 `ToolPkg.ui.floatingWindows` 窗口控制接口，内容复用已注册的 Compose UI 路由。方法、平台能力、权限与生命周期见 [通用悬浮窗](../FLOATING_WINDOWS.md)。
+`ToolPkg.registerDesktopWidget` is the desktop widget registration interface. Desktop pets and other real-time floating tools use the separate `ToolPkg.ui.floatingWindows` window control interface, with content reusing already registered Compose UI routes. For methods, platform capabilities, permissions, and lifecycle, see [General Floating Windows](../FLOATING_WINDOWS.md).
 
-工具审批界面可用 `ToolPkg.registerToolPermissionHook({ id, function })` 监听
-`requests_changed`，直接读取 `event.eventPayload.requests`；也可用独立于 UI 的
-`ToolPkg.toolPermissions.list()` 查询当前待审批请求。
-在用户点击时调用 `ToolPkg.toolPermissions.respond(chatId, requestId, result)`，
-`result` 为 `allow`、`deny` 或 `allow_session`；持续批准按当前 runtime 运行范围生效。
-审批插件必须已启用且注册该 hook。聊天内卡片和插件共用请求，首次成功处理后同步移除，
-取消和超时同样通知。完整契约见 [工具审批呈现接口](../TOOL_PERMISSIONS.md)。
+The tool approval UI can use `ToolPkg.registerToolPermissionHook({ id, function })` to listen for
+`requests_changed` and read `event.eventPayload.requests` directly; it can also use
+`ToolPkg.toolPermissions.list()`, which is independent of the UI, to query the current pending approval requests.
+When the user clicks, call `ToolPkg.toolPermissions.respond(chatId, requestId, result)`,
+where `result` is `allow`, `deny`, or `allow_session`; a continuing approval takes effect within the current runtime run scope.
+An approval plugin must be enabled and have registered that hook. Chat cards and plugins share requests, and after the first successful handling they are removed in sync,
+with cancellation and timeout notified the same way. For the complete contract, see [Tool Approval Presentation Interface](../TOOL_PERMISSIONS.md).

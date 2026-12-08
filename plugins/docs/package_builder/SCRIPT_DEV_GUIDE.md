@@ -1,58 +1,58 @@
-# 脚本开发指南
+# Script Development Guide
 
-## 1. 简介
+## 1. Introduction
 
-本文档旨在为开发者提供关于如何编写、构建和维护自动化脚本的全面指南。**这些脚本旨在作为强大的工具，被导入到 Operit AI 智能助手中，并由 AI 根据用户指令进行调用，从而极大地扩展应用的功能边界。** 这些脚本基于一个强大的框架，提供了一系列用于设备控制、UI自动化、网络请求和文件操作的工具。
+This document aims to provide developers with a comprehensive guide to writing, building, and maintaining automation scripts. **These scripts are intended to serve as powerful tools that are imported into the Operit AI assistant and invoked by AI according to user instructions, greatly extending the application's functional boundaries.** These scripts are based on a powerful framework that provides a series of tools for device control, UI automation, network requests, and file operations.
 
-脚本主要使用 **TypeScript** 编写，以利用其强大的类型系统，但也可以使用原生 JavaScript (ES6+)。
+Scripts are mainly written in **TypeScript** to take advantage of its powerful type system, but native JavaScript (ES6+) can also be used.
 
-## ToolPkg API 版本与跨平台要求
+## ToolPkg API Version and Cross-Platform Requirements
 
-Operit2 的 ToolPkg API 支持版本为 `2.0.0` 和 `2.0.1`；对 `1.0.0` 和 `1.0.1` 的加载支持并不完整。Operit1 完整支持 ToolPkg API `1.0.0` 和 `1.0.1`，这两个版本主要面向 Android，是旧版 API 形式。
+The ToolPkg API versions supported by Operit2 are `2.0.0` and `2.0.1`; loading support for `1.0.0` and `1.0.1` is incomplete. Operit1 fully supports ToolPkg API `1.0.0` and `1.0.1`, which are mainly aimed at Android and are the older API form.
 
-在 Operit2 创建插件时显式填写 `"api_version": "2.0.1"`：ToolPkg 写在 manifest 中，独立脚本包写在 `METADATA` 根对象中（JSON/HJSON 脚本包写在元数据根对象中）。接口以随 Operit 插件开发套件携带的当前版本类型为准。省略该字段的脚本包与 ToolPkg 一律按 `1.0.0` 兼容契约解析和执行；支持显式声明 `1.0.0`、`1.0.1`、`2.0.0`、`2.0.1`，其他版本或非字符串值会被拒绝。ToolPkg 内的子包使用所属 manifest 的版本。不能仅改版本号就把旧 Android 插件视为已完成迁移；需要检查实际接口与平台行为。
+When creating a plugin in Operit2, explicitly fill in `"api_version": "2.0.1"`: for a ToolPkg it goes in the manifest, and for a standalone script package it goes in the `METADATA` root object (for JSON/HJSON script packages, in the metadata root object). The interfaces are governed by the current version of the types shipped with the Operit Plugin Development Kit. A script package or ToolPkg that omits this field is parsed and executed under the `1.0.0` compatibility contract throughout; explicit declarations of `1.0.0`, `1.0.1`, `2.0.0`, and `2.0.1` are supported, and other versions or non-string values are rejected. Subpackages inside a ToolPkg use the version of their manifest. Changing only the version number does not count as having finished migrating an old Android plugin; the actual interfaces and platform behavior need to be checked.
 
-ToolPkg API `2.0.0` 面向多平台开发，基本所有公共接口都通过统一 host 能力提供跨平台兼容。常规功能直接使用当前版本接口即可，不必为每个平台重复实现。作者仍需注重跨平台兼容性：遇到平台特异接口时，明确其适用范围，考虑并验证其他平台的安装、界面与核心功能；不能把某个平台的专用能力当作所有平台都具备的接口。
+ToolPkg API `2.0.0` is aimed at multi-platform development, and almost all public interfaces provide cross-platform compatibility through unified host capabilities. For ordinary features, just use the current version's interfaces directly; there is no need to implement them again for each platform. Authors still need to pay attention to cross-platform compatibility: when they encounter a platform-specific interface, they should state its applicable scope clearly, and consider and verify installation, UI, and core functionality on other platforms; a capability specific to one platform must not be treated as an interface available on all platforms.
 
-## 2. 快速上手
+## 2. Quick Start
 
-**📝 最简单的方式：直接编写 JavaScript**
+**📝 The simplest way: write JavaScript directly**
 
-如果你只是想快速编写脚本，不想配置任何环境，可以直接创建 `.js` 文件并编写 JavaScript 代码。不需要安装 TypeScript、不需要编译，只需要一个文本编辑器即可。参考第 4 章的脚本结构 中的代码结构，去掉类型标注即可。
+If you just want to write a script quickly and do not want to configure any environment, you can create a `.js` file directly and write JavaScript code. There is no need to install TypeScript and no need to compile; only a text editor is needed. Refer to the code structure in Chapter 4, "Script Structure", and remove the type annotations.
 
-**开发环境与市场发布是两件独立的事：**
+**The development environment and marketplace publishing are two separate matters:**
 
-*   **在 Operit 项目中开发**：适合修改主项目、内置示例或宿主能力。
-*   **维护独立插件项目**：适合需要长期维护源码、构建脚本、版本和 Git 历史的作者。
+*   **Developing in the Operit project**: suitable for modifying the main project, built-in examples, or host capabilities.
+*   **Maintaining a standalone plugin project**: suitable for authors who need to maintain source code, build scripts, versions, and Git history over the long term.
 
-无论使用哪种开发环境，市场发布都可以选择直接上传当前本地包，或引用作者自己 GitHub Release 中已经上传的资产。
-
----
-
-## 发布到插件市场
-
-市场发布支持两条路线，它们对应不同的维护方式：
-
-1. **直接发布本地插件**：选择当前已构建的脚本包或 `.toolpkg`，在发布页面选择“直接发布本地插件”，填写市场资料并提交。此路线只要求完成当前包的构建和核对；Operit 会在当前 GitHub 账号的 `OperitForge` 仓库创建或更新 Release，用于保存该发布资产。
-2. **引用 GitHub Release 资产**：适合长期维护独立插件仓库的作者。先在自己的仓库构建插件、整理提交和 tag、创建 GitHub Release 并上传最终资产；再在 Operit 中选择同一份本地插件，选择“引用 GitHub Release 资产”，填写仓库链接并选择 Release 与资产名称。
-
-引用 Release 时，Operit 会下载所选资产并与当前本地插件计算 SHA-256 比对；市场服务还会确认该 Release 的创建者就是当前 Operit 登录的 GitHub 账号。Release 正文属于作者自己的版本说明，不需要添加 Operit proof、签名文本或其他平台专用内容。
-
-当用户只希望完成当前版本发布时，AI 只需协助构建最终包并指导其使用发布页面。选择独立仓库路线时，AI 应持续协助维护源码、manifest、构建脚本、依赖清单、`.gitignore`、README、许可证、提交和 Release。公开仓库可以独立分享、协作和获得 star；市场条目只是额外的分发入口，公开程度与许可证必须由作者决定。
+Whichever development environment is used, marketplace publishing can choose either to upload the current local package directly, or to reference an asset already uploaded in the author's own GitHub Release.
 
 ---
 
-### 2.1. 当前版本开发入口
+## Publishing to the Plugin Marketplace
 
-从包管理的“快速创作你的插件”开始时，应用准备 Operit 插件开发套件 与 operit_editor，并把需求填入聊天草稿。用户发送草稿后，由 AI 与用户协作开发；不是按钮自动生成或安装成品。
+Marketplace publishing supports two routes, which correspond to different maintenance approaches:
 
-先阅读 [当前版本插件创作流程](./PLUGIN_CREATION_WORKFLOW.md)。通过 `["skill", "show", "PackageBuilder"]` 读取真实 Skill 目录，检查终端 host 与可写文件位置，确定 `<dev_root>`。所有平台都使用现有 host API；不固定到某个平台的下载目录。
+1. **Publish a local plugin directly**: select the currently built script package or `.toolpkg`, choose "Publish a local plugin directly" on the publishing page, fill in the marketplace details, and submit. This route only requires completing the build and checking of the current package; Operit creates or updates a Release in the `OperitForge` repository under the current GitHub account, to hold that published asset.
+2. **Reference a GitHub Release asset**: suitable for authors who maintain a standalone plugin repository over the long term. First build the plugin in your own repository, organize the commits and tag, create a GitHub Release, and upload the final asset; then in Operit select the same local plugin, choose "Reference a GitHub Release asset", fill in the repository link, and select the Release and asset name.
 
-独立插件项目放在 `<dev_root>/<package_id>/`，将 Skill 的 `types/` 完整复制到 `<dev_root>/types/`。贡献 Operit 主项目时，脚本源码位于 `plugins/packages/buildin/` 或 `plugins/packages/external/`；不要把 Skill 内的示例副本当作应用已经安装的包。
+When referencing a Release, Operit downloads the selected asset and compares its SHA-256 with the current local plugin; the marketplace service also confirms that the creator of that Release is the GitHub account currently logged in to Operit. The Release body is the author's own version notes, and does not need an Operit proof, signature text, or other platform-specific content added.
 
-### 2.2. TypeScript 项目配置
+When the user only wants to complete publishing the current version, AI only needs to help build the final package and guide them through using the publishing page. When the standalone repository route is chosen, AI should keep helping maintain the source code, manifest, build scripts, dependency list, `.gitignore`, README, license, commits, and Releases. A public repository can be shared independently, collaborated on, and starred; the marketplace entry is only an additional distribution entry point, and the degree of publicity and the license must be decided by the author.
 
-确认当前终端具备可用的 Node.js、包管理器和 TypeScript 编译器后，在包项目中声明开发依赖及构建命令。安装开发依赖只影响项目构建；它不向 QuickJS 注入 Node.js 模块。
+---
+
+### 2.1. The Current-Version Development Entry Point
+
+Starting from "Quickly create your plugin" in package management, the application prepares the Operit Plugin Development Kit and operit_editor, and fills the requirement into a chat draft. After the user sends the draft, AI collaborates with the user on development; it is not the button automatically generating or installing a finished product.
+
+First read the [Current-Version Plugin Creation Workflow](./PLUGIN_CREATION_WORKFLOW.md). Read the real Skill directory via `["skill", "show", "PackageBuilder"]`, check the terminal host and writable file locations, and determine `<dev_root>`. All platforms use the existing host APIs; do not pin the work to the download directory of a particular platform.
+
+A standalone plugin project goes in `<dev_root>/<package_id>/`; copy the Skill's `types/` in full to `<dev_root>/types/`. When contributing to the main Operit project, script source code is located in `plugins/packages/buildin/` or `plugins/packages/external/`; do not treat the example copies inside the Skill as packages the application has already installed.
+
+### 2.2. TypeScript Project Configuration
+
+After confirming that the current terminal has a usable Node.js, package manager, and TypeScript compiler, declare the development dependencies and build command in the package project. Installing development dependencies only affects the project build; it does not inject Node.js modules into QuickJS.
 
 ```json
 {
@@ -66,7 +66,7 @@ ToolPkg API `2.0.0` 面向多平台开发，基本所有公共接口都通过统
 }
 ```
 
-`tsconfig.json` 示例适用于以下结构：`<dev_root>/types/` 与 `<dev_root>/<package_id>/src/`。ToolPkg 的 main、子包、UI 等编译入口按项目需要放在 `src/` 下，manifest 路径对应 `dist/` 中的产物。
+The `tsconfig.json` example applies to the following structure: `<dev_root>/types/` and `<dev_root>/<package_id>/src/`. For a ToolPkg, the main, subpackage, UI, and other compilation entry points go under `src/` as the project requires, and the manifest paths correspond to the artifacts in `dist/`.
 
 ```json
 {
@@ -87,16 +87,16 @@ ToolPkg API `2.0.0` 面向多平台开发，基本所有公共接口都通过统
 }
 ```
 
-- CommonJS 对应当前运行时模块加载方式；不能把构建时使用的 Node.js 当作脚本执行宿主。
-- `lib` 不引入浏览器 DOM；全局 `Tools`、`console` 等声明由随 Skill 携带的类型提供。
-- `include` 纳入完整平台声明。`src/` 内三斜线引用的相对路径为 `../../types/v201/index.d.ts`。
-- 确认真实编译器可用后执行项目声明的构建命令，例如 `npm run build`。检查退出码与 `dist/` 文件，不根据命令已提交宣称构建成功。
+- CommonJS corresponds to the current runtime module loading method; do not treat the Node.js used at build time as the script execution host.
+- `lib` does not bring in the browser DOM; the global `Tools`, `console`, and other declarations are provided by the types shipped with the Skill.
+- `include` brings in the complete platform declarations. The relative path for the triple-slash reference inside `src/` is `../../types/v201/index.d.ts`.
+- After confirming that a real compiler is available, run the build command declared by the project, for example `npm run build`. Check the exit code and the `dist/` files; do not claim the build succeeded merely because the command was submitted.
 
-### 2.3. 第一个包的安装与执行
+### 2.3. Installing and Executing the First Package
 
-在 `<dev_root>/<package_id>/src/my_new_script.ts` 按第 4 章写入 `METADATA` 和导出函数，构建得到 `dist/my_new_script.js`。单文件 JS 包直接导入编译成品；ToolPkg 按格式指南打包后导入。
+Write `METADATA` and the exported functions in `<dev_root>/<package_id>/src/my_new_script.ts` as described in Chapter 4, and build to get `dist/my_new_script.js`. A single-file JS package is imported directly as its compiled finished product; a ToolPkg is imported after being packaged according to the format guide.
 
-以下是系统工具 `execute_cli_command` 的参数数组，路径须替换为当前 runtime FileSystemHost 可读的真实成品路径：
+The following are argument arrays for the system tool `execute_cli_command`; the paths must be replaced with the real finished-product paths readable by the current runtime FileSystemHost:
 
 ```json
 ["package", "import", "<artifact_host_path>"]
@@ -107,17 +107,17 @@ ToolPkg API `2.0.0` 面向多平台开发，基本所有公共接口都通过统
 ["log", "package"]
 ```
 
-名称与导出函数来自第 4 章示例。实际项目使用导入结果与 `package show` 返回的名称。核对 `package list` 的真实启用状态与执行返回内容。独立脚本仍拒绝同名重新导入；普通本地 `.toolpkg` 的同 ID 更新按 [创作流程第 5 节](./PLUGIN_CREATION_WORKFLOW.md#5-同-id-的修改与更新) 完成明确授权的导入与验证。
+The names and exported functions come from the example in Chapter 4. In a real project, use the names returned by the import result and `package show`. Check the real enabled status in `package list` and the content returned by execution. Standalone scripts still reject re-import under the same name; for an ordinary local `.toolpkg`, same-ID updates are done by completing an explicitly authorized import and verification as described in [Creation Workflow, Section 5](./PLUGIN_CREATION_WORKFLOW.md#5-modifications-and-updates-under-the-same-id).
 
-## 3. 核心概念
+## 3. Core Concepts
 
-在开始编写脚本之前，理解以下几个核心概念非常重要：
+Before you start writing scripts, it is very important to understand the following core concepts:
 
-### 3.1. 脚本元数据 (METADATA)
+### 3.1. Script Metadata (METADATA)
 
-每个脚本文件的开头都必须包含一个 `/* METADATA ... */` 注释块。这个块定义了脚本的名称、描述、分类以及最重要的——它所提供的工具。**这块元数据是 Operit AI 理解并调用你所编写功能的唯一途径。AI 会解析 `METADATA` 中的信息，将其作为可用的“工具”呈现给大语言模型（LLM），从而实现通过自然语言指令来执行复杂脚本的能力。**
+Every script file must begin with a `/* METADATA ... */` comment block. This block defines the script's name, description, category, and most importantly, the tools it provides. **This metadata block is the only way Operit AI understands and invokes the functionality you write. AI parses the information in `METADATA` and presents it to the large language model (LLM) as available "tools", making it possible to execute complex scripts through natural-language instructions.**
 
-**示例：**（元数据结构示意；具体插件实现按创作流程中的 VFS 路径查阅当前已安装包）
+**Example:** (a sketch of the metadata structure; for the actual plugin implementation, consult the currently installed packages via the VFS paths in the creation workflow)
 
 ```typescript
 /*
@@ -153,96 +153,96 @@ METADATA
 */
 ```
 
--   `name`: 脚本的唯一标识符。
--   `api_version`: 脚本包 API 契约版本。新建脚本包填写 `"2.0.1"`；省略时默认 `"1.0.0"` 并启用 v1 兼容适配。不要与插件自身的发布版本混用。
--   `display_name`: （可选，推荐）用于界面显示的名称。不会影响脚本 ID；脚本 ID 仍由 `name` 决定。支持字符串或多语言对象（见 3.1.2）。
--   `description`: 对脚本功能的详细描述。
--   `author`: （可选）作者信息，支持单个字符串或字符串数组。
--   `category`: （可选）脚本分类，用于在工具列表中分组和检索。未填写或为空时，系统会自动归类为 `Other`（见 3.1.3）。
--   `env`: （可选）字符串数组，声明该脚本/包运行时依赖的环境变量名称，例如各类 API Key。应用会根据这里列出的键在“环境配置”界面中展示对应的输入项，并在激活包前校验这些变量是否已经配置。
--   `tools`: 一个数组，定义了该脚本暴露给外部调用的所有工具（函数）。
-    -   `name`: 工具的函数名。
-    -   `description`: 工具功能的描述。
-    -   `parameters`: 工具接受的参数列表，每个参数都应定义 `name`, `description`, `type`, 和 `required`。
-    -   `advice`: （可选）标记“仅提示/说明”的工具（如 usage_advice / workflow_guide）。
-        -   `advice: true` 时，该工具不要求在脚本中有同名函数实现。
-        -   应用于纯提示/规则说明场景，运行时会跳过“工具不存在”的校验。
+-   `name`: the script's unique identifier.
+-   `api_version`: the script package API contract version. For a new script package, fill in `"2.0.1"`; when omitted it defaults to `"1.0.0"` and enables the v1 compatibility adapter. Do not confuse it with the plugin's own release version.
+-   `display_name`: (optional, recommended) the name used for display in the UI. It does not affect the script ID; the script ID is still determined by `name`. It supports a string or a multilingual object (see 3.1.2).
+-   `description`: a detailed description of the script's functionality.
+-   `author`: (optional) author information, supporting a single string or an array of strings.
+-   `category`: (optional) the script category, used for grouping and retrieval in the tool list. When not filled in or empty, the system automatically categorizes it as `Other` (see 3.1.3).
+-   `env`: (optional) an array of strings declaring the names of the environment variables the script/package depends on at runtime, for example various API keys. The application displays corresponding input items in the "Environment Configuration" UI based on the keys listed here, and checks before activating the package whether those variables have already been configured.
+-   `tools`: an array defining all the tools (functions) the script exposes for external calls.
+    -   `name`: the tool's function name.
+    -   `description`: a description of the tool's functionality.
+    -   `parameters`: the list of parameters the tool accepts; each parameter should define `name`, `description`, `type`, and `required`.
+    -   `advice`: (optional) marks a tool as "advice/instructions only" (such as usage_advice / workflow_guide).
+        -   When `advice: true`, the tool does not require a same-named function implementation in the script.
+        -   Applies to pure advice/rule-description scenarios; at runtime the "tool does not exist" check is skipped.
 
-### 3.1.1. 动态工具集：`states`
+### 3.1.1. Dynamic Tool Sets: `states`
 
-当同一个脚本在不同设备能力/权限等级下需要暴露不同工具集（或同名工具需要不同的说明/参数约束）时，可以在 `METADATA` 中使用 `states` 字段。
+When the same script needs to expose different tool sets under different device capabilities/permission levels (or the same-named tool needs different descriptions/parameter constraints), you can use the `states` field in `METADATA`.
 
-`states` 为一个数组，每个元素是一个“状态”（State）。系统会根据运行时能力（capabilities）按顺序评估每个 state 的 `condition`，选择第一个为 `true` 的 state 并激活。
+`states` is an array, and each element is a "state". The system evaluates each state's `condition` in order according to the runtime capabilities, and selects and activates the first state whose condition is `true`.
 
-#### State 结构
+#### State Structure
 
--   `id`: 状态 ID（字符串），用于脚本侧识别当前状态。
--   `condition`: 条件表达式（字符串），使用“类 JS”布尔表达式语法。
--   `inheritTools`: 是否继承顶层 `tools`（布尔值）。
--   `excludeTools`: 需要从继承工具中排除的工具名列表（字符串数组）。
--   `tools`: 该 state 额外提供的工具列表（同 `tools` 的元素结构）。如果与继承工具同名，则覆盖其定义。
+-   `id`: the state ID (string), used on the script side to identify the current state.
+-   `condition`: a condition expression (string), using a "JS-like" boolean expression syntax.
+-   `inheritTools`: whether to inherit the top-level `tools` (boolean).
+-   `excludeTools`: a list of tool names to exclude from the inherited tools (string array).
+-   `tools`: the list of tools additionally provided by this state (same element structure as `tools`). If a tool has the same name as an inherited tool, it overrides that definition.
 
-#### 选择规则
+#### Selection Rules
 
--   若 `states` 为空：使用顶层 `tools`。
--   若 `states` 非空：从上到下找第一个满足 `condition` 的 state。
-    -   找不到任何匹配：回退到顶层 `tools`。
+-   If `states` is empty: use the top-level `tools`.
+-   If `states` is non-empty: look from top to bottom for the first state whose `condition` is satisfied.
+    -   If no match is found: fall back to the top-level `tools`.
 
-#### 合并规则
+#### Merging Rules
 
--   当 `inheritTools=true`：以顶层 `tools` 为基底。
--   先应用 `excludeTools` 删除指定工具。
--   再将 state 的 `tools` 合并进来（同名覆盖，不同名新增）。
+-   When `inheritTools=true`: start from the top-level `tools` as the base.
+-   First apply `excludeTools` to remove the specified tools.
+-   Then merge in the state's `tools` (same name overrides, different name adds).
 
-#### Condition 语法（简述）
+#### Condition Syntax (Summary)
 
--   字面量：`true` / `false` / `null`
--   逻辑：`!` / `&&` / `||`
--   比较：`==` / `!=` / `>` / `>=` / `<` / `<=`
--   成员测试：`in`（示例：`android.permission_level in ['ADMIN','ROOT']`）
--   括号：`(...)`
--   数组字面量：`[...]`
+-   Literals: `true` / `false` / `null`
+-   Logic: `!` / `&&` / `||`
+-   Comparison: `==` / `!=` / `>` / `>=` / `<` / `<=`
+-   Membership test: `in` (example: `android.permission_level in ['ADMIN','ROOT']`)
+-   Parentheses: `(...)`
+-   Array literals: `[...]`
 
-#### 可用 capability key（内置）
+#### Available Capability Keys (Built In)
 
--   `platform.name`: 当前运行平台名称（如 `windows` / `linux` / `android` / `macos`）
--   `platform.windows`: 当前运行平台是否为 Windows（boolean）
--   `platform.linux`: 当前运行平台是否为 Linux（boolean）
--   `platform.android`: 当前运行平台是否为 Android（boolean）
--   `platform.macos`: 当前运行平台是否为 macOS（boolean）
--   `platform.ios`: 当前运行平台是否为 iOS（boolean）
--   `ui.virtual_display`: 是否具备虚拟屏能力（boolean）
--   `android.permission_level`: 权限等级（enum，会以字符串形式参与比较）
--   `android.shizuku_available`: Shizuku 是否可用（boolean）
--   `ui.shower_display`: Shower 虚拟屏是否可用（boolean）
+-   `platform.name`: the name of the current platform (such as `windows` / `linux` / `android` / `macos`)
+-   `platform.windows`: whether the current platform is Windows (boolean)
+-   `platform.linux`: whether the current platform is Linux (boolean)
+-   `platform.android`: whether the current platform is Android (boolean)
+-   `platform.macos`: whether the current platform is macOS (boolean)
+-   `platform.ios`: whether the current platform is iOS (boolean)
+-   `ui.virtual_display`: whether virtual screen capability is available (boolean)
+-   `android.permission_level`: the permission level (enum, participating in comparisons as a string)
+-   `android.shizuku_available`: whether Shizuku is available (boolean)
+-   `ui.shower_display`: whether the Shower virtual screen is available (boolean)
 
-#### 脚本侧获取当前 state
+#### Getting the Current State on the Script Side
 
-运行时会向脚本环境提供全局函数 `getState(): string`，返回当前激活的 state 的 `id`。
+At runtime, the global function `getState(): string` is provided to the script environment, returning the `id` of the currently active state.
 
-#### 脚本侧获取当前语言
+#### Getting the Current Language on the Script Side
 
-运行时会向脚本环境提供全局函数 `getLang(): string`，返回当前使用的语言代码（如 `zh` / `en`）。若语言不可用则返回 `en`。
+At runtime, the global function `getLang(): string` is provided to the script environment, returning the language code currently in use (such as `zh` / `en`). If the language is unavailable, it returns `en`.
 
-### 3.1.2. 文本字段的双语/多语（LocalizedText）
+### 3.1.2. Bilingual/Multilingual Text Fields (LocalizedText)
 
-在 `METADATA` 中，以下文本字段都支持“单语字符串”或“多语对象”两种写法：
+In `METADATA`, the following text fields all support two forms, a "single-language string" or a "multilingual object":
 
--   包级：`display_name`
--   包级：`description`
--   工具级：`tools[].description`
--   参数级：`tools[].parameters[].description`
--   环境变量（若使用对象格式 env 声明）：`env[].description`
+-   Package level: `display_name`
+-   Package level: `description`
+-   Tool level: `tools[].description`
+-   Parameter level: `tools[].parameters[].description`
+-   Environment variables (when using the object form of env declarations): `env[].description`
 
-#### 两种写法
+#### The Two Forms
 
-1) **单语（字符串）**
+1) **Single language (string)**
 
 ```json
 "description": "一个简短描述"
 ```
 
-2) **双语/多语（对象）**
+2) **Bilingual/multilingual (object)**
 
 ```json
 "description": {
@@ -252,16 +252,16 @@ METADATA
 }
 ```
 
-#### 语言 Key 的选择与回退
+#### Language Key Selection and Fallback
 
-运行时会根据系统语言做选择，优先级大致为：
+At runtime, the choice is made according to the system language, with roughly this priority:
 
--   优先匹配完整语言标签（如 `zh-CN`、`en-US`，含大小写变体）
--   再匹配语言代码（如 `zh`、`en`）
--   再回退到 `default`
--   若仍未匹配到，则回退为对象中的任意一个值
+-   First match the full language tag (such as `zh-CN`, `en-US`, including case variants)
+-   Then match the language code (such as `zh`, `en`)
+-   Then fall back to `default`
+-   If still no match, fall back to any one value in the object
 
-#### 示例（包/工具/参数/环境变量同时双语）
+#### Example (Package/Tool/Parameter/Environment Variable Bilingual at the Same Time)
 
 ```typescript
 /*
@@ -317,21 +317,21 @@ METADATA
 */
 ```
 
-### 3.1.3. `category` 字段规范
+### 3.1.3. The `category` Field Specification
 
-`category` 为 **可选字段**，类型为字符串，用于脚本分类展示与检索。建议直接复用当前已安装插件中已使用的分类，避免创建语义重复的新分类。
+`category` is an **optional field** of string type, used for script categorization display and retrieval. It is recommended to reuse categories already used in currently installed plugins directly, to avoid creating new categories that duplicate existing meanings.
 
 ```json
 "category": "Utility"
 ```
 
-当 `category` 缺失、为空字符串或仅包含空白字符时，解析阶段会自动归类为：
+When `category` is missing, an empty string, or contains only whitespace characters, it is automatically categorized during the parsing stage as:
 
 ```json
 "category": "Other"
 ```
 
-可参考的分类值（实际使用情况以已安装插件为准）：
+Reference category values (actual usage is governed by installed plugins):
 
 -   `Automatic`
 -   `Chat`
@@ -347,21 +347,21 @@ METADATA
 -   `System`
 -   `Utility`
 -   `Workflow`
--   `Other`（系统默认兜底分类）
+-   `Other` (the system default fallback category)
 
-### 3.3. 使用内置工具 (Tools)
+### 3.3. Using Built-in Tools (Tools)
 
-平台提供了一个全局的 `Tools` 对象，它包含了所有与底层系统交互的API。这些API被分类到不同的命名空间下:
+The platform provides a global `Tools` object containing all APIs for interacting with the underlying system. These APIs are grouped into different namespaces:
 
--   `Tools.System`: 系统级操作，如 `sleep()`, `startApp()`, `stopApp()`。
--   `Tools.UI`: UI自动化操作，如 `getPageInfo()`, `pressKey()`, `swipe()`, `setText()`。
--   `Tools.Files`: 文件系统操作，如 `read()`, `write()`, `list()`。
--   `Tools.Network`: 网络请求，如 `httpGet()`, `httpPost()`。
--   `UINode`: 用于表示和操作UI元素的类。
+-   `Tools.System`: system-level operations, such as `sleep()`, `startApp()`, `stopApp()`.
+-   `Tools.UI`: UI automation operations, such as `getPageInfo()`, `pressKey()`, `swipe()`, `setText()`.
+-   `Tools.Files`: file system operations, such as `read()`, `write()`, `list()`.
+-   `Tools.Network`: network requests, such as `httpGet()`, `httpPost()`.
+-   `UINode`: a class for representing and operating on UI elements.
 
-所有这些工具函数都是**异步**的，调用时必须使用 `await`。
+All of these tool functions are **asynchronous** and must be called with `await`.
 
-**示例：**
+**Example:**
 ```typescript
 // 等待3秒
 await Tools.System.sleep(3000);
@@ -373,53 +373,53 @@ const pageInfo = await Tools.UI.getPageInfo();
 await Tools.UI.swipe(540, 1800, 540, 900);
 ```
 
-### 3.4. Java/Kotlin 类桥接 (Java Bridge)
+### 3.4. Java/Kotlin Class Bridging (Java Bridge)
 
-Java/Kotlin Bridge 是需要对应 host 实现支持的专用能力，类型声明不代表每个平台都能调用 Java 或 Android 类。全平台插件的文件、网络和终端操作应使用统一 `Tools` 与 host API，不要用 Java Bridge 替代这些抽象。以下示例仅说明已提供 Java Bridge 的宿主上的调用契约。
+The Java/Kotlin Bridge is a specialized capability that requires the corresponding host implementation to support it; the type declarations do not mean every platform can call Java or Android classes. For cross-platform plugins, file, network, and terminal operations should use the unified `Tools` and host APIs, and the Java Bridge should not be used to replace those abstractions. The examples below only describe the calling contract on a host that already provides the Java Bridge.
 
-这套能力适用于：
+This capability is suitable for:
 
--   直接访问 Android SDK 类（如 `android.os.Build`、`android.os.SystemClock`）。
--   调用宿主应用暴露的类与单例对象。
--   在脚本中实现 Java 接口回调（如 `Runnable`、`Callable`、Listener）。
+-   Directly accessing Android SDK classes (such as `android.os.Build`, `android.os.SystemClock`).
+-   Calling classes and singleton objects exposed by the host application.
+-   Implementing Java interface callbacks in scripts (such as `Runnable`, `Callable`, listeners).
 
-#### 3.4.1. 插件入口与 host 边界
+#### 3.4.1. Plugin Entry Point and Host Boundary
 
-插件使用 `Java` / `Kotlin` API；`Kotlin` 是 `Java` 的同义别名。
-参数与返回值通过结构化 host 绑定传递，插件不应调用内部 `__operitNativeJava*` 函数，
-也不需要编码参数 JSON、解析结果文本或管理对象句柄。
-只有 host 明确实现的能力可执行；未实现的操作直接报错。
+Plugins use the `Java` / `Kotlin` APIs; `Kotlin` is a synonym alias for `Java`.
+Parameters and return values are passed through structured host bindings, and plugins should not call internal `__operitNativeJava*` functions,
+nor do they need to encode parameter JSON, parse result text, or manage object handles.
+Only capabilities the host explicitly implements can execute; unimplemented operations fail directly with an error.
 
-#### 3.4.2. 高层 API 常用能力
+#### 3.4.2. Common Capabilities of the High-Level API
 
--   类获取：
-    -   语法糖（推荐）：`Java.java.lang.StringBuilder`、`Java.android.os.Build.VERSION`、`Java.android.app.AlertDialog.Builder`
-    -   兼容写法：`Java.type("java.lang.StringBuilder")`
-    -   别名：`Java.use(...)` / `Java.importClass(...)`
--   包链访问：`Java.java.lang.System.currentTimeMillis()`
--   静态调用：`Java.callStatic(className, methodName, ...args)`
--   异步挂起调用：`Java.callSuspend(className, methodName, ...args)`（返回 Promise）
--   构造实例：`Java.newInstance(className, ...args)` 或 `new Java.java.util.ArrayList()`
--   接口实现：
-    -   `Java.implement(interfaceNameOrNames, impl)`（支持字符串接口名或 `Java.xxx` 类代理）
-    -   `Java.proxy(interfaceNameOrNames, impl)`（`implement` 别名）
-    -   **语法糖**：当 Java/Kotlin 方法参数为接口类型时，可直接传 JS 函数/对象，桥接会自动推断接口并创建代理（无需显式 `implement`）
--   生命周期管理：
-    -   Java 实例 handle 与 JS 接口回调都由运行时自动管理，无需手动释放脚本侧回调标记
+-   Getting a class:
+    -   Syntactic sugar (recommended): `Java.java.lang.StringBuilder`, `Java.android.os.Build.VERSION`, `Java.android.app.AlertDialog.Builder`
+    -   Compatible form: `Java.type("java.lang.StringBuilder")`
+    -   Aliases: `Java.use(...)` / `Java.importClass(...)`
+-   Package-chain access: `Java.java.lang.System.currentTimeMillis()`
+-   Static calls: `Java.callStatic(className, methodName, ...args)`
+-   Async suspend calls: `Java.callSuspend(className, methodName, ...args)` (returns a Promise)
+-   Constructing instances: `Java.newInstance(className, ...args)` or `new Java.java.util.ArrayList()`
+-   Implementing interfaces:
+    -   `Java.implement(interfaceNameOrNames, impl)` (supports a string interface name or a `Java.xxx` class proxy)
+    -   `Java.proxy(interfaceNameOrNames, impl)` (an alias for `implement`)
+    -   **Syntactic sugar**: when a Java/Kotlin method parameter is an interface type, you can pass a JS function/object directly, and the bridge automatically infers the interface and creates a proxy (no explicit `implement` needed)
+-   Lifecycle management:
+    -   Java instance handles and JS interface callbacks are both managed automatically by the runtime, with no need to manually release script-side callback markers
 
-#### 3.4.3. 句柄与生命周期建议
+#### 3.4.3. Handle and Lifecycle Recommendations
 
-Java 复杂对象跨桥接会被包装成“实例代理”（内部是 handle 句柄），建议：
+Java complex objects crossing the bridge are wrapped as "instance proxies" (internally handle handles). Recommendations:
 
--   `Java.implement` / `Java.proxy` 产生的回调标记不再需要手动释放；对应 Java 代理被 GC 后，运行时会自动解除当前 JS 回调注册。
--   Java 实例代理的 handle 解绑由运行时自动处理；业务脚本不再暴露 `obj.release()` / `Java.release(...)` / `Java.releaseAll()`。
--   运行时会在代理对象被 GC 后尝试解绑对应 handle，也会在引擎销毁时清理剩余句柄；GC 时机本身仍然是不确定的。
--   Java Bridge 实例默认推荐 `obj.methodName()` 动态语法糖；运行时会优先把实例成员按方法解释，尽量保证这种写法可用。
--   `obj.call('methodName', ...)` 仍可用于极少数字段/方法同名冲突，或在调试桥接问题时做显式调用。
--   `Java.implement(...)` / `Java.proxy(...)` 的 JS 回调会被调度回 QuickJS 运行时线程执行，而不是直接在 Java 调用方线程里执行；不要把它当成 JS 侧真正的多线程执行模型。
--   “Java 返回值会被归一化” 与 “显式构造 Java 对象” 是两件事：例如 Java 方法返回的 `JSONArray` / `JSONObject` / `Map` / `List` 会在 JS 侧按数组或 plain object 使用；但 `new Java.java.lang.StringBuilder()`、`new Java.java.util.ArrayList()` 这种显式构造结果本身仍然是 Java 实例代理。
+-   Callback markers produced by `Java.implement` / `Java.proxy` no longer need to be released manually; when the corresponding Java proxy is GC'd, the runtime automatically unregisters the current JS callback.
+-   Handle unbinding for Java instance proxies is handled automatically by the runtime; business scripts no longer expose `obj.release()` / `Java.release(...)` / `Java.releaseAll()`.
+-   The runtime attempts to unbind the corresponding handle after a proxy object is GC'd, and also cleans up remaining handles when the engine is destroyed; the timing of GC itself remains non-deterministic.
+-   For Java Bridge instances, the `obj.methodName()` dynamic syntactic sugar is recommended by default; the runtime prioritizes interpreting instance members as methods, to keep this form usable as much as possible.
+-   `obj.call('methodName', ...)` can still be used for the rare cases of field/method name conflicts, or when explicitly calling while debugging bridge issues.
+-   JS callbacks from `Java.implement(...)` / `Java.proxy(...)` are dispatched back to the QuickJS runtime thread for execution, rather than being executed directly on the Java caller's thread; do not treat this as a genuine multithreading execution model on the JS side.
+-   "Java return values are normalized" and "explicitly constructing Java objects" are two different things: for example, a `JSONArray` / `JSONObject` / `Map` / `List` returned by a Java method is used on the JS side as an array or plain object; but the result of explicit construction such as `new Java.java.lang.StringBuilder()` or `new Java.java.util.ArrayList()` is still itself a Java instance proxy.
 
-#### 3.4.4. 示例：包链语法 + 回调
+#### 3.4.4. Example: Package-Chain Syntax + Callback
 
 ```typescript
 const Thread = Java.java.lang.Thread;
@@ -436,7 +436,7 @@ worker.join(2000);
 console.log("runCount=", runCount);
 ```
 
-#### 3.4.5. 示例：Android 类与内部类
+#### 3.4.5. Example: Android Classes and Inner Classes
 
 ```typescript
 const Build = Java.android.os.Build;
@@ -447,25 +447,25 @@ console.log("brand=", String(Build.BRAND || ""));
 console.log("sdk=", Number(Version.SDK_INT));
 ```
 
-#### 3.4.6. 结构化参数与结果
+#### 3.4.6. Structured Parameters and Results
 
-高层 API 负责传递结构化参数、传播 host 异常并包装对象句柄。例如，
-当前运行时的应用上下文兼容对象可以直接调用已实现的方法：
+The high-level API is responsible for passing structured parameters, propagating host exceptions, and wrapping object handles. For example,
+the application context compatibility object of the current runtime can directly call methods that have already been implemented:
 
 ```typescript
 const context = Java.getApplicationContext();
 console.log(context.toString());
 ```
 
-返回字符串保持应用数据本身的含义，不会依据内容解析成错误对象。
-静态字段应显式使用 `getStatic` / `setStatic`，嵌套类应使用完整类名；
-不会通过捕获字段错误去猜测另一种成员调用方式。
+A returned string keeps the meaning of the application data itself, and is not parsed into an error object based on its content.
+Static fields should explicitly use `getStatic` / `setStatic`, and nested classes should use their full class name;
+there is no guessing of another member call form by catching a field error.
 
-TypeScript 开发引用 `types/v201/index.d.ts` 获取 `Java`、`Kotlin` 的类型提示。
+For TypeScript development, reference `types/v201/index.d.ts` to get type hints for `Java` and `Kotlin`.
 
-#### 3.4.7. 示例：suspend 调用（callback / Promise）
+#### 3.4.7. Example: suspend Calls (callback / Promise)
 
-`callSuspend` 用于调用 Kotlin `suspend` 方法，始终返回 `Promise`。
+`callSuspend` is used to call Kotlin `suspend` methods, and always returns a `Promise`.
 
 ```typescript
 const EnhancedAIService = Java.com.ai.assistance.operit.api.chat.EnhancedAIService;
@@ -478,17 +478,17 @@ const service = await EnhancedAIService.callSuspend(
 );
 ```
 
-## 4. 编写第一个脚本 (TypeScript)
+## 4. Writing Your First Script (TypeScript)
 
-推荐使用 TypeScript 来编写脚本，这样可以充分利用 `types/` 目录中提供的类型定义，获得更好的开发体验。
+Using TypeScript to write scripts is recommended, so you can make full use of the type definitions provided in the `types/` directory and get a better development experience.
 
-### 步骤 1: 创建 `.ts` 文件
+### Step 1: Create a `.ts` File
 
-在你选择的脚本目录下创建一个新的 `.ts` 文件，例如 `my_new_script.ts`。
+Create a new `.ts` file in the script directory of your choice, for example `my_new_script.ts`.
 
-### 步骤 2: 添加元数据
+### Step 2: Add Metadata
 
-在文件顶部添加 `METADATA` 块，定义你的脚本和工具。
+Add a `METADATA` block at the top of the file, defining your script and tools.
 
 ```typescript
 /*
@@ -516,9 +516,9 @@ METADATA
 */
 ```
 
-### 步骤 3: 编写主体逻辑
+### Step 3: Write the Main Logic
 
-导出名称与 `METADATA.tools[].name` 保持一致。直接返回真实工具结果，执行错误由当前运行时记录；不要把失败转换成成功返回。
+The exported names must match `METADATA.tools[].name`. Return the real tool result directly; execution errors are recorded by the current runtime, so do not convert a failure into a successful return.
 
 ```typescript
 /// <reference path="../../types/v201/index.d.ts" />
@@ -537,35 +537,35 @@ async function hello_world(
 exports.hello_world = hello_world;
 ```
 
-### 步骤 4: 使用类型
+### Step 4: Using Types
 
--   在文件顶部添加 `/// <reference path="../../types/v201/index.d.ts" />` 可以让 TypeScript 编译器和你的IDE（如 VS Code）找到全局的类型定义。
--   `types/` 目录下的 `.d.ts` 文件详细定义了所有可用工具的签名和返回类型。Java Bridge 的签名以随 Skill 携带的声明为准，调用前核对当前宿主能力。
+-   Add `/// <reference path="../../types/v201/index.d.ts" />` at the top of the file so the TypeScript compiler and your IDE (such as VS Code) can find the global type definitions.
+-   The `.d.ts` files under the `types/` directory define in detail the signatures and return types of all available tools. For the Java Bridge, the signatures are governed by the declarations shipped with the Skill; check the current host capabilities before calling.
 
-## 5. 查阅已安装插件
+## 5. Consulting Installed Plugins
 
-本套件只携带当前版本类型和文档，不维护插件文件索引或示例副本。参考实现由 AI 通过 VFS 自行查找：先列举 `/operitapp/data/extensions/device/packages/` 和 `/operitapp/data/extensions/space/packages/`，再按需查看 `/operitapp/data/cache/toolpkg/` 中实际存在的缓存。
+This kit only carries the current version's types and documentation, and does not maintain a plugin file index or example copies. Reference implementations are found by AI itself through VFS: first list `/operitapp/data/extensions/device/packages/` and `/operitapp/data/extensions/space/packages/`, then look as needed at the caches actually present in `/operitapp/data/cache/toolpkg/`.
 
-单文件包可直接阅读脚本；ToolPkg 优先读取与安装版本核对过的现有缓存中的 manifest、入口和随包源码。没有可读缓存时，只将需要参考的安装归档解压到独立临时目录。目录不存在或包未携带 `.ts`、`package.json`、`tsconfig.json` 时明确说明，不假定某个示例已经安装，不批量解压插件。
+A single-file package can be read directly as a script; for a ToolPkg, first read the manifest, entry point, and bundled source code in the existing cache that has been checked against the installed version. When there is no readable cache, extract only the installed archive you need to consult into a separate temporary directory. If a directory does not exist, or a package does not carry `.ts`, `package.json`, or `tsconfig.json`, state that clearly; do not assume some example is already installed, and do not bulk-extract plugins.
 
-具体查阅步骤和路径语义见 [插件创作流程](./PLUGIN_CREATION_WORKFLOW.md)。读取所选包的真实配置后再确定项目结构、API 版本和构建命令；API 签名始终以本 Skill 的当前版本 `types/` 为准。
+For the specific consultation steps and path meanings, see the [Plugin Creation Workflow](./PLUGIN_CREATION_WORKFLOW.md). Determine the project structure, API version, and build commands only after reading the selected package's real configuration; API signatures are always governed by this Skill's current version `types/`.
 
-## 6. UI自动化详解
+## 6. UI Automation in Detail
 
-UI 自动化由当前 host 提供；不同宿主暴露的能力有明确范围。不要把 Android 页面结构或应用标识当作全平台通用值；调用前查看实际工具与返回结果。
+UI automation is provided by the current host; the capabilities exposed by different hosts have a defined scope. Do not treat an Android page structure or application identifier as a universal cross-platform value; check the actual tools and returned results before calling.
 
-UI自动化是许多脚本的核心。
+UI automation is at the core of many scripts.
 
-### `UINode` 对象
+### The `UINode` Object
 
-`Tools.UI.getPageInfo()` 返回的页面结构是一个 `UINode` 对象树。每个 `UINode` 代表一个屏幕上的UI元素，你可以通过它来：
--   查找子元素 (`findById`, `findByText`, `findByClass`, `findAllBy...`)
--   获取元素属性 (`text`, `contentDesc`, `bounds`, `resourceId`)
--   执行操作 (`click()`)
+The page structure returned by `Tools.UI.getPageInfo()` is a `UINode` object tree. Each `UINode` represents a UI element on the screen, and you can use it to:
+-   Find child elements (`findById`, `findByText`, `findByClass`, `findAllBy...`)
+-   Get element attributes (`text`, `contentDesc`, `bounds`, `resourceId`)
+-   Perform operations (`click()`)
 
-### 查找元素
+### Finding Elements
 
-查找元素是自动化的第一步。
+Finding elements is the first step of automation.
 
 ```typescript
 // 获取当前页面的根节点
@@ -584,9 +584,9 @@ const allTextViews = page.findAllByClass('TextView');
 const backButton = page.findByContentDesc("返回");
 ```
 
-### 与元素交互
+### Interacting with Elements
 
-找到元素后，可以对其进行操作。
+After finding an element, you can operate on it.
 
 ```typescript
 if (loginButton) {
@@ -595,28 +595,28 @@ if (loginButton) {
 }
 ```
 
-## 7. 调试
+## 7. Debugging
 
-- 将不确定的逻辑缩为有 `METADATA` 和导出函数的独立测试包，通过 `package import/enable/list/show/exec` 验证真实行为。
-- operit_editor 的 `operit_editor` 工具实际执行 `args` 指定的 core command，`args: []` 读取实际命令帮助。它不提供任意脚本片段直跑功能；不要编造其工具名。
-- 查看 `["log", "package"]`、`["log", "show"]` 的实际日志，保存原始失败信息。工具调用失败后停止并定位，不切换另一套执行链路。
-- UI、hook、provider 注册需要安装并在应用对应场景测试，不能仅执行一个导出函数就宣称这些能力已经通过测试。
-- 构建、安装、启用、执行与发布分别核验，交付时明确说明哪些环节已验证。
+- Narrow uncertain logic down into a standalone test package with `METADATA` and exported functions, and verify its real behavior via `package import/enable/list/show/exec`.
+- The operit_editor tool in operit_editor actually executes the core command specified by `args`; `args: []` reads the actual command help. It does not provide a feature to run arbitrary script snippets directly; do not invent a tool name for it.
+- Look at the actual logs from `["log", "package"]` and `["log", "show"]`, and keep the original failure information. After a tool call fails, stop and locate the cause; do not switch to a different execution chain.
+- UI, hook, and provider registration need to be installed and tested in the application's corresponding scenarios; you cannot claim those capabilities have passed testing merely by executing one exported function.
+- Build, install, enable, execute, and publish are verified separately, and at delivery state clearly which steps have been verified.
 
-## 8. 编译与打包
+## 8. Compiling and Packaging
 
-按第 2 节的项目配置将 TypeScript 输出为可读的 CommonJS JavaScript。单文件包保留元数据与导出函数；ToolPkg 根据 manifest 收集入口、子包、UI、资源和源码。Compose UI 的交付 JS 保留 `ctx.UI.*` 声明与回调，由运行时完成 Compose 编译和缓存。用户可以直接编辑清单指向的 JS，再按更新流程打包和导入；无需生成 Compose 内部预编译产物。
+Compile TypeScript into readable CommonJS JavaScript according to the project configuration in Section 2. A single-file package keeps its metadata and exported functions; a ToolPkg collects its entry point, subpackages, UI, resources, and source code according to the manifest. For Compose UI, the delivered JS keeps its `ctx.UI.*` declarations and callbacks, and the runtime handles Compose compilation and caching. Users can edit the JS pointed to by the manifest directly, then repackage and import it following the update flow; there is no need to generate Compose internal precompiled artifacts.
 
-`Tools.Files.zip(sourceVfsPath, artifactVfsPath, false)` 可以生成不含外层目录的 ToolPkg 归档。成品放在源码目录之外，扩展名为 `.toolpkg`，manifest 位于归档根目录。打包细节见 [ToolPkg 格式指南](./TOOLPKG_FORMAT_GUIDE.md)。
+`Tools.Files.zip(sourceVfsPath, artifactVfsPath, false)` can generate a ToolPkg archive without the outer directory. The finished product goes outside the source directory, has the `.toolpkg` extension, and the manifest is at the archive root directory. For packaging details, see the [ToolPkg Format Guide](./TOOLPKG_FORMAT_GUIDE.md).
 
-## 9. 安装、更新与测试
+## 9. Installation, Updating, and Testing
 
-使用 [当前版本插件创作流程](./PLUGIN_CREATION_WORKFLOW.md) 中的首次安装与同 ID 更新步骤。Core command 参数数组不含 `operit2`；脚本可调用 `Tools.SoftwareSettings.exec(args)`，AI 可直接调用系统工具 `execute_cli_command`。
+Use the first-installation and same-ID update steps in the [Current-Version Plugin Creation Workflow](./PLUGIN_CREATION_WORKFLOW.md). Core command argument arrays do not include `operit2`; scripts can call `Tools.SoftwareSettings.exec(args)`, and AI can call the system tool `execute_cli_command` directly.
 
-`package import` 接收成品文件，不接收源码目录。普通本地外部 `.toolpkg` 可按同 ID 直接再次导入更新，保留原配置、安装位置及既有成员启用状态，新增子包默认关闭；其他重名及固定安装范围冲突仍拒绝。内置、市场及随应用包沿用各自既有流程，独立脚本不因此支持同名覆盖。
+`package import` accepts a finished product file, not a source directory. An ordinary local external `.toolpkg` can be updated by directly re-importing it under the same ID, keeping the original configuration, installation location, and enabled status of existing members, with newly added subpackages disabled by default; other name conflicts and fixed installation-scope conflicts are still rejected. Built-in, marketplace, and app-bundled packages continue to use their own existing flows, and standalone scripts do not gain same-name overwrite support from this.
 
-更新前完成构建、记录安装状态并获得更新授权，直接导入新成品，不先卸载。检查新版本与对应场景；失败时核对旧归档和安装状态的回滚结果，保留错误并停止。显式卸载仍按现有规则删除普通本地安装的配置。不能把源码同步、命令回显或一次工具调用完成解释为热更新成功。
+Before updating, complete the build, record the installation status, and obtain update authorization; import the new finished product directly, without uninstalling first. Check the new version and the corresponding scenarios; if it fails, check the rollback result for the old archive and installation status, keep the error, and stop. Explicit uninstallation still deletes an ordinary local installation's configuration under the existing rules. Do not explain away source synchronization, command echo, or the completion of a single tool call as a successful hot update.
 
-## 10. 编辑器辅助
+## 10. Editor Assistance
 
-可使用编辑器的 TypeScript 提示和项目构建任务。编辑器负责本地源码与构建检查；真实插件行为必须在当前 Operit runtime 内测试。仓库没有通用的 ADB 脚本执行或一键烧录流程，不配置指向不存在工具的 VS Code 任务。
+You can use the editor's TypeScript hints and project build tasks. The editor is responsible for local source code and build checks; real plugin behavior must be tested inside the current Operit runtime. The repository has no generic ADB script execution or one-click flashing flow, so do not configure VS Code tasks pointing at tools that do not exist.

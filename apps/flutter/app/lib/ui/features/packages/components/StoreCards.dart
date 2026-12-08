@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
+import '../market/MarketEntryTranslator.dart';
 import '../market/MarketInstallStateStore.dart';
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import 'ExtensionAvatar.dart';
@@ -224,8 +225,13 @@ class StoreMarketCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            Text(
-              entry.title,
+            // The title is publisher-written and often Chinese. It is
+            // translated on display with the configured translation model;
+            // the description below stays original here and is translated
+            // in full on the entry detail screen.
+            TranslatedMarketText(
+              clients: installState.clients,
+              original: entry.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.titleSmall?.copyWith(
@@ -277,6 +283,7 @@ class StoreAppRow extends StatelessWidget {
     required this.onTap,
     this.rank,
     this.footer,
+    this.titleWidget,
   });
 
   final Widget icon;
@@ -286,6 +293,10 @@ class StoreAppRow extends StatelessWidget {
   final VoidCallback onTap;
   final int? rank;
   final Widget? footer;
+
+  /// Replaces the plain [title] text when the caller renders the title
+  /// itself, e.g. a market row whose title is translated on display.
+  final Widget? titleWidget;
 
   @override
   Widget build(BuildContext context) {
@@ -324,14 +335,15 @@ class StoreAppRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    titleWidget ??
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
@@ -383,6 +395,15 @@ class StoreMarketRow extends StatelessWidget {
         kind: kind,
       ),
       title: entry.title,
+      titleWidget: TranslatedMarketText(
+        clients: installState.clients,
+        original: entry.title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(
+          context,
+        ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+      ),
       subtitle: <String>[
         kind.label,
         if (publisher.isNotEmpty) publisher,
@@ -465,8 +486,9 @@ class StoreFeaturedBanner extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Text(
-                        entry.title,
+                      TranslatedMarketText(
+                        clients: installState.clients,
+                        original: entry.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleLarge?.copyWith(
@@ -493,7 +515,9 @@ class StoreFeaturedBanner extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
                                 Text(
-                                  publisher.isEmpty ? 'Community market' : publisher,
+                                  publisher.isEmpty
+                                      ? 'Community market'
+                                      : publisher,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.labelLarge?.copyWith(

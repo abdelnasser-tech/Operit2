@@ -281,8 +281,9 @@ class _StatCell extends StatelessWidget {
       children: <Widget>[
         Text(
           stat.label,
-          maxLines: 1,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
           style: theme.textTheme.labelSmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -298,8 +299,12 @@ class _StatCell extends StatelessWidget {
             Flexible(
               child: Text(
                 stat.value,
-                maxLines: 1,
+                // English labels such as "Dependency error" are longer than
+                // the Chinese originals and do not fit a one-line 108px cell,
+                // so the value wraps to a second line instead of truncating.
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),

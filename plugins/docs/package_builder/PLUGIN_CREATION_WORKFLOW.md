@@ -1,26 +1,26 @@
-# 当前版本插件创作流程
+# Current-Version Plugin Creation Workflow
 
-本说明适用于通过 Operit 插件开发套件 开发当前 Operit 的脚本包和 ToolPkg。接口以本 Skill 的 `types/` 为准；教程中的 `<dev_root>`、`<artifact_host_path>`、`<package_id>`、`<runtime_package_name>` 和 `<tool_name>` 是需要用真实值替换的占位符。
+This guide applies to developing current Operit script packages and ToolPkgs with the Operit Plugin Development Kit. The interfaces are governed by this Skill's `types/`; in the tutorials, `<dev_root>`, `<artifact_host_path>`, `<package_id>`, `<runtime_package_name>`, and `<tool_name>` are placeholders to be replaced with real values.
 
-## ToolPkg API 版本与跨平台要求
+## ToolPkg API Version and Cross-Platform Requirements
 
-Operit2 的 ToolPkg API 支持版本为 `2.0.0` 和 `2.0.1`；对 `1.0.0` 和 `1.0.1` 的加载支持并不完整。Operit1 完整支持 ToolPkg API `1.0.0` 和 `1.0.1`，这两个版本主要面向 Android，是旧版 API 形式。
+The ToolPkg API versions supported by Operit2 are `2.0.0` and `2.0.1`; loading support for `1.0.0` and `1.0.1` is incomplete. Operit1 fully supports ToolPkg API `1.0.0` and `1.0.1`, which are mainly aimed at Android and are the older API form.
 
-为 Operit2 新建 ToolPkg 时，在 manifest 中显式声明 `"api_version": "2.0.1"`，并使用 Operit 插件开发套件 随包携带的当前版本 `types/`。解析器接受旧版本号不等于完整实现旧接口；旧包需要逐项验证所用能力，不能仅凭导入成功宣称兼容。迁移旧包需要同步检查接口、路径和平台语义，不能只修改版本号。
+When creating a new ToolPkg for Operit2, explicitly declare `"api_version": "2.0.1"` in the manifest, and use the current version of `types/` shipped with the Operit Plugin Development Kit. The parser accepting an old version number does not mean the old interface is fully implemented; old packages need each capability they use verified item by item, and compatibility cannot be claimed from a successful import alone. Migrating an old package requires checking interfaces, paths, and platform semantics together; changing only the version number is not enough.
 
-独立脚本包同样需要在 `METADATA` 根对象中声明 `"api_version": "2.0.1"`（JSON/HJSON 包写在元数据根对象中）。未声明的脚本包默认按 `1.0.0` 兼容解析和执行；显式支持 `1.0.0`、`1.0.1`、`2.0.0`、`2.0.1`。ToolPkg 子包继承所属 manifest 的版本。
+Standalone script packages likewise need to declare `"api_version": "2.0.1"` in the `METADATA` root object (for JSON/HJSON packages, in the metadata root object). A script package with no declaration is parsed and executed by default under `1.0.0` compatibility; explicitly supported versions are `1.0.0`, `1.0.1`, `2.0.0`, and `2.0.1`. ToolPkg subpackages inherit the version of their manifest.
 
-ToolPkg API `2.0.0` 面向多平台开发，基本所有公共接口都通过统一 host 能力提供跨平台兼容。常规功能直接使用当前版本接口即可，不必为每个平台重复实现。作者仍需注重跨平台兼容性：遇到平台特异接口时，明确其适用范围，考虑并验证其他平台的安装、界面与核心功能；不能把某个平台的专用能力当作所有平台都具备的接口。
+ToolPkg API `2.0.0` is aimed at multi-platform development, and almost all public interfaces provide cross-platform compatibility through unified host capabilities. For ordinary features, just use the current version's interfaces directly; there is no need to implement them again for each platform. Authors still need to pay attention to cross-platform compatibility: when they encounter a platform-specific interface, they should state its applicable scope clearly, and consider and verify installation, UI, and core functionality on other platforms; a capability specific to one platform must not be treated as an interface available on all platforms.
 
-`schema_version` 表示清单格式版本，`api_version` 表示 ToolPkg API 契约，`version` 表示插件自身的发布版本，三者不能混用。
+`schema_version` denotes the manifest format version, `api_version` denotes the ToolPkg API contract, and `version` denotes the plugin's own release version; the three must not be confused with one another.
 
-## 1. 创作入口实际做什么
+## 1. What the Creation Entry Point Actually Does
 
-Operit 插件开发套件是自动安装的内置 Skill，默认对 AI 隐藏；operit_editor 平台编辑工具包默认启用。包管理中的“快速创作你的插件”会准备本套件、将它设为 AI 可见，并确认 operit_editor 已启用。准备完成后，需求会作为聊天草稿填入输入框，用户发送后才开始与 AI 协作开发。这个入口不自动生成源码、不自动配置编译器，也不自动安装或发布成品。
+The Operit Plugin Development Kit is an automatically installed built-in Skill, hidden from AI by default; the operit_editor platform editor toolkit is enabled by default. "Quickly create your plugin" in package management prepares this kit, makes it visible to AI, and confirms that operit_editor is enabled. Once preparation is complete, the requirement is filled into the chat input box as a chat draft, and collaborative development with AI only begins after the user sends it. This entry point does not automatically generate source code, automatically configure a compiler, or automatically install or publish the finished product.
 
-operit_editor 的 `operit_editor` 工具实际调用 `Tools.SoftwareSettings.exec(args)`，与系统工具 `execute_cli_command` 使用同一 core command 执行入口，返回真实命令结果并传播执行错误。传入 `args` CLI 字符串数组（也接受数组的 JSON 字符串），不含 `operit2` 可执行文件名。自然语言 `query` 已移除，不会被转换成编辑动作。Core command 与终端 shell 是不同的执行入口，不要假定终端已安装 `operit2` 命令。
+The operit_editor tool in operit_editor actually calls `Tools.SoftwareSettings.exec(args)`, using the same core command execution entry point as the system tool `execute_cli_command`, returning real command results and propagating execution errors. Pass an `args` CLI string array (a JSON string of an array is also accepted), without the `operit2` executable file name. The natural-language `query` has been removed and will not be converted into an editing action. The core command and the terminal shell are different execution entry points; do not assume the `operit2` command is installed in the terminal.
 
-调用 `operit_editor:operit_editor` 的参数示例：
+Example arguments for calling `operit_editor:operit_editor`:
 
 ```json
 {"args": []}
@@ -29,13 +29,13 @@ operit_editor 的 `operit_editor` 工具实际调用 `Tools.SoftwareSettings.exe
 {"args": ["package", "exec", "<runtime_package_name>:<tool_name>", "{}"]}
 ```
 
-空数组从实际执行入口读取帮助；需要包命令帮助时传入 `["package", "help"]`。先读取真实状态，修改用户配置、启停包或 MCP、删除资源前取得用户确认，执行后重新读取状态核验；不能把命令已调用当作修改成功。
+An empty array reads help from the actual execution entry point; to get help for package commands, pass `["package", "help"]`. Read the real state first, get user confirmation before modifying user configuration, starting or stopping packages or MCP, or deleting resources, and re-read the state after execution to verify; a command having been called must not be treated as proof that a modification succeeded.
 
-### 已安装的 Skill 如何更新资料
+### How an Installed Skill Updates Its Materials
 
-当前创作准备流程会复用已经安装的 Operit 插件开发套件，不会自动覆盖它的附件。更新应用资源不会同步改写用户已安装的 Skill。
+The current creation preparation flow reuses the Operit Plugin Development Kit if it is already installed, and does not automatically overwrite its attachments. Updating application resources does not synchronously rewrite a Skill the user has already installed.
 
-要使用当前版本的内置资料，先核对 `["skill", "show", "PackageBuilder"]` 返回的目录并备份用户修改；获得用户确认后执行：
+To use the current version's built-in materials, first check the directory returned by `["skill", "show", "PackageBuilder"]` and back up the user's modifications; after obtaining user confirmation, run:
 
 ```json
 ["skill", "delete", "PackageBuilder"]
@@ -44,34 +44,34 @@ operit_editor 的 `operit_editor` 工具实际调用 `Tools.SoftwareSettings.exe
 ["skill", "show", "PackageBuilder"]
 ```
 
-逐项核验结果及 references/types 文件，不删除其他 Skill；任一步失败停止并报告。已有安装不应被描述成“已经自动更新为当前资料”。
+Verify the results and the references/types files item by item, do not delete other Skills, and stop and report if any step fails. An existing installation should not be described as having "already been automatically updated to the current materials".
 
-### 按需通过 VFS 查阅已安装插件
+### Consulting Installed Plugins on Demand via VFS
 
-本 Skill 不携带插件文件索引或 `examples/` 副本。AI 应自行列举设备与当前空间的安装目录，按任务挑选参考包，不受启用状态限制：
+This Skill carries no plugin file index or `examples/` copies. AI should itself list the installation directories on the device and in the current space, and pick reference packages according to the task, without being limited by enabled status:
 
-| VFS 路径 | 用途 |
+| VFS Path | Purpose |
 | --- | --- |
-| `/operitapp/data/extensions/device/packages/` | 本设备安装的脚本和 ToolPkg 归档 |
-| `/operitapp/data/extensions/space/packages/` | 当前空间安装的脚本和 ToolPkg 归档 |
-| `/operitapp/data/cache/toolpkg/` | 运行时已有的按需解压缓存，便于直接读取 manifest、入口和源码 |
+| `/operitapp/data/extensions/device/packages/` | Script and ToolPkg archives installed on this device |
+| `/operitapp/data/extensions/space/packages/` | Script and ToolPkg archives installed in the current space |
+| `/operitapp/data/cache/toolpkg/` | On-demand extracted cache already present at runtime, convenient for reading manifests, entry points, and source code directly |
 
-使用 `Tools.Files.list(path)`、`Tools.Files.read(path)` 或系统文件工具按需浏览，目录不存在时继续检查其他入口。缓存目录名应实际列举，不自行推算；缓存可能缺失或过期，必须与安装文件核验，不能用缓存判断安装或启用状态。`package list` 仅列出独立脚本包，不能替代对两处安装目录的查看；其他命令先读 `args: []` 的实际帮助。
+Use `Tools.Files.list(path)`, `Tools.Files.read(path)`, or the system file tools to browse as needed, and continue checking other entry points if a directory does not exist. Cache directory names should be listed in practice, not worked out by inference; the cache may be missing or stale, so it must be checked against the installed files and must not be used to judge installation or enabled status. `package list` only lists standalone script packages and cannot replace looking at the two installation directories; for other commands, first read the actual help from `args: []`.
 
-内置插件不保证有独立安装文件，可以查阅实际存在的运行缓存，不为参考示例批量加载插件。确需查看某个已安装 `.toolpkg` 且没有可读缓存时，用 `Tools.Files.unzip(source, destination)` 仅将该归档解压到独立临时目录；不要覆盖安装文件或运行缓存，也不要为准备或更新本 Skill 解压所有包。读取实际 manifest、源码和构建配置后再采用其接口；安装成品可能没有二次开发源码，不应被称为完整项目。
+Built-in plugins are not guaranteed to have standalone installation files; you can consult the runtime cache that actually exists, but do not bulk-load plugins for reference examples. If you genuinely need to look at a particular installed `.toolpkg` and there is no readable cache, use `Tools.Files.unzip(source, destination)` to extract only that archive into a separate temporary directory; do not overwrite installation files or the runtime cache, and do not extract all packages to prepare or update this Skill. Adopt an interface only after reading the actual manifest, source code, and build configuration; an installed finished product may not include source code for further development, and should not be called a complete project.
 
-显式更新旧版 Skill 时，原先复制在 Skill 内的示例随目录替换一并移除；已安装插件仍从以上 VFS 入口读取。
+When an old version of the Skill is explicitly updated, the examples previously copied inside the Skill are removed along with the replaced directory; installed plugins are still read from the VFS entry points above.
 
-## 2. 确定真实开发目录
+## 2. Determining the Real Development Directory
 
-1. 调用 `execute_cli_command`，参数数组为 `["skill", "show", "PackageBuilder"]`，读取 Skill 的真实目录与附件位置。
-2. 查看系统工具 `get_terminal_info`；脚本内对应 `Tools.System.terminal.info()`。根据 host 返回的 `terminalType` 和可用终端信息使用正确的 shell 语法。该接口不返回下载目录或开发目录。
-3. 在已选定的终端会话中查询实际工作目录及工具版本，确定用户同意使用的可写目录，记为 `<dev_root>`。确认源码、类型目录与成品所在位置均可通过相关文件工具访问。路径或工具不可用时，报告具体原因并停止，不猜目录、不改用另一套执行入口。
-4. `Tools.Files` 接收 VFS 路径；终端和 `package import` 需要各自 host 可读的路径。VFS 路径、终端路径与 FileSystemHost 路径不能仅凭相同字符串认定指向同一文件。核对真实文件内容与路径映射后再使用。
+1. Call `execute_cli_command` with the argument array `["skill", "show", "PackageBuilder"]`, and read the Skill's real directory and attachment locations.
+2. Look at the system tool `get_terminal_info`; inside scripts this corresponds to `Tools.System.terminal.info()`. Use the correct shell syntax based on the `terminalType` and available terminal information returned by the host. This interface does not return a download directory or a development directory.
+3. In the terminal session you have selected, query the actual working directory and tool versions, and determine a writable directory the user agrees to use, recorded as `<dev_root>`. Confirm that the locations of the source code, type directory, and finished product can all be accessed through the relevant file tools. If a path or tool is unavailable, report the specific reason and stop; do not guess a directory or switch to a different execution entry point.
+4. `Tools.Files` accepts VFS paths; the terminal and `package import` each need a path readable by their own host. VFS paths, terminal paths, and FileSystemHost paths cannot be assumed to point to the same file merely because the strings are identical. Check the real file contents and path mapping before using them.
 
-不要把某个平台的下载目录、应用私有目录或开发者电脑目录写成所有用户固定使用的路径。`["package", "dir"]` 返回的是安装存储目录，不是源码开发目录；`host paths` 和 `host capabilities` 当前并未通过 core command 暴露。
+Do not write the download directory of some platform, an application's private directory, or a developer's computer directory as a path fixed for all users. `["package", "dir"]` returns the installation storage directory, not the source development directory; `host paths` and `host capabilities` are currently not exposed through the core command.
 
-开发目录组织为：
+Organize the development directory as follows:
 
 ```text
 <dev_root>/
@@ -85,19 +85,19 @@ operit_editor 的 `operit_editor` 工具实际调用 `Tools.SoftwareSettings.exe
   artifacts/             # 成品位于源码目录之外，避免打包包含自身
 ```
 
-包 id 确定后保持不变。继续开发时先定位原始源码；安装成品不能被当作完整源码项目。确认包内的 `.ts`、`tsconfig.json`、资源与 `dist/` 是否齐全，说明缺失项，不凭空声称已经恢复项目。
+Once a package id is determined, keep it unchanged. When continuing development, locate the original source code first; an installed finished product cannot be treated as a complete source project. Confirm whether the package's `.ts` files, `tsconfig.json`, resources, and `dist/` are complete, explain what is missing, and do not claim out of thin air that a project has been restored.
 
-## 3. 编写与构建
+## 3. Writing and Building
 
-- 完整复制 Skill 的 `types/`，不从旧仓库或云端下载另一版声明。项目通过 `../types/v201` 引用声明；位于 `src/` 的三斜线引用是 `../../types/v201/index.d.ts`。
-- TypeScript 输出可读的 CommonJS JavaScript。Compose UI 保留 `ctx.UI.*` 界面声明和回调，由运行时完成 Compose 编译与缓存；交付文件供用户直接编辑，不生成 Compose 内部预编译产物。按实际 shell 执行项目已声明的构建命令，检查退出码、超时状态和真实输出文件。没有可用编译器时说明环境未准备完成。
-- 网络、文件与终端操作使用 `Tools.Network`、`Tools.Files`、`Tools.System.terminal` 及其 host API。不要用平台分支实现另一套插件运行链路。声明文件的存在不代表当前 host 实现了所有能力。
-- 单文件脚本包保留 `METADATA` 与导出函数；ToolPkg 在归档根目录放置 manifest，并按清单路径包含编译后的入口、子包、UI、资源与二次开发源码。
-- 用文件工具 `Tools.Files.zip(sourceVfsPath, artifactVfsPath, false)` 可创建不含外层目录的归档。成品扩展名为 `.toolpkg`，manifest 必须位于 ZIP 根目录。核验成品存在、内容完整，以及 runtime host 可读的 `<artifact_host_path>`。
+- Copy the Skill's `types/` in full; do not download another version of the declarations from an old repository or from the cloud. The project references the declarations via `../types/v201`; the triple-slash reference inside `src/` is `../../types/v201/index.d.ts`.
+- TypeScript outputs readable CommonJS JavaScript. For Compose UI, keep the `ctx.UI.*` UI declarations and callbacks, and let the runtime perform Compose compilation and caching; deliver files for the user to edit directly, and do not generate Compose internal precompiled artifacts. Run the build command already declared by the project in the actual shell, and check the exit code, timeout status, and real output files. If no compiler is available, state that the environment is not ready.
+- Use `Tools.Network`, `Tools.Files`, `Tools.System.terminal`, and their host APIs for network, file, and terminal operations. Do not use platform branches to implement a second plugin runtime chain. The existence of declaration files does not mean the current host has implemented every capability.
+- A single-file script package keeps its `METADATA` and exported functions; a ToolPkg places its manifest in the archive root directory, and includes the compiled entry point, subpackages, UI, resources, and source code for further development according to the manifest paths.
+- Use the file tool `Tools.Files.zip(sourceVfsPath, artifactVfsPath, false)` to create an archive without the outer directory. The finished product has the `.toolpkg` extension, and the manifest must be at the ZIP root directory. Verify that the finished product exists and is complete, and that `<artifact_host_path>` is readable by the runtime host.
 
-## 4. 首次安装与测试
+## 4. First Installation and Testing
 
-以下每行都是一次 operit_editor 工具的 `args` 参数数组，也可用于系统工具 `execute_cli_command`：
+Each line below is one `args` argument array for the operit_editor tool, and can also be used with the system tool `execute_cli_command`:
 
 ```json
 ["package", "list"]
@@ -109,34 +109,34 @@ operit_editor 的 `operit_editor` 工具实际调用 `Tools.SoftwareSettings.exe
 ["log", "package"]
 ```
 
-- 导入结果给出 `packageName`、`packageFormat` 和 `storedPath`。以实际解析结果确认身份，不根据文件名猜包 id。
-- ToolPkg 容器 id 与可执行子包名不同。从 `package list` 和 `package show` 读取实际工具名；只注册 UI、hook 或 provider 的包不一定有可执行工具。
-- 启用后重新读取 `package list` 的真实 `enabled` 状态；不能把启用命令自身的文字或请求参数当作状态证明。
-- `package exec` 会激活对应工具包并执行导出工具。根据该工具声明填写 JSON 参数，检查返回内容；UI、hook、provider 必须在对应应用场景验证。
-- 调试小片段时，将它写成有 `METADATA` 和导出函数的独立测试包，按导入、启用、执行、查看日志的流程测试。operit_editor 不提供脚本直跑工具。
-- 每一步出现错误即停止并定位原因。不要根据“命令已调用”宣称安装、启用或测试成功。
+- The import result gives `packageName`, `packageFormat`, and `storedPath`. Confirm the identity from the actual parsing result; do not guess the package id from the file name.
+- A ToolPkg container id is different from the name of an executable subpackage. Read the actual tool names from `package list` and `package show`; a package that only registers UI, hooks, or providers may not have an executable tool.
+- After enabling, re-read the real `enabled` status in `package list`; do not treat the wording of the enable command itself or its request parameters as proof of status.
+- `package exec` activates the corresponding tool package and executes the exported tool. Fill in the JSON parameters according to that tool's declaration, and check the returned content; UI, hooks, and providers must be verified in their corresponding application scenarios.
+- When debugging a small snippet, write it as a standalone test package with `METADATA` and exported functions, and test it by following the import, enable, execute, and log-viewing flow. operit_editor provides no tool for running a script directly.
+- If an error occurs at any step, stop and locate the cause. Do not claim installation, enabling, or testing succeeded merely because "the command was called".
 
-## 5. 同 ID 的修改与更新
+## 5. Modifications and Updates Under the Same ID
 
-普通本地外部 `.toolpkg` 可通过相同 `toolpkg_id` 再次执行 `package import` 原地更新。新归档完整校验通过后替换旧归档，保留安装位置、配置和既有容器及子包的启用状态；新增子包默认关闭。更新仍是用户明确授权的修改操作：
+An ordinary local external `.toolpkg` can be updated in place by running `package import` again with the same `toolpkg_id`. After the new archive passes full validation, it replaces the old archive, keeping the installation location, configuration, and the enabled status of the existing container and subpackages; newly added subpackages are disabled by default. Updating is still a modification operation that requires the user's explicit authorization:
 
-1. 完成新版本构建与归档核验，保持原包 id，并在开发目录保留源码及所需旧版本成品。
-2. 用 `package list` 和 `package show` 核对目标是已安装的普通本地 ToolPkg，记录安装位置、容器及子包的真实名称和启用状态，取得更新授权。
-3. 直接调用 `["package", "import", "<artifact_host_path>"]`，不先卸载。导入失败时核对旧归档和安装状态的回滚结果，保留错误并停止；恢复失败也必须如实报告，不自动改 id 或执行删除重装。
-4. 再次读取列表和包详情，确认新版本、原安装位置、配置及既有成员启用状态；新增子包保持关闭，需要时由用户单独启用。
-5. 重新测试工具、UI 与 hook。一次导入或函数执行成功不能代替对应场景验证。
+1. Complete the new version's build and archive verification, keep the original package id, and retain the source code and the old version's finished product in the development directory.
+2. Use `package list` and `package show` to check that the target is an installed ordinary local ToolPkg, record the installation location, the real names and enabled status of the container and subpackages, and obtain authorization for the update.
+3. Call `["package", "import", "<artifact_host_path>"]` directly, without uninstalling first. If the import fails, check the rollback result for the old archive and installation status, keep the error, and stop; if recovery fails, that too must be reported truthfully, and you must not automatically change the id or perform a delete-and-reinstall.
+4. Read the list and package details again to confirm the new version, the original installation location, the configuration, and the enabled status of the existing members; newly added subpackages remain disabled, and are enabled separately by the user when needed.
+5. Test the tools, UI, and hooks again. A single successful import or function execution cannot replace verification in the corresponding scenarios.
 
-原地更新不接管内置、市场或随应用提供的包；它们继续使用既有的内置自定义、市场更新或随应用安装流程。与其他容器、独立包或子包重名仍拒绝；新归档声明的固定安装范围与已有安装位置冲突时也拒绝，不通过更新搬迁 scope。独立 JS、TS 和 HJSON 包不因此获得同名覆盖能力。
+In-place updating does not take over built-in, marketplace, or app-bundled packages; those continue to use their existing built-in customization, marketplace update, or app-bundled installation flows. Name collisions with other containers, standalone packages, or subpackages are still rejected; if the fixed installation scope declared by the new archive conflicts with the existing installation location, that is also rejected, and the scope is not relocated through an update. Standalone JS, TS, and HJSON packages do not gain same-name overwrite capability from this.
 
-普通本地安装的显式 `package delete` 仍删除安装及配置，原地更新不调用卸载。归档和安装状态的回滚不撤销插件注册代码自身的副作用。创作入口仍只准备新建需求草稿；继续开发需要明确定位原项目，不宣称已有一键继续开发或合并开发功能。
+An explicit `package delete` of an ordinary local installation still deletes the installation and its configuration; in-place updating does not call uninstall. Rolling back the archive and installation status does not undo side effects of the plugin's own registration code. The creation entry point still only prepares a draft requirement for a new build; continuing development requires locating the original project explicitly, and you must not claim that a one-click continue-development or merge-development feature already exists.
 
-## 6. 发布与交付
+## 6. Publishing and Delivery
 
-本地安装、执行和界面测试完成后，用户可在 Artifact 市场的发布页面选择已安装的本地插件，填写资料和版本：
+After local installation, execution, and UI testing are complete, the user can select an installed local plugin on the Artifact Marketplace publishing page, and fill in its details and version:
 
-- 直接发布本地插件：页面处理当前成品，在当前 GitHub 账号的 OperitForge 仓库保存 Release 资产并登记市场条目。
-- 引用 GitHub Release 资产：选择自己仓库的 Release 与资产；页面核对所选资产与当前本地成品，并提交登记。
-- ToolPkg 的包内 LOGO（`manifest.logo` 指向的文件）在两条路线下都会作为第二个 Release 资产写入同一个 Release，文件名为 `<插件包资产名去掉扩展名>.logo.<扩展名>`，单个文件不超过 512 KiB；引用路线在 SHA-256 核对通过后才写入。发布请求本身不携带 LOGO 数据。
-- 没有声明 `logo` 的 ToolPkg 可以发布，但页面会在表单里提示，并在提交时弹窗给出 manifest 写法，由用户选择返回添加或继续。脚本包没有 LOGO 机制，不做检查。写法见 [ToolPkg 格式说明](./TOOLPKG_FORMAT_GUIDE.md) 3.2.7 末尾的“包 LOGO”。
+- Publish a local plugin directly: the page processes the current finished product, saves the Release asset in the OperitForge repository under the current GitHub account, and registers the marketplace entry.
+- Reference a GitHub Release asset: select a Release and asset from your own repository; the page checks the selected asset against the current local finished product, and submits the registration.
+- For a ToolPkg, the in-package LOGO (the file pointed to by `manifest.logo`) is written under both routes as a second Release asset in the same Release, with the file name `<plugin package asset name without extension>.logo.<extension>`, and a single file no larger than 512 KiB; under the reference route it is only written after the SHA-256 check passes. The publish request itself does not carry LOGO data.
+- A ToolPkg with no declared `logo` can be published, but the page will prompt in the form and pop up the manifest syntax when submitting, letting the user choose to go back and add one or continue. Script packages have no LOGO mechanism and are not checked. For the syntax, see "Package LOGO" at the end of section 3.2.7 in the [ToolPkg Format Guide](./TOOLPKG_FORMAT_GUIDE.md).
 
-发布需要登录、用户确认及真实服务响应，不是创作入口自动完成的动作。交付时分别列出源码目录、成品路径、包 id、安装与启用状态、已执行的测试和结果，以及发布状态。未测试或未发布的环节要明确标注。
+Publishing requires login, user confirmation, and a real service response; it is not an action the creation entry point completes automatically. At delivery, list separately the source directory, finished product path, package id, installation and enabled status, the tests performed and their results, and the publishing status. Any step that was not tested or published must be marked clearly.

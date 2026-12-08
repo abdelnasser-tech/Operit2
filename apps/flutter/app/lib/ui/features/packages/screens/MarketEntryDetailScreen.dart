@@ -15,6 +15,7 @@ import '../components/ExtensionTopBar.dart';
 import '../components/StoreDetailKit.dart';
 import '../components/StoreVisuals.dart';
 import '../market/ArtifactMarketSupport.dart';
+import '../market/MarketEntryTranslator.dart';
 import '../market/MarketInstallStateStore.dart';
 import '../market/MarketCommentPager.dart';
 import 'ArtifactProjectNodeTreeDialog.dart';
@@ -44,6 +45,10 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
     widget.entryId,
   );
   String? _entryError;
+  // English translation of the current entry title, for the header that
+  // takes a plain String. The top bar uses TranslatedMarketText instead.
+  String? _translatedTitle;
+  String? _translatedTitleId;
   String? _currentGithubLogin;
   String? _currentGithubAuthorId;
   final GlobalKey _communityKey = GlobalKey();
@@ -81,9 +86,29 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
     _installState.addListener(_onInstallStateChanged);
     unawaited(_installState.refresh());
     _reactions = _entry?.reactions ?? const <core_proxy.MarketReactionCount>[];
+    final entry = _entry;
+    if (entry != null) _translateTitle(entry);
     unawaited(_loadEntry());
     unawaited(_loadCommunity());
     unawaited(_loadCurrentGithubLogin());
+  }
+
+  /// Translates the entry title in the background and shows the translation
+  /// in the header once it arrives. The original stays until then, and when
+  /// translation is unavailable it stays for good.
+  void _translateTitle(core_proxy.MarketEntrySummary entry) {
+    if (!marketTextHasHan(entry.title)) return;
+    unawaited(
+      MarketEntryTranslator.translate(widget.clients, entry.title).then((
+        translated,
+      ) {
+        if (!mounted || _entry?.id != entry.id) return;
+        setState(() {
+          _translatedTitle = translated;
+          _translatedTitleId = entry.id;
+        });
+      }),
+    );
   }
 
   void _onInstallStateChanged() {
@@ -106,6 +131,7 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
         _entry = entry;
         _reactions = entry.reactions;
       });
+      _translateTitle(entry);
     } catch (error, stackTrace) {
       debugPrint('Failed to load market entry: $error\n$stackTrace');
       if (!mounted) return;
@@ -227,7 +253,9 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
                   maxLines: 8,
                   autofocus: true,
                   onChanged: (_) => setDialogState(() {}),
-                  decoration: const InputDecoration(hintText: 'Edit your comment'),
+                  decoration: const InputDecoration(
+                    hintText: 'Edit your comment',
+                  ),
                 ),
               ),
               actions: <Widget>[
@@ -423,8 +451,9 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
     return ExtensionTopBar(
       title: entry == null
           ? null
-          : (context) => Text(
-              entry.title,
+          : (context) => TranslatedMarketText(
+              clients: widget.clients,
+              original: entry.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(
@@ -489,7 +518,9 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
           entry: entry,
           size: wide ? 88 : 72,
         ),
-        title: entry.title,
+        title: _translatedTitleId == entry.id
+            ? (_translatedTitle ?? entry.title)
+            : entry.title,
         subtitle: publisher.isEmpty ? 'Community market' : publisher,
         badges: <Widget>[
           StoreBadge(label: kind.label, icon: kind.icon),
@@ -553,19 +584,29 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
             ),
             if (latestVersion.isNotEmpty)
               StoreStat(label: 'Version', value: latestVersion),
-            StoreStat(label: 'Updated', value: formatMarketDate(entry.updatedAt)),
+            StoreStat(
+              label: 'Updated',
+              value: formatMarketDate(entry.updatedAt),
+            ),
             StoreStat(label: 'Type', value: kind.label, icon: kind.icon),
           ],
         ),
         if (entry.description.trim().isNotEmpty)
           StoreDetailSection(
             title: 'Description',
-            child: StoreExpandableText(text: entry.description),
+            child: _TranslatedExpandableText(
+              clients: widget.clients,
+              text: entry.description,
+            ),
           ),
         if (entry.detail.trim().isNotEmpty)
           StoreDetailSection(
             title: 'Full details',
-            child: StoreExpandableText(text: entry.detail, maxLines: 8),
+            child: _TranslatedExpandableText(
+              clients: widget.clients,
+              text: entry.detail,
+              maxLines: 8,
+            ),
           ),
         if (changelog.isNotEmpty)
           StoreDetailSection(
@@ -580,7 +621,10 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
                 color: colorScheme.onSurfaceVariant,
               ),
             ),
-            child: StoreExpandableText(text: changelog),
+            child: _TranslatedExpandableText(
+              clients: widget.clients,
+              text: changelog,
+            ),
           ),
         if (participants.isNotEmpty)
           StoreDetailSection(
@@ -819,7 +863,8 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
     if (!_canDeleteComment(entry, comment)) return tile();
     return StoreInlineConfirm(
       key: ValueKey(comment.id),
-      message: 'After deletion, this comment will be removed from the public list.',
+      message:
+          'After deletion, this comment will be removed from the public list.',
       confirmLabel: 'Delete comment',
       destructive: true,
       onConfirm: () => _deleteComment(comment),
@@ -916,7 +961,10 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
       if (entry.type == 'script' ||
           entry.type == 'package' ||
           entry.type == 'toolpkg')
-        StoreInfoItem('API version', entry.latestVersion?.apiVersion ?? '1.0.0'),
+        StoreInfoItem(
+          'API version',
+          entry.latestVersion?.apiVersion ?? '1.0.0',
+        ),
       StoreInfoItem(
         'First published',
         formatMarketDate(entry.publishedAt ?? entry.createdAt),
@@ -986,7 +1034,9 @@ class _CommentComposer extends StatelessWidget {
                 maxLines: 8,
                 autofocus: true,
                 decoration: InputDecoration(
-                  hintText: replyTo == null ? 'Share your experience' : 'Write your reply',
+                  hintText: replyTo == null
+                      ? 'Share your experience'
+                      : 'Write your reply',
                 ),
               ),
               const SizedBox(height: 8),
@@ -1204,5 +1254,70 @@ class _DetailSkeleton extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Translates publisher-written market text (description, full details,
+/// changelog) with the configured translation model and shows the English
+/// result in an expandable block. The original stays on screen until the
+/// translation arrives, and stays for good when translation is unavailable.
+class _TranslatedExpandableText extends StatefulWidget {
+  const _TranslatedExpandableText({
+    required this.clients,
+    required this.text,
+    this.maxLines = 4,
+  });
+
+  final GeneratedCoreProxyClients clients;
+  final String text;
+  final int maxLines;
+
+  @override
+  State<_TranslatedExpandableText> createState() =>
+      _TranslatedExpandableTextState();
+}
+
+class _TranslatedExpandableTextState extends State<_TranslatedExpandableText> {
+  late String _display =
+      MarketEntryTranslator.cachedTranslation(widget.text) ?? widget.text;
+  bool _requested = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _maybeTranslate();
+  }
+
+  @override
+  void didUpdateWidget(_TranslatedExpandableText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.text != oldWidget.text) {
+      _display =
+          MarketEntryTranslator.cachedTranslation(widget.text) ?? widget.text;
+      _requested = false;
+      _maybeTranslate();
+    }
+  }
+
+  void _maybeTranslate() {
+    if (_requested) return;
+    if (!marketTextHasHan(widget.text)) return;
+    if (MarketEntryTranslator.cachedTranslation(widget.text) != null) return;
+    _requested = true;
+    scheduleMicrotask(() async {
+      final translated = await MarketEntryTranslator.translate(
+        widget.clients,
+        widget.text,
+      );
+      if (!mounted) return;
+      if (translated != _display) {
+        setState(() => _display = translated);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StoreExpandableText(text: _display, maxLines: widget.maxLines);
   }
 }

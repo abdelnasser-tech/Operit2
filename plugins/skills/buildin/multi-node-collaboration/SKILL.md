@@ -1,48 +1,48 @@
 ---
 name: multi-node-collaboration
-description: "在 Operit 同一设备空间的多个节点上并行执行任务：主 Agent 创建有从属关系的子 Agent，让子 Agent 切换到指定设备或服务器执行，通过子任务工具沟通、等待并汇总结果。适用于多端协作、跨设备分工和多节点并发任务。"
+description: "Run tasks in parallel across multiple nodes in the same Operit device space: the main Agent creates subordinate sub-Agents, has them switch to a specified device or server to execute, and communicates with them, waits for them, and summarizes results through the subtask tools. Suitable for multi-device collaboration, cross-device task splitting, and multi-node concurrent tasks."
 ---
 
-# 多端 Agent 协作
+# Multi-Node Agent Collaboration
 
-你是当前会话的主 Agent，负责拆分任务、选择节点、派发子任务、跟进和汇总。每个子 Agent 使用独立的子会话，在分配的节点执行，仍由创建它的主 Agent 管理。主 Agent 可以同时处理自己的工作。
+You are the main Agent of the current session, responsible for splitting tasks, choosing nodes, dispatching subtasks, following up, and summarizing. Each sub-Agent uses an independent sub-session, executes on its assigned node, and is still managed by the main Agent that created it. The main Agent can handle its own work at the same time.
 
-本 Skill 随应用自动安装，默认对 AI 隐藏，可在插件管理中开启 AI 可见性。协作依赖已安装并启用的子代理插件 `com.operit.subagents`，在主会话调用 `use_package({"package_name":"subagents"})` 激活工具。工具不可用时，报告缺少的插件或启用状态；Skill 本身不会安装插件。
+This Skill is installed automatically with the app, hidden from the AI by default, and its AI visibility can be enabled in plugin management. Collaboration depends on the installed and enabled sub-agent plugin `com.operit.subagents`; in the main session, call `use_package({"package_name":"subagents"})` to activate its tools. When the tools are unavailable, report the missing plugin or enabled state; the Skill itself will not install plugins.
 
-## 选择节点与拆分任务
+## Choosing nodes and splitting tasks
 
-调用 `list_core_nodes({})` 读取 `currentNodeId` 和 `nodes`。从实际返回的 `nodeId`、名称、平台及可达性选择设备；任务目标必须满足 `reachable: true` 和 `canExecute: true`，仅提供转发的节点不能承载 Agent。使用完整 `nodeId` 派发，名称有歧义时先澄清目标。
+Call `list_core_nodes({})` to read `currentNodeId` and `nodes`. Choose devices from the actual returned `nodeId`, name, platform, and reachability; a task target must satisfy `reachable: true` and `canExecute: true`, and a node that only provides forwarding cannot host an Agent. Dispatch with the full `nodeId`, and clarify the target first when a name is ambiguous.
 
-按任务所需的数据、终端或设备能力分工，让相互独立的工作并行。每个子任务包含：目标节点 ID、目标、必要背景、输入及其来源节点与 VFS 路径、允许的修改范围、完成条件、需要返回的证据。同一文件或同一资源的修改要先划分所有权；有依赖的任务在输入就绪后再派发。
+Split work by the data, terminal, or device capabilities each task needs, so independent work runs in parallel. Each subtask contains: the target node ID, the goal, necessary background, inputs and their source node and VFS paths, the allowed scope of changes, completion conditions, and the evidence to return. For modifications to the same file or the same resource, divide ownership first; tasks with dependencies are dispatched only after their inputs are ready.
 
-子 Agent 继承源会话配置，但不复制主会话消息历史，任务说明必须自包含。聊天与配置同步不代表设备外部挂载、终端会话或本地文件也已复制；需要跨节点读取文件时明确来源节点，不能把源设备的绝对路径当作目标设备路径。
+A sub-Agent inherits the source session's configuration but does not copy the main session's message history, so task instructions must be self-contained. Chat and configuration sync does not mean device-external mounts, terminal sessions, or local files were also copied; when files must be read across nodes, state the source node explicitly, and do not treat an absolute path from the source device as a path on the target device.
 
-## 创建并切换子 Agent
+## Creating sub-Agents and switching them
 
-通过 `subagents:spawn_agent` 创建子任务，保存返回的 agent ID 与目标节点、分工的对应关系。它立即返回，任务在后台执行；派发其他独立任务后再等待。空间内最多同时运行 8 个子 Agent。
+Create a subtask with `subagents:spawn_agent`, and save the returned agent ID together with its target node and assignment. It returns immediately and the task runs in the background; dispatch other independent tasks before waiting. At most 8 sub-Agents can run at the same time in one space.
 
-在 `task` 中明确要求子 Agent 自行切换。`switch_core` 作用于调用它的当前会话；主 Agent 为派发子任务而调用它，会切换主会话。每个子会话有独立 Binding，子 Agent 切换执行节点后仍保留原有父子关系和 agent ID。
+In the `task`, explicitly require the sub-Agent to switch itself. `switch_core` acts on the current session of whoever calls it; if the main Agent calls it to dispatch a subtask, it switches the main session. Each sub-session has an independent Binding; after a sub-Agent switches its execution node, it keeps its original parent-child relationship and agent ID.
 
-派发示例，调用前把示例节点与任务内容替换成实际值：
+Dispatch example; replace the example nodes and task content with real values before calling:
 
 ```json
 {
-  "name": "服务器日志检查",
-  "task": "你是主 Agent 的子 Agent。目标节点为 NODE_ID_FROM_LIST。先调用 list_core_nodes 核验目标可达且 canExecute=true；currentNodeId 不等于目标时，单独调用 switch_core({\"node_id\":\"NODE_ID_FROM_LIST\"})，结束本次工具批次。迁移续跑后再次调用 list_core_nodes，确认 currentNodeId 等于目标，再执行任务。目标不可用或切换失败时返回实际错误，由主 Agent 决定后续安排。任务：检查目标服务器指定服务最近的错误日志，定位失败原因。范围：只读，不修改配置或重启服务。背景与输入：这里填写服务标识、时间范围、已知现象及实际日志入口。完成后返回实际执行节点 ID、结论、日志证据和未解决问题。"
+  "name": "Server log check",
+  "task": "You are a sub-Agent of the main Agent. The target node is NODE_ID_FROM_LIST. First call list_core_nodes to verify the target is reachable and canExecute=true; if currentNodeId is not the target, call switch_core({\"node_id\":\"NODE_ID_FROM_LIST\"}) on its own, ending this tool batch. After migration resumes, call list_core_nodes again and confirm currentNodeId equals the target before executing the task. If the target is unavailable or switching fails, return the actual error for the main Agent to decide what happens next. Task: check the recent error logs of the specified service on the target server and locate the cause of the failure. Scope: read-only; do not modify configuration or restart services. Background and inputs: fill in the service identifier, time range, known symptoms, and actual log entry points here. When done, return the actual execution node ID, conclusions, log evidence, and unresolved issues."
 }
 ```
 
-`switch_core` 返回成功标记后，运行时在工具边界提交 Binding 并续接到目标节点；标记本身不能作为已在目标运行的证据。子 Agent 应结束当前工具批次，续跑后核对 `currentNodeId`，再调用目标设备的工具。目标已是当前节点时直接核验并开始任务。节点不可达、无执行能力、切换或任务失败时如实回报，不在其他节点代做指定节点任务。
+After `switch_core` returns a success marker, the runtime commits the Binding at the tool boundary and resumes on the target node; the marker itself is not evidence that it is already running on the target. The sub-Agent should end its current tool batch, verify `currentNodeId` after resuming, and only then call the target device's tools. When the target is already the current node, verify it directly and start the task. When a node is unreachable, has no execution capability, or switching or the task fails, report it truthfully; do not perform a task assigned to a specified node on another node instead.
 
-## 沟通、等待和收尾
+## Communicating, waiting, and finishing
 
-| 目的 | 调用与处理 |
+| Purpose | Call and handling |
 | --- | --- |
-| 查看任务 | `subagents:list_agents({})` 返回当前主会话管理的子任务、状态和结果。 |
-| 等待结果 | `subagents:wait_agent({"agent_ids":["实际 agent ID"],"timeout_ms":30000})` 等待任一所选任务的当前轮次结束。超时表示任务仍可能运行，继续等待同一 ID，不重复创建。多选返回后，继续等待其余仍运行的任务。 |
-| 补充任务 | `subagents:send_input({"agent_id":"实际 agent ID","message":"自包含的补充任务或问题","interrupt":false})` 在该子任务轮次结束后发起下一轮。需要改变运行中的任务时显式使用 `interrupt:true`，它会等实际取消完成后发送新指令。 |
-| 结束管理 | 收取结果并完成必要追问后调用 `subagents:close_agent({"agent_id":"实际 agent ID"})`。关闭会停止该子任务及其后代，保留会话历史；关闭后的 ID 不能继续发送。 |
+| View tasks | `subagents:list_agents({})` returns the subtasks, states, and results managed by the current main session. |
+| Wait for results | `subagents:wait_agent({"agent_ids":["actual agent ID"],"timeout_ms":30000})` waits for the current round of any selected task to end. A timeout means the task may still be running; keep waiting on the same ID without creating it again. After a multi-select returns, keep waiting for the remaining tasks that are still running. |
+| Add to a task | `subagents:send_input({"agent_id":"actual agent ID","message":"self-contained follow-up task or question","interrupt":false})` starts the next round after that subtask's round ends. To change a running task, explicitly use `interrupt:true`; it waits for the actual cancellation to complete before sending the new instructions. |
+| End management | After collecting results and asking any necessary follow-up questions, call `subagents:close_agent({"agent_id":"actual agent ID"})`. Closing stops that subtask and its descendants and keeps the session history; a closed ID cannot receive further input. |
 
-子 Agent 在回复中向主 Agent 交付结果；主 Agent 通过等待结果和后续输入沟通。每轮要求子 Agent 返回实际执行节点 ID、已完成工作、产物的来源节点与 VFS 路径、验证证据、错误或阻塞。追加任务继续通过原 ID，要求子 Agent 每轮开工前核对当前节点。只有需要进一步拆分时才创建下一层子 Agent，并由它的直接父 Agent 管理。
+A sub-Agent delivers its results to the main Agent in its reply; the main Agent communicates through waiting for results and follow-up input. Each round requires the sub-Agent to return the actual execution node ID, the work completed, the source node and VFS paths of any deliverables, verification evidence, and errors or blockers. Follow-up tasks continue through the original ID, requiring the sub-Agent to verify the current node before starting work each round. Only create a next-level sub-Agent when further splitting is needed, and have its direct parent manage it.
 
-主 Agent 根据各子任务的真实状态和证据整合结果，把跨节点依赖所需的上下文放进后续任务。收到节点错误时报告受影响的分工；不能把等待超时、取消、失败或仅发出切换标记描述成任务完成。
+The main Agent integrates results based on each subtask's real state and evidence, putting the context needed for cross-node dependencies into follow-up tasks. When a node error arrives, report the affected assignment; do not describe a wait timeout, cancellation, failure, or merely sending a switch marker as task completion.
