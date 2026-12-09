@@ -65,7 +65,17 @@ class OperitMainScreen extends StatefulWidget {
   State<OperitMainScreen> createState() => _OperitMainScreenState();
 }
 
-class _OperitMainScreenState extends State<OperitMainScreen> {
+/// Decides whether a lifecycle transition is a return from the background
+/// that needs the stale keyboard/focus state cleared. A resume only counts
+/// when the app actually went to the background first; the initial launch
+/// resume and transient inactive states do not.
+bool shouldResetKeyboardOnResume({
+  required bool wasBackgrounded,
+  required AppLifecycleState state,
+}) => wasBackgrounded && state == AppLifecycleState.resumed;
+
+class _OperitMainScreenState extends State<OperitMainScreen>
+    with WidgetsBindingObserver {
   static const int _backPressedIntervalMs = 2000;
   static const GeneratedCoreProxyClients _clients = GeneratedCoreProxyClients(
     ProxyCoreRuntimeBridge(),
@@ -94,11 +104,13 @@ class _OperitMainScreenState extends State<OperitMainScreen> {
   StreamSubscription<void>? _toolPkgCatalogChangeSubscription;
   StreamSubscription<int>? _coreCatalogRevisionSubscription;
   int _backPressedTime = 0;
+  bool _wasBackgrounded = false;
 
   /// Initializes navigation services and drawer data subscriptions.
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _topBarController = TopBarController();
     _mainLayoutController = MainLayoutController();
     _sidebarDockController = SidebarDockController();
@@ -314,6 +326,7 @@ class _OperitMainScreenState extends State<OperitMainScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _coreCatalogRevisionSubscription?.cancel();
     unawaited(DesktopWidgets.setActionHandler(null));
     unawaited(DesktopWidgets.setSnapshotRenderer(null));
@@ -717,6 +730,47 @@ class _OperitMainScreenState extends State<OperitMainScreen> {
         ),
       ),
     );
+  }
+
+  /// App-switch recovery: when the user leaves Operit 3 for another app,
+  /// Android hides the keyboard, but Flutter can keep the chat input focused
+  /// with a stale keyboard inset, so the chat comes back as a blank screen
+  /// with the input still focused and the keyboard state wrong. On return
+  /// from the background, clear that stale focus and keyboard state, then
+  /// rebuild so the messages paint again and reload the drawer
+  /// conversations so the current chat is re-synced from the runtime.
+  /// The draft text lives in the chat screen's own controller and is saved
+  /// as it is typed, so unfocusing here never loses typed text, and the
+  /// app is never exited and the chat is never cleared.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.paused:
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.detached:
+        _wasBackgrounded = true;
+      case AppLifecycleState.resumed:
+        if (!shouldResetKeyboardOnResume(
+          wasBackgrounded: _wasBackgrounded,
+          state: state,
+        )) {
+          return;
+        }
+        _wasBackgrounded = false;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) {
+            return;
+          }
+          FocusScope.of(context).unfocus();
+          unawaited(
+            SystemChannels.textInput.invokeMethod<void>('TextInput.hide'),
+          );
+          setState(() {});
+          unawaited(_loadDrawerConversations());
+        });
+      case AppLifecycleState.inactive:
+        break;
+    }
   }
 
   /// Terminates the Android process after the exit gesture is confirmed.
